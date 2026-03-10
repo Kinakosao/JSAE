@@ -1,11 +1,11 @@
 {
-  "name": "jsae",
-  "version": "1.0.0",
-  "main": "server/index.ts",
+  "name": "sae",
+  "version": "0.1.0",
+  "main": "src/server/index.ts",
   "type": "module",
-  "description": "TP de JSAE à l'IUT de Lille - reproduction interdite",
-  "author": "Thomas Fritsch <thomas.fritsch@univ-lille.fr> (https://gitlab.univ-lille.fr/thomas.fritsch)",
-  "homepage": "https://gitlab.univ-lille.fr/jsae",
+  "description": "SAE R4A01.2 de l'IUT de Lille",
+  "author": "Benjamin HANQUART, Emile CAMARD, Paul-Arnaud DELAVICTOIRE",
+  "homepage": "https://gitlab.univ-lille.fr/jsae/2025-2026/projets/groupe-g/equipe-6/equipe-syksaivhen",
   "license": "UNLICENSED",
   "scripts": {
     "test": "node --test",
