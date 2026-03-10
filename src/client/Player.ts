@@ -1,4 +1,4 @@
-import {Coordinates} from "../common/types";
+import type {Coordinates} from "../common/types";
 
 export default class Player {
     static ID_COUNTER = 0;

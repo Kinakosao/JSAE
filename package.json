@@ -3,14 +3,14 @@
   "version": "0.1.0",
   "main": "src/server/index.ts",
   "type": "module",
-  "description": "SAE R4A01.2 de l'IUT de Lille",
-  "author": "Benjamin HANQUART, Emile CAMARD, Paul-Arnaud DELAVICTOIRE",
-  "homepage": "https://gitlab.univ-lille.fr/jsae/2025-2026/projets/groupe-g/equipe-6/equipe-syksaivhen",
+  "description": "non",
+  "author": "oui",
+  "homepage": "lien",
   "license": "UNLICENSED",
   "scripts": {
     "test": "node --test",
     "test:watch": "node --test --watch",
-    "client:start": "vite --port=8000 client",
+    "client:start": "vite --port=8001 src/client/public",
     "client:build": "tsc && vite build",
     "client:preview": "vite preview",
     "server": "node .",
@@ -23,6 +23,7 @@
     "vite": "^7.3.1"
   },
   "dependencies": {
+    "express": "^5.2.1",
     "socket.io": "^4.8.3",
     "socket.io-client": "^4.8.3"
   }
