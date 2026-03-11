@@ -10,7 +10,7 @@
   "scripts": {
     "test": "node --test",
     "test:watch": "node --test --watch",
-    "client:start": "vite --port=8001 src/client/public",
+    "client:start": "vite --port=8001 src/client",
     "client:build": "tsc && vite build",
     "client:preview": "vite preview",
     "server": "node .",

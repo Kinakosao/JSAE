@@ -1,30 +1,24 @@
-import Player from "./Player";
+import Player from "./domain/Player.ts";
 import { io } from 'socket.io-client';
 
-const socket = io(window.location.hostname + ":6767");
+const host = window.location.hostname || "http://localhost";
+const socket = io(host + ":6767");
 const player = new Player("player1", { x: 0, y: 0});
 
-socket.on("connect", event => {
-    console.log(event);
-    console.log("Connected to server");
-    player.coordinates = event.coordinates;
-});
-
-socket.on("disconnect", event => {
-    console.log(event);
-    console.log("Disconnected from server");
+socket.on("connection_status", (event) => {
+    console.log(`Connexion to server : ${event}`);
 });
 
 socket.on("update", event => {
     console.log(event);
     console.log("Update received");
-    player.coordinates = event.coordinates;
+    player.setCoordinates(event.x, event.y);
 });
 
 const handleKeyPress = (event: KeyboardEvent) => {
     console.log(event);
     console.log(`key ${event.key} pressed`);
-    socket.emit("update", event.key);
+    socket.emit("update", {key: event.key, oldCoordinates: player.coordinates});
 }
 
 window.addEventListener("keydown", handleKeyPress);

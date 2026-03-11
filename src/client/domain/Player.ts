@@ -1,4 +1,4 @@
-import type {Coordinates} from "../common/types";
+import type {Coordinates} from "../../common/types.ts";
 
 export default class Player {
     static ID_COUNTER = 0;
@@ -11,5 +11,9 @@ export default class Player {
         Player.ID_COUNTER++;
         this.name = name;
         this.coordinates = coordinates;
+    }
+
+    setCoordinates(x: number, y: number) {
+        this.coordinates = {x, y};
     }
 }
