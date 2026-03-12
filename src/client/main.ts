@@ -1,17 +1,17 @@
 import Player from "./domain/Player.ts";
 import { io } from 'socket.io-client';
+import Coordinates from "../common/types.ts";
 
 const host = window.location.hostname || "http://localhost";
 const socket = io(host + ":6767");
-const player = new Player("player1", { x: 0, y: 0});
+const player = new Player(10, 10, 100, new Coordinates(0, 0), "Player");
 
 socket.on("connection_status", (event) => {
     console.log(`Connection status : ${event}`);
 });
 
-socket.on("update", event => {
-    console.log(`New coordinates : ${event.x}, ${event.y}`);
-    player.setCoordinates(event.x, event.y);
+socket.on("update", (event: Coordinates) => {
+    player.setCoordinates(event);
 });
 
 const handleKeyPress = (event: KeyboardEvent) => {
@@ -20,3 +20,8 @@ const handleKeyPress = (event: KeyboardEvent) => {
 }
 
 window.addEventListener("keydown", handleKeyPress);
+
+const intervalTime = 1000;
+setInterval(() => {
+    console.log("coordinates : ", player.coordinates.toString());
+}, intervalTime);

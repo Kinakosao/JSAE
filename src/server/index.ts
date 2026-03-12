@@ -1,5 +1,6 @@
 import * as http from "node:http";
 import { Server as IOServer } from "socket.io";
+import Coordinates from "../common/types.ts";
 
 const httpServer = http.createServer((_req, res) => {
     res.statusCode = 200;
@@ -23,9 +24,16 @@ io.on('connection', socket => {
 
     // new message
     socket.on('update', (event) => {
-        if (event.key in {ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1}) {
-            const newCoordinates = {x: event.oldCoordinates.x + 1, y: event.oldCoordinates.y + 1};
+        if (event?.oldCoordinates && (event.key in {ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1})) {
+            console.log("Processing move:", event.key);
+
+            const newCoordinates = new Coordinates(
+                event.oldCoordinates.x + 1,
+                event.oldCoordinates.y + 1);
+
             io.emit('update', newCoordinates);
+        } else {
+            console.warn("Invalid update received:", event);
         }
     })
 });

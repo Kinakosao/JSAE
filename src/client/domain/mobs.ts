@@ -1,18 +1,20 @@
-import  entity  from "./entity";
-export default class extends entity{
-    hp:number
-    isDead:boolean
+import entity from "./entity";
+import Coordinates from "../../common/types.ts";
 
-    constructor(hight:number,wight:number,hp:number,x:number,y:number,speed:number){
-        super(hight,wight,x,y,speed);
-        this.hp=hp;
-        this.isDead=false;
+export default class extends entity {
+    hp: number
+    isDead: boolean
+
+    constructor(height: number, width: number, hp: number, coordinates: Coordinates) {
+        super(height, width, coordinates);
+        this.hp = hp;
+        this.isDead = false;
     }
 
-    takeDamage(dmg:number){
-        this.hp-=dmg;
-        if(this.hp<0){
-            this.isDead=true;
+    takeDamage(dmg: number) {
+        this.hp -= dmg;
+        if (this.hp < 0) {
+            this.isDead = true;
         }
     }
 
