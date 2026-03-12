@@ -1,4 +1,4 @@
-import type {Coordinates} from "../../common/types.ts";
+import {Coordinates} from "../../common/types.ts";
 
 export default class Hitbox {
     origin: Coordinates;
@@ -20,20 +20,20 @@ export default class Hitbox {
         if (collision) { return true; }
 
         // top right corner
-        collision = this.isInside({ x: other.origin.x + other.width, y: other.origin.y }) ||
-            other.isInside({ x: this.origin.x + this.width, y: this.origin.y });
+        collision = this.isInside(new Coordinates (other.origin.getX + other.width, other.origin.getY)) ||
+            other.isInside(new Coordinates (this.origin.getX + this.width, this.origin.getY ));
         // early return to preserve performance
         if (collision) { return true; }
 
         // bottom left corner
-        collision = this.isInside({ x: other.origin.x, y: other.origin.y + other.height }) ||
-            other.isInside({ x: this.origin.x, y: this.origin.y + this.height });
+        collision = this.isInside(new Coordinates (other.origin.getX, other.origin.getY + other.height)) ||
+            other.isInside( new Coordinates(this.origin.getX, this.origin.getY + this.height));
         // early return to preserve performance
         if (collision) { return true; }
 
         // bottom right corner
-        collision = this.isInside({ x: other.origin.x + other.width, y: other.origin.y + other.height }) ||
-            other.isInside({ x: this.origin.x + this.width, y: this.origin.y + this.height });
+        collision = this.isInside(new Coordinates (other.origin.getX + other.width, other.origin.getY + other.height )) ||
+            other.isInside(new Coordinates (this.origin.getX + this.width, this.origin.getY + this.height ));
 
         return collision;
     }
@@ -41,10 +41,10 @@ export default class Hitbox {
     isInside(point: Coordinates): boolean {
         const hitbox : Coordinates[] = [
             this.origin,
-            {x: this.origin.x + this.width, y: this.origin.y + this.height}
+            new Coordinates(this.origin.getX + this.width, this.origin.getY + this.height)
         ]
 
         // Check if the point is inside the hitbox by comparing its coordinates with the hitbox's corners'
-        return point.x >= hitbox[0].x && point.x <= hitbox[1].x && point.y >= hitbox[0].y && point.y <= hitbox[1].y;
+        return point.getX >= hitbox[0].getX && point.getX <= hitbox[1].getX && point.getY >= hitbox[0].getY && point.getY <= hitbox[1].getY;
     }
 }

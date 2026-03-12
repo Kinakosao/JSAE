@@ -1,10 +1,11 @@
 import entity from "./entity";
+import type {Coordinates} from "../../common/types.ts";
 
 export default class munition extends entity{
     damage:number
     from:string
-    constructor(width:number,height:number,x:number,y:number,damage:number,speed:number,from:string){
-        super(width,height,x,y,speed);
+    constructor(width:number, height:number, coordinates: Coordinates, damage:number, speed:number, from:string){
+        super(height, width, coordinates, speed);
         this.damage=damage;
         this.speed=speed;
         this.from=from;

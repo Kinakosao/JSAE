@@ -1,5 +1,5 @@
 import entity from "./entity";
-import Coordinates from "../../common/types.ts";
+import {Coordinates} from "../../common/types.ts";
 
 export default class extends entity {
     hp: number
