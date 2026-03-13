@@ -55,9 +55,9 @@ export class Vector implements VectorInterface{
 
     reduce() {
         if (this.x > 0.2)
-            this.x = this.x - 0.2;
+            this.x = this.x - 0.5;
         else if (this.x < -0.2)
-            this.x = this.x + 0.2;
+            this.x = this.x + 0.5;
         else
             this.x = 0;
 
