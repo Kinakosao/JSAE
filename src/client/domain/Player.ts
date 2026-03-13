@@ -1,16 +1,12 @@
-import mobs from "./mobs";
-import {Coordinates} from "../../common/types.ts";
+import {Vector} from "../../common/types.ts";
 
-export default class Player extends mobs {
+export default class Player {
 
-    static ID: number = 0;
-    id: number;
     name: string;
+    direction: Vector;
 
-    constructor(height: number, width: number, hp: number, coordinates: Coordinates, name: string) {
-        super(height, width, hp, coordinates);
-        this.id = Player.ID++;
+    constructor(name: string) {
         this.name = name
+        this.direction = new Vector(0, 0);
     }
-
 }

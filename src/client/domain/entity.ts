@@ -4,20 +4,20 @@ export default class entity {
     width: number
     height: number
     coordinates: Coordinates
-    vectors: Vector[];
+    vector: Vector;
 
-    constructor(height: number, width: number, coordinates: Coordinates, vectors?: Vector[]) {
+    constructor(height: number, width: number, coordinates: Coordinates, vectors?: Vector) {
         this.width = width
         this.height = height
         this.coordinates = coordinates;
-        this.vectors = vectors || [];
+        this.vector = vectors || new Vector(0, 0);
     }
 
     setCoordinates({x, y}: { x: number, y: number}) {
         this.coordinates = new Coordinates(x, y);
     }
 
-    setVectors(vectors: Vector[]) {
-        this.vectors = vectors;
+    setVectors(vector: Vector) {
+        this.vector = vector;
     }
 }
