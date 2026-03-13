@@ -1,6 +1,14 @@
-import {Coordinates} from "../../common/types.ts";
+import {Coordinates} from "../../../common/types.ts";
 
-export default class Hitbox {
+interface HitboxInterface {
+    origin: Coordinates;
+    height: number;
+    width: number;
+    isColliding: (other: Hitbox) => boolean;
+    isInside: (point: Coordinates) => boolean;
+}
+
+export default class Hitbox implements HitboxInterface{
     origin: Coordinates;
     height: number;
     width: number;

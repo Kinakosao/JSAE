@@ -1,6 +1,15 @@
-import {Coordinates, Vector} from "../../common/types.ts";
+import {Coordinates, Vector} from "../../../common/types.ts";
 
-export default class entity {
+interface EntityInterface {
+    width: number
+    height: number
+    coordinates: Coordinates
+    vector: Vector;
+    setCoordinates: (coordinates: {x: number, y: number}) => void;
+    setVectors: (vector: Vector) => void;
+}
+
+export default class Entity implements EntityInterface{
     width: number
     height: number
     coordinates: Coordinates

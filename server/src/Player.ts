@@ -1,4 +1,4 @@
-import {Coordinates} from "../common/types.ts";
+import {Coordinates} from "../../common/types.ts";
 
 
 export default class Player {

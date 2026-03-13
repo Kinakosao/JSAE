@@ -22,5 +22,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src/client", "src/server", "src/common"]
+  "include": ["client/src", "server/src", "common"]
 }

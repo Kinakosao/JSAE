@@ -1,7 +1,7 @@
-import entity from "./entity";
-import {Coordinates} from "../../common/types.ts";
+import {Coordinates} from "../../../common/types.ts";
+import Entity from "./Entity.ts";
 
-export default class extends entity {
+export default class extends Entity {
     hp: number
     isDead: boolean
 

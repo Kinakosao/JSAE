@@ -1,7 +1,7 @@
 import * as http from "node:http";
 import { Server as IOServer } from "socket.io";
 import Player from "./Player.ts";
-import {Vector} from "../common/types.ts";
+import {Vector} from "../../common/types.ts";
 
 const httpServer = http.createServer((_req, res) => {
     res.statusCode = 200;
@@ -30,12 +30,10 @@ io.on('connection', socket => {
     // player key updates
     socket.on('key_update', (event) => {
         playerDirection = new Vector(event.x, event.y);
-        console.log(`Key update received : ${playerDirection}`);
     });
 
     function updatePlayerPosition(): void{
         player.position.applyVector(playerDirection);
-        console.log(`Player position updated : ${player.position}`);
         socket.emit('player_update', player);
     }
 

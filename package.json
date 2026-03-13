@@ -1,7 +1,7 @@
 {
   "name": "sae",
   "version": "0.1.0",
-  "main": "src/server/index.ts",
+  "main": "server/src/index.ts",
   "type": "module",
   "description": "non",
   "author": "oui",
@@ -10,7 +10,7 @@
   "scripts": {
     "test": "node --test",
     "test:watch": "node --test --watch",
-    "client:start": "vite --port=8001 src/client",
+    "client:start": "vite --port=8001 client",
     "client:build": "tsc && vite build",
     "client:preview": "vite preview",
     "server": "node .",

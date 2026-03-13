@@ -1,7 +1,7 @@
 import Player from "./domain/Player.ts";
 import {io} from 'socket.io-client';
 import Key from "./domain/Key.ts";
-import {Coordinates} from "../common/types.ts";
+import {Coordinates} from "../../common/types.ts";
 
 const host = window.location.hostname || "http://localhost";
 const socket = io(host + ":6767");
