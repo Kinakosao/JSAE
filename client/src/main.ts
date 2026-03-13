@@ -10,7 +10,7 @@ let keys = new Key();
 const KEYS_TO_EVALUATE = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 let dx = 0;
 let dy= 0;
-const speed = 5;
+const speed = 2;
 
 socket.on("connection_status", (event) => {
     console.log(`Connection status : ${event}`);
@@ -26,6 +26,16 @@ socket.on("player_update", event => {
     context.drawImage(image, dx, dy)
 });
 
+socket.on("allplayer_update",allPlayer =>{
+    context.clearRect(0,0,canvas.width,canvas.height);
+    context.fillStyle='white';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    allPlayer.forEach((p:any) => {
+        context.drawImage(image, p.position.x, p.position.y);
+    }); 
+
+})
 const handleKeyPress = (event: KeyboardEvent) => {
     if (!KEYS_TO_EVALUATE.includes(event.key)) return;
     if (isPressed(event.key)) return;

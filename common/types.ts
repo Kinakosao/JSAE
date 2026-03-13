@@ -19,7 +19,7 @@ export class Coordinates implements CoordinatesInterface{
     }
 
     applyVector (vector: Vector): void {
-        if ((this.x > 0 && this.x < 755) || (this.x === 0 && vector.x > 0) || (this.x === 755 && vector.x < 0)) {
+        if ((this.x > 0 && this.x < 754) || (this.x === 0 && vector.x > 0) || (this.x === 754 && vector.x < 0)) {
             this.x += vector.x;
         }
         if ((this.y > 0 && this.y < 360) || (this.y === 0 && vector.y > 0) || (this.y === 360 && vector.y < 0)) {
