@@ -132,7 +132,7 @@ console.log(canvas)
 const player2 = new Image();
 
 console.log(`${folderPng}+Boss${extensionPng}`)
-player2.src= folderPng+"Boss"+extensionPng // a modifier
+player2.src= folderPng+"HitboxTester"+extensionPng // a modifier
 context.drawImage(player2,1,1)
 // const allimg: HTMLImageElement[]=[]
 // allimg.push(player,munition,monsterSix1,monsterSix2,monsterSeven3,monsterSeven4,boss,bossHand6,bossHand7)
