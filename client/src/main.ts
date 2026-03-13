@@ -8,7 +8,9 @@ const socket = io(host + ":6767");
 const player = new Player("Player");
 let keys = new Key();
 const KEYS_TO_EVALUATE = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
-
+let dx = 0;
+let dy= 0;
+const speed = 5;
 
 socket.on("connection_status", (event) => {
     console.log(`Connection status : ${event}`);
@@ -17,6 +19,11 @@ socket.on("connection_status", (event) => {
 socket.on("player_update", event => {
     const playerPosition = new Coordinates(event.position.x, event.position.y);
     console.log(`Player position : ${playerPosition}`);
+    dx = playerPosition.getX;
+    dy = playerPosition.getY;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, dx, dy)
 });
 
 const handleKeyPress = (event: KeyboardEvent) => {
@@ -40,7 +47,7 @@ function isPressed(key: string): boolean {
         case "ArrowUp": {
             if (keys.up)
                 return true;
-            player.direction.y -= 1;
+            player.direction.y -= speed;
             keys.up = true;
             return false;
         }
@@ -48,7 +55,7 @@ function isPressed(key: string): boolean {
         case "ArrowDown" : {
             if (keys.down)
                 return true;
-            player.direction.y += 1;
+            player.direction.y += speed;
             keys.down = true;
             return false;
         }
@@ -56,7 +63,7 @@ function isPressed(key: string): boolean {
         case "ArrowLeft" : {
             if (keys.left)
                 return true;
-            player.direction.x -= 1;
+            player.direction.x -= speed;
             keys.left = true;
             return false;
         }
@@ -64,7 +71,7 @@ function isPressed(key: string): boolean {
         case "ArrowRight" : {
             if (keys.right)
                 return true;
-            player.direction.x += 1;
+            player.direction.x += speed;
             keys.right = true;
             return false;
         }
@@ -78,7 +85,7 @@ function isNotPressed(key: string): boolean {
             if (!keys.up)
                 return true;
             keys.up = false;
-            player.direction.y += 1;
+            player.direction.y += speed;
             return false;
         }
 
@@ -86,7 +93,7 @@ function isNotPressed(key: string): boolean {
             if (!keys.down)
                 return true;
             keys.down = false;
-            player.direction.y -= 1;
+            player.direction.y -= speed;
             return false;
         }
 
@@ -94,7 +101,7 @@ function isNotPressed(key: string): boolean {
             if (!keys.left)
                 return true;
             keys.left = false;
-            player.direction.x += 1;
+            player.direction.x += speed;
             return false;
         }
 
@@ -102,9 +109,43 @@ function isNotPressed(key: string): boolean {
             if (!keys.right)
                 return true;
             keys.right = false;
-            player.direction.x -= 1;
+            player.direction.x -= speed;
             return false;
         }
     }
     return true;
 }
+
+
+function startGame(){
+    document.querySelector<HTMLBodyElement>(`body`)!.innerHTML=`<canvas class="gameCanvas" width="800" height="450"></canvas>`;
+}
+startGame();
+
+const folderPng: string = "/sprite/png/";
+const extensionPng: string = ".png";
+const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
+    context = canvas.getContext('2d')!;
+
+console.log(context)
+console.log(canvas)
+const player2 = new Image();
+
+console.log(`${folderPng}+Boss${extensionPng}`)
+player2.src= folderPng+"Boss"+extensionPng // a modifier
+context.drawImage(player2,1,1)
+// const allimg: HTMLImageElement[]=[]
+// allimg.push(player,munition,monsterSix1,monsterSix2,monsterSeven3,monsterSeven4,boss,bossHand6,bossHand7)
+// allimg.forEach(element => {
+// 	element.addEventListener('load', event => {
+// 	context.drawImage(element, 0, 0); // VALEUR A MODIFIER !!!!!
+// 	});
+// });
+
+const image = player2;
+image.addEventListener('load', (_event: any) => {
+    console.log("test")
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = 'white';
+    context.drawImage(image, dx, dy);
+});
