@@ -2,6 +2,7 @@ import Player from "./domain/Player.ts";
 import {io} from 'socket.io-client';
 import Key from "./domain/Key.ts";
 import {Coordinates} from "../../common/types.ts";
+import Router from "./router.ts"
 
 const host = window.location.hostname || "http://localhost";
 const socket = io(host + ":6767");
@@ -11,6 +12,12 @@ const KEYS_TO_EVALUATE = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 let dx = 0;
 let dy= 0;
 const speed = 2;
+
+// nouvelle variable pour le canvas
+let canvas: HTMLCanvasElement
+let context: CanvasRenderingContext2D
+let image: HTMLImageElement
+
 
 socket.on("connection_status", (event) => {
     console.log(`Connection status : ${event}`);
@@ -127,6 +134,25 @@ function isNotPressed(key: string): boolean {
 }
 
 
+//test affichage
+function startGame(){
+
+Router.mainElement.innerHTML = `<canvas class="gameCanvas" width="800" height="450"></canvas>`
+canvas = document.querySelector(".gameCanvas")!
+context = canvas.getContext("2d")!
+image = new Image()
+image.src = "/sprite/png/HitboxTester.png"
+image.onload = () => {
+context.clearRect(0,0,canvas.width,canvas.height)
+context.drawImage(image,dx,dy)
+
+}
+
+}
+
+/**
+ OLD 
+  
 function startGame(){
     document.querySelector<HTMLBodyElement>(`body`)!.innerHTML=`<canvas class="gameCanvas" width="800" height="450"></canvas>`;
 }
@@ -159,3 +185,35 @@ image.addEventListener('load', (_event: any) => {
     context.fillStyle = 'white';
     context.drawImage(image, dx, dy);
 });
+
+*/
+
+
+// Router
+Router.mainElement = document.querySelector("#main")!
+
+Router.routes = {
+
+game: startGame,
+
+login: "/sub-html/login.html",
+
+highscore: "/sub-html/highscore.html",
+
+credits: "/sub-html/credits.html"
+
+}
+
+document.querySelector("#game")!
+.addEventListener("click",()=>Router.navigate("game"))
+
+document.querySelector("#login")!
+.addEventListener("click",()=>Router.navigate("login"))
+
+document.querySelector("#highscore")!
+.addEventListener("click",()=>Router.navigate("highscore"))
+
+document.querySelector("#credits")!
+.addEventListener("click",()=>Router.navigate("credits"))
+
+Router.navigate("game")
