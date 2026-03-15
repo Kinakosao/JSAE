@@ -5,15 +5,13 @@ import {Coordinates} from "../../common/types.ts";
 import Router from "./router.ts"
 import type PlayerData from "../../server/src/PlayerData.ts";
 
-import {canvasDimensions} from "../../common/canvasDimensions.ts";
+import {canvasDimensions, gameSpeed, serverHost, serverPort} from "../../common/constant.ts";
 
 // server connection
-const host = window.location.hostname || "http://localhost";
-const socket = io(host + ":6767");
+const socket = io(`${serverHost}:${serverPort}`);
 
 // player
 const player = new Player("Player");
-const speed = 8;
 
 // keyboard
 let keys = new Key();
@@ -48,8 +46,8 @@ socket.on("all_player_update", activePlayers => {
     activePlayers.forEach((p: PlayerData) => {
         context.drawImage(image, p.position.x, p.position.y);
     });
-
 })
+
 const handleKeyPress = (event: KeyboardEvent) => {
     if (!KEYS_TO_EVALUATE.includes(event.key)) return;
     if (isPressed(event.key)) return;
@@ -71,7 +69,7 @@ function isPressed(key: string): boolean {
         case "ArrowUp": {
             if (keys.up)
                 return true;
-            player.direction.y -= speed;
+            player.direction.y -= gameSpeed;
             keys.up = true;
             return false;
         }
@@ -79,7 +77,7 @@ function isPressed(key: string): boolean {
         case "ArrowDown" : {
             if (keys.down)
                 return true;
-            player.direction.y += speed;
+            player.direction.y += gameSpeed;
             keys.down = true;
             return false;
         }
@@ -87,7 +85,7 @@ function isPressed(key: string): boolean {
         case "ArrowLeft" : {
             if (keys.left)
                 return true;
-            player.direction.x -= speed;
+            player.direction.x -= gameSpeed;
             keys.left = true;
             return false;
         }
@@ -95,7 +93,7 @@ function isPressed(key: string): boolean {
         case "ArrowRight" : {
             if (keys.right)
                 return true;
-            player.direction.x += speed;
+            player.direction.x += gameSpeed;
             keys.right = true;
             return false;
         }
@@ -109,7 +107,7 @@ function isNotPressed(key: string): boolean {
             if (!keys.up)
                 return true;
             keys.up = false;
-            player.direction.y += speed;
+            player.direction.y += gameSpeed;
             return false;
         }
 
@@ -117,7 +115,7 @@ function isNotPressed(key: string): boolean {
             if (!keys.down)
                 return true;
             keys.down = false;
-            player.direction.y -= speed;
+            player.direction.y -= gameSpeed;
             return false;
         }
 
@@ -125,7 +123,7 @@ function isNotPressed(key: string): boolean {
             if (!keys.left)
                 return true;
             keys.left = false;
-            player.direction.x += speed;
+            player.direction.x += gameSpeed;
             return false;
         }
 
@@ -133,7 +131,7 @@ function isNotPressed(key: string): boolean {
             if (!keys.right)
                 return true;
             keys.right = false;
-            player.direction.x -= speed;
+            player.direction.x -= gameSpeed;
             return false;
         }
     }

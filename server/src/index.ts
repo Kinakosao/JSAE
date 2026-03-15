@@ -2,6 +2,7 @@ import * as http from "node:http";
 import {Server as IOServer} from "socket.io";
 import PlayerData, {type PlayerDataInterface} from "./PlayerData.ts";
 import {Vector} from "../../common/types.ts";
+import {MaxPlayerAllowed, serverPort} from "../../common/constant.ts";
 
 const httpServer = http.createServer((_req, res) => {
     res.statusCode = 200;
@@ -9,13 +10,11 @@ const httpServer = http.createServer((_req, res) => {
     res.end('Server is running');
 });
 
-const PORT = process.env.PORT || 6767;
+const PORT = serverPort;
 const io = new IOServer(httpServer, {cors: {origin: true}});
 
 const activePlayers = new Map<string, PlayerDataInterface>();
 const queue = new Map<string, PlayerDataInterface>()
-
-const MaxPlayerAllowed = 2;
 
 io.on('connection', socket => {
 
@@ -73,9 +72,12 @@ io.on('connection', socket => {
         });
         io.emit('all_player_update', Array.from(activePlayers.values()).map(p => p.player));
     }
+    // endregion
 
+    // region Refresh rate config
     const intervalTime = 1000 / 30;
     setInterval(updateAllPlayerPositions, intervalTime);
+    // endregion
 });
 
 httpServer.listen(PORT, () => {

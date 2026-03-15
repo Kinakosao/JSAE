@@ -1,4 +1,4 @@
-import {canvasDimensions} from "./canvasDimensions.ts";
+import {canvasDimensions} from "./constant.ts";
 
 interface CoordinatesInterface {
     x: number;
@@ -95,3 +95,47 @@ export type Dimensions = {
     height: number;
 };
 
+export type LookDirection =
+    "right"
+    | "left"
+    | "up"
+    | "down"
+    | "top-left"
+    | "top-right"
+    | "bottom-left"
+    | "bottom-right";
+
+export class Look {
+    direction: LookDirection;
+
+    constructor() {
+        this.direction = "right";
+    }
+
+    applyVector(vector: Vector): void {
+        // right - up / down
+        if (vector.x > 0) {
+            if (vector.y > 0) {
+                this.direction = "top-right";
+            } else if (vector.y < 0) {
+                this.direction = "bottom-right";
+            } else
+                this.direction = "right";
+            // left - up / down
+        } else if (vector.x < 0) {
+            if (vector.y > 0) {
+                this.direction = "top-left";
+            } else if (vector.y < 0) {
+                this.direction = "bottom-left";
+            } else
+                this.direction = "left";
+            // up / down
+        } else {
+            if (vector.y > 0) {
+                this.direction = "up";
+            } else if (vector.y < 0) {
+                this.direction = "down";
+            }
+        }
+    }
+}
