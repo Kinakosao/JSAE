@@ -13,7 +13,7 @@
 body {
     margin: 0;
     padding: 0;
-    font-family: 'Arial', system-ui, sans-serif;
+    font-family: 'Arial';
     background-color: var(--main-bg);
     color: var(--text);
     min-height: 100vh;
@@ -23,9 +23,8 @@ header {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
+    gap: 50px;
     background-color: var(--primary-bg);
-    padding: 2rem 1rem 1rem 1rem;
     border-bottom: 3px solid var(--accent);
 }
 
@@ -52,13 +51,17 @@ header section {
     min-width: 200px;
     text-align: center;
 }
+header section:hover {
+    background: rgba(255,255,255,0.1);
+    cursor: pointer;
+}
 
 #main {
     background-color: var(--secondary-bg);
     padding: 2rem 1.5rem;
     margin: 2rem auto;
     border-radius: 12px;
-    max-width: 600px;
+    max-width: 850px;  
     box-shadow: 0 4px 24px #0004;
 }
 
