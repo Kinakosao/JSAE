@@ -1,26 +1,19 @@
-import {Coordinates2D, type Dimensions, Look, Vector} from "../../../common/types.ts";
+import {Coordinates2D, Look, Vector} from "../../../common/types.ts";
+import Entity from "./Entity.ts";
 
-export interface PlayerDataInterface {
-    player: PlayerData;
-    direction: Vector;
-}
+export default class PlayerData extends Entity {
 
-export default class PlayerData {
-
-    position: Coordinates2D;
-    dimensions: Dimensions;
     health: number;
     look: Look;
 
     constructor() {
-        this.position = new Coordinates2D(10, 360);
+        super({width: 45, height: 90}, new Coordinates2D(10, 360));
         this.health = 100;
-        this.dimensions = {width: 45, height:90};
         this.look = new Look();
     }
 
-    applyVector(vector: Vector, imageSize: Dimensions): void {
-        this.position.applyVector(vector, imageSize);
+    override applyVector(vector: Vector): void {
+        super.applyVector();
         this.look.applyVector(vector);
     }
 }

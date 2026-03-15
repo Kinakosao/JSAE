@@ -1,6 +1,5 @@
 import Player from "./domain/Player.ts";
 import {io} from 'socket.io-client';
-import Key from "./domain/Key.ts";
 import {Coordinates2D} from "../../common/types.ts";
 import Router from "./router.ts"
 import type PlayerData from "../../server/src/domain/PlayerData.ts";
@@ -14,8 +13,11 @@ const socket = io(`${serverHost}:${serverPort}`);
 const player = new Player("Player");
 
 // keyboard
-let keys = new Key();
-const KEYS_TO_EVALUATE = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+let keyboardKeys = new Map<string, boolean>();
+keyboardKeys.set("ArrowUp", false);
+keyboardKeys.set("ArrowDown", false);
+keyboardKeys.set("ArrowLeft", false);
+keyboardKeys.set("ArrowRight", false);
 
 // New variables for canvas
 let canvas: HTMLCanvasElement
@@ -49,13 +51,13 @@ socket.on("all_player_update", activePlayers => {
 })
 
 const handleKeyPress = (event: KeyboardEvent) => {
-    if (!KEYS_TO_EVALUATE.includes(event.key)) return;
+    if (!keyboardKeys.has(event.key)) return;
     if (isPressed(event.key)) return;
     socket.emit("key_update", player.direction);
 }
 
 const handleKeyUnpress = (event: KeyboardEvent) => {
-    if (!KEYS_TO_EVALUATE.includes(event.key)) return;
+    if (!keyboardKeys.has((event.key))) return;
     if (isNotPressed(event.key)) return;
     socket.emit("key_update", player.direction);
 }
@@ -64,88 +66,51 @@ window.addEventListener("keydown", handleKeyPress);
 window.addEventListener("keyup", handleKeyUnpress);
 
 function isPressed(key: string): boolean {
-    switch (key) {
+    if (keyboardKeys.get(key) === true) return true;
 
-        case "ArrowUp": {
-            if (keys.up)
-                return true;
-            player.direction.y -= gameSpeed;
-            keys.up = true;
-            return false;
-        }
+    const weight = computeWeight(key);
+    if (weight.h === 0 && weight.v === 0) return true;
 
-        case "ArrowDown" : {
-            if (keys.down)
-                return true;
-            player.direction.y += gameSpeed;
-            keys.down = true;
-            return false;
-        }
-
-        case "ArrowLeft" : {
-            if (keys.left)
-                return true;
-            player.direction.x -= gameSpeed;
-            keys.left = true;
-            return false;
-        }
-
-        case "ArrowRight" : {
-            if (keys.right)
-                return true;
-            player.direction.x += gameSpeed;
-            keys.right = true;
-            return false;
-        }
-    }
-    return true;
+    player.direction.x += weight.h * gameSpeed;
+    player.direction.y += weight.v * gameSpeed;
+    keyboardKeys.set(key, true);
+    return false;
 }
 
 function isNotPressed(key: string): boolean {
-    switch (key) {
-        case "ArrowUp" : {
-            if (!keys.up)
-                return true;
-            keys.up = false;
-            player.direction.y += gameSpeed;
-            return false;
-        }
+    if (keyboardKeys.get(key) === false) return true;
+    const weight = computeWeight(key);
 
-        case "ArrowDown" : {
-            if (!keys.down)
-                return true;
-            keys.down = false;
-            player.direction.y -= gameSpeed;
-            return false;
-        }
-
-        case "ArrowLeft" : {
-            if (!keys.left)
-                return true;
-            keys.left = false;
-            player.direction.x += gameSpeed;
-            return false;
-        }
-
-        case "ArrowRight" : {
-            if (!keys.right)
-                return true;
-            keys.right = false;
-            player.direction.x -= gameSpeed;
-            return false;
-        }
-    }
-    return true;
+    if (weight.h === 0 && weight.v === 0) return true;
+    player.direction.x -= weight.h * gameSpeed;
+    player.direction.y -= weight.v * gameSpeed;
+    keyboardKeys.set(key, false);
+    return false;
 }
 
+function computeWeight(key: string){
+    let horizontal = 0;
+    let vertical = 0;
+
+    if (key === "ArrowUp") {
+        vertical = -1;
+    } else if (key === "ArrowDown") {
+        vertical = 1;
+    } else if (key === "ArrowLeft") {
+        horizontal = -1;
+    } else if (key === "ArrowRight") {
+        horizontal = 1;
+    }
+    return {h: horizontal, v: vertical};
+}
 
 //test affichage
 function startGame() {
 
     Router.mainElement.innerHTML = `<canvas class="gameCanvas" 
         width=${canvasDimensions.width} 
-        height=${canvasDimensions.height}
-></canvas>`
+        height=${canvasDimensions.height}></canvas>`
+
     canvas = document.querySelector(".gameCanvas")!
     context = canvas.getContext("2d")!
     image = new Image()
