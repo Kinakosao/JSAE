@@ -16,9 +16,9 @@ export default class Entity implements EntityInterface {
     direction: Vector;
     hitbox: Hitbox;
 
-    constructor(dimensions: Dimensions, coordinates: Coordinates2D, vectors?: Vector) {
+    constructor(dimensions: Dimensions, coordinates: Coordinates, vectors?: Vector) {
         this.dimensions = dimensions;
-        this.position = coordinates;
+        this.position = new Coordinates2D(coordinates.x, coordinates.y);
         this.direction = vectors || new Vector(0, 0);
         this.hitbox = new Hitbox(this.position, dimensions);
     }

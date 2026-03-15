@@ -1,11 +1,12 @@
 import Player from "./domain/Player.ts";
 import {io} from 'socket.io-client';
-import {Coordinates2D} from "../../common/types.ts";
 import Router from "./router.ts"
 import type PlayerData from "../../server/src/domain/PlayerData.ts";
-
 import {canvasDimensions, gameSpeed, serverHost, serverPort} from "../../common/constant.ts";
+import type Projectile from "../../server/src/domain/Projectile.ts";
+import {loadAssets, TextureMap} from "./TextureMap.ts";
 
+// region Global variables
 // server connection
 const socket = io(`${serverHost}:${serverPort}`);
 
@@ -18,58 +19,73 @@ keyboardKeys.set("ArrowUp", false);
 keyboardKeys.set("ArrowDown", false);
 keyboardKeys.set("ArrowLeft", false);
 keyboardKeys.set("ArrowRight", false);
+keyboardKeys.set(" ", false);
 
 // New variables for canvas
 let canvas: HTMLCanvasElement
 let context: CanvasRenderingContext2D
-let image: HTMLImageElement
+let id: string;
+// endregion
 
+// region Websocket
 socket.on("connection_status", (event) => {
-    console.log(`Connection status : ${event}`);
+    console.log(`Connection status : ${event.status}`);
+    id = event.id;
 });
 
-socket.on("player_update", event => {
-    // player update
-    const playerPosition = new Coordinates2D(event.position.x, event.position.y);
-    console.log(`Player position : ${playerPosition}`);
-    player.setPosition(playerPosition);
+socket.on("game_update", ({players, bullets}: {players: PlayerData[], bullets: Projectile[]}) => {
+    if (!context) return;
 
-    // canvas update
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, playerPosition.x, playerPosition.y)
-});
-
-socket.on("all_player_update", activePlayers => {
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = 'white';
+    context.fillStyle = 'black';
     context.fillRect(0, 0, canvas.width, canvas.height);
 
-    activePlayers.forEach((p: PlayerData) => {
-        context.drawImage(image, p.position.x, p.position.y);
+    players.forEach((p: PlayerData) => {
+        console.log(`id : ${id}`);
+        console.log(`player id : ${p.id}`)
+        if (p.id === id) {
+            console.log(p.position.x, p.position.y)
+        }
+        const texture = TextureMap.get("player")!;
+        context.drawImage(texture, p.position.x, p.position.y);
+    });
+    bullets.forEach((b: Projectile) => {
+        const texture = TextureMap.get("bullet")!;
+        context.drawImage(texture, b.position.x, b.position.y);
     });
 })
+// endregion
 
+// region keyboard listeners / handlers
 const handleKeyPress = (event: KeyboardEvent) => {
     if (!keyboardKeys.has(event.key)) return;
     if (isPressed(event.key)) return;
-    socket.emit("key_update", player.direction);
+    socket.emit("key_update", {direction: player.direction, shoots: player.shoots});
 }
 
 const handleKeyUnpress = (event: KeyboardEvent) => {
     if (!keyboardKeys.has((event.key))) return;
     if (isNotPressed(event.key)) return;
-    socket.emit("key_update", player.direction);
+    socket.emit("key_update", {direction: player.direction, shoots: player.shoots});
 }
 
 window.addEventListener("keydown", handleKeyPress);
 window.addEventListener("keyup", handleKeyUnpress);
+// endregion
 
+// region Helper functions
 function isPressed(key: string): boolean {
     if (keyboardKeys.get(key) === true) return true;
 
     const weight = computeWeight(key);
-    if (weight.h === 0 && weight.v === 0) return true;
+    if (weight.h === 0 && weight.v === 0) {
+        if (key === " "){
+            player.shoots = true;
+            keyboardKeys.set(key, true);
+            return false
+        }
+        return true;
+    }
 
     player.direction.x += weight.h * gameSpeed;
     player.direction.y += weight.v * gameSpeed;
@@ -81,7 +97,14 @@ function isNotPressed(key: string): boolean {
     if (keyboardKeys.get(key) === false) return true;
     const weight = computeWeight(key);
 
-    if (weight.h === 0 && weight.v === 0) return true;
+    if (weight.h === 0 && weight.v === 0) {
+        if (key === " "){
+            player.shoots = false;
+            keyboardKeys.set(key, false);
+            return false
+        }
+        return true;
+    }
     player.direction.x -= weight.h * gameSpeed;
     player.direction.y -= weight.v * gameSpeed;
     keyboardKeys.set(key, false);
@@ -103,8 +126,9 @@ function computeWeight(key: string){
     }
     return {h: horizontal, v: vertical};
 }
+// endregion
 
-//test affichage
+// region Test display
 function startGame() {
 
     Router.mainElement.innerHTML = `<canvas class="gameCanvas" 
@@ -113,12 +137,10 @@ function startGame() {
 
     canvas = document.querySelector(".gameCanvas")!
     context = canvas.getContext("2d")!
-    image = new Image()
-    image.src = "/sprite/png/HitboxTester.png"
-    image.onload;
 }
+// endregion
 
-// Router
+// region Router
 Router.mainElement = document.querySelector("#main")!
 
 Router.routes = {
@@ -140,4 +162,8 @@ document.querySelector("#highscore")!
 document.querySelector("#credits")!
     .addEventListener("click", () => Router.navigate("credits"))
 
-Router.navigate("game")
+loadAssets().then(() => {
+    Router.navigate("game")
+    console.log("Assets loaded");
+})
+// endregion

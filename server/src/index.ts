@@ -1,8 +1,9 @@
 import * as http from "node:http";
 import {Server as IOServer} from "socket.io";
-import PlayerData, {type PlayerDataInterface} from "./domain/PlayerData.ts";
+import PlayerData from "./domain/PlayerData.ts";
 import {Vector} from "../../common/types.ts";
-import {MaxPlayerAllowed, serverPort} from "../../common/constant.ts";
+import {canvasDimensions, MaxPlayerAllowed, serverPort} from "../../common/constant.ts";
+import Projectile from "./domain/Projectile.ts";
 
 const httpServer = http.createServer((_req, res) => {
     res.statusCode = 200;
@@ -13,23 +14,28 @@ const httpServer = http.createServer((_req, res) => {
 const PORT = serverPort;
 const io = new IOServer(httpServer, {cors: {origin: true}});
 
-const activePlayers = new Map<string, PlayerDataInterface>();
-const queue = new Map<string, PlayerDataInterface>()
+let activePlayers: PlayerData[] = [];
+let queue: PlayerData[] = [];
+let bullets: Projectile[] = [];
+let id = 0;
+
+const clientToPlayer = new Map<string, number>();
 
 io.on('connection', socket => {
 
     // region First connection
-    console.log(`Nouvelle connexion du client ${socket.id}`);
-    const player: PlayerData = new PlayerData();
-    let playerDirection: Vector = new Vector(0, 0);
+    const player: PlayerData = new PlayerData(id.toString());
+    clientToPlayer.set(socket.id, id);
+    console.log(clientToPlayer);
+    id++;
 
     if (roomIsNotFull()) {
-        activePlayers.set(socket.id, {player, direction: playerDirection})
+        activePlayers.push(player);
     } else {
-        queue.set(socket.id, {player, direction: playerDirection})
+        queue.push(player);
     }
 
-    socket.emit('connection_status', 'connected');
+    socket.emit('connection_status', {status: 'connected', id: player.id.toString()});
     // endregion
 
     // region Disconnect
@@ -37,46 +43,41 @@ io.on('connection', socket => {
 
         console.log(`Déconnexion du client ${socket.id}`);
         socket.emit('connection_status', 'disconnected');
-        let playerMap;
 
-        if (activePlayers.has(socket.id)) {
-            playerMap = activePlayers
+        if (activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!.toString())) {
+            activePlayers = activePlayers.filter((p: PlayerData) => p.id !== clientToPlayer.get(socket.id)!.toString());
         } else {
-            playerMap = queue
+            queue = queue.filter((p: PlayerData) => p.id !== clientToPlayer.get(socket.id)!.toString());
         }
-        playerMap.delete(socket.id);
 
         if (roomIsNotFull() && queueIsNotEmpty()) {
-            const nextPlayerKey = queue.keys().next().value
-            const nextPlayerValue = queue.values().next().value
-
-            activePlayers.set(nextPlayerKey!, nextPlayerValue!);
-            queue.delete(nextPlayerKey!)
+            const nextPlayer = queue.shift()!;
+            activePlayers.push(nextPlayer);
         }
     });
     // endregion
 
-    // region Player update when key is pressed
+    // region Player update when a key is pressed
     socket.on('key_update', (event) => {
-        const p: PlayerDataInterface = activePlayers.get(socket.id)!
+        const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!.toString())!;
         if (p) {
-            p.direction = new Vector(event.x, event.y);
+            p.direction = new Vector(event.direction.x, event.direction.y);
+            p.shoots = event.shoots;
         }
     });
     // endregion
 
     // region Player update sync with others
-    function updateAllPlayerPositions(): void {
-        activePlayers.forEach((p) => {
-            p.player.position.applyVector(p.direction, p.player.dimensions);
-        });
-        io.emit('all_player_update', Array.from(activePlayers.values()).map(p => p.player));
+    function gameUpdate(): void {
+        handleBullets();
+        handlePlayers();
+        io.emit('game_update', {players: activePlayers, bullets: bullets});
     }
     // endregion
 
     // region Refresh rate config
     const intervalTime = 1000 / 30;
-    setInterval(updateAllPlayerPositions, intervalTime);
+    setInterval(gameUpdate, intervalTime);
     // endregion
 });
 
@@ -86,13 +87,31 @@ httpServer.listen(PORT, () => {
 
 // region Helper functions
 function roomIsNotFull() {
-    return activePlayers.size < MaxPlayerAllowed;
+    return activePlayers.length < MaxPlayerAllowed;
 }
 
 function queueIsNotEmpty() {
-    return queue.size > 0;
+    return queue.length > 0;
 }
 
+function handleBullets(){
+    bullets = bullets.filter((b) => !b.isDead);
+    bullets.forEach((b) => {
+        b.applyVector();
+        if (b.position.x + b.dimensions.width >= canvasDimensions.width) {
+            b.isDead = true;
+        }
+    })
+}
+
+function handlePlayers() {
+    activePlayers.forEach((p) => {
+        p.position.applyVector(p.direction, p.dimensions);
+        if (p.shoots) {
+            bullets.push(new Projectile({height: 3, width: 5}, p.getGunPosition(), p.baseDamage, p.id))
+        }
+    });
+}
 // endregion
 
 

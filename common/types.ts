@@ -73,8 +73,8 @@ export class Vector implements Coordinates {
 }
 
 export type Dimensions = {
-    width: number;
     height: number;
+    width: number;
 };
 
 export type LookDirection =
