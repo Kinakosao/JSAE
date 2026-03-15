@@ -1,13 +1,11 @@
 import {canvasDimensions} from "./constant.ts";
 
-interface CoordinatesInterface {
+export interface Coordinates {
     x: number;
     y: number;
-    toString: () => string;
-    applyVector: (vector: Vector, imageSize: Dimensions) => void;
 }
 
-export class Coordinates implements CoordinatesInterface {
+export class Coordinates2D implements Coordinates {
     x: number;
     y: number;
 
@@ -42,25 +40,9 @@ export class Coordinates implements CoordinatesInterface {
         else if (vector.y < 0 && this.y > 0)
             this.y += vector.y;
     }
-
-    get getX() {
-        return this.x;
-    }
-
-    get getY() {
-        return this.y;
-    }
 }
 
-
-interface VectorInterface {
-    x: number;
-    y: number;
-    toString: () => string;
-    reduce: () => void;
-}
-
-export class Vector implements VectorInterface {
+export class Vector implements Coordinates {
     x: number;
     y: number;
 

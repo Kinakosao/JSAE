@@ -1,9 +1,9 @@
 import Player from "./domain/Player.ts";
 import {io} from 'socket.io-client';
 import Key from "./domain/Key.ts";
-import {Coordinates} from "../../common/types.ts";
+import {Coordinates2D} from "../../common/types.ts";
 import Router from "./router.ts"
-import type PlayerData from "../../server/src/PlayerData.ts";
+import type PlayerData from "../../server/src/domain/PlayerData.ts";
 
 import {canvasDimensions, gameSpeed, serverHost, serverPort} from "../../common/constant.ts";
 
@@ -28,7 +28,7 @@ socket.on("connection_status", (event) => {
 
 socket.on("player_update", event => {
     // player update
-    const playerPosition = new Coordinates(event.position.x, event.position.y);
+    const playerPosition = new Coordinates2D(event.position.x, event.position.y);
     console.log(`Player position : ${playerPosition}`);
     player.setPosition(playerPosition);
 

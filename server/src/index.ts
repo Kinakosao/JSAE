@@ -1,6 +1,6 @@
 import * as http from "node:http";
 import {Server as IOServer} from "socket.io";
-import PlayerData, {type PlayerDataInterface} from "./PlayerData.ts";
+import PlayerData, {type PlayerDataInterface} from "./domain/PlayerData.ts";
 import {Vector} from "../../common/types.ts";
 import {MaxPlayerAllowed, serverPort} from "../../common/constant.ts";
 
