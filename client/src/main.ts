@@ -3,44 +3,51 @@ import {io} from 'socket.io-client';
 import Key from "./domain/Key.ts";
 import {Coordinates} from "../../common/types.ts";
 import Router from "./router.ts"
+import type PlayerData from "../../server/src/PlayerData.ts";
 
+import {canvasDimensions} from "../../common/canvasDimensions.ts";
+
+// server connection
 const host = window.location.hostname || "http://localhost";
 const socket = io(host + ":6767");
+
+// player
 const player = new Player("Player");
+const speed = 8;
+
+// keyboard
 let keys = new Key();
 const KEYS_TO_EVALUATE = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
-let dx = 0;
-let dy= 0;
-const speed = 2;
 
-// nouvelle variable pour le canvas
+// New variables for canvas
 let canvas: HTMLCanvasElement
 let context: CanvasRenderingContext2D
 let image: HTMLImageElement
-
 
 socket.on("connection_status", (event) => {
     console.log(`Connection status : ${event}`);
 });
 
 socket.on("player_update", event => {
+    // player update
     const playerPosition = new Coordinates(event.position.x, event.position.y);
     console.log(`Player position : ${playerPosition}`);
-    dx = playerPosition.getX;
-    dy = playerPosition.getY;
+    player.setPosition(playerPosition);
+
+    // canvas update
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, dx, dy)
+    context.drawImage(image, playerPosition.x, playerPosition.y)
 });
 
-socket.on("allplayer_update",allPlayer =>{
-    context.clearRect(0,0,canvas.width,canvas.height);
-    context.fillStyle='white';
+socket.on("all_player_update", activePlayers => {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = 'white';
     context.fillRect(0, 0, canvas.width, canvas.height);
 
-    allPlayer.forEach((p:any) => {
+    activePlayers.forEach((p: PlayerData) => {
         context.drawImage(image, p.position.x, p.position.y);
-    }); 
+    });
 
 })
 const handleKeyPress = (event: KeyboardEvent) => {
@@ -135,85 +142,39 @@ function isNotPressed(key: string): boolean {
 
 
 //test affichage
-function startGame(){
+function startGame() {
 
-Router.mainElement.innerHTML = `<canvas class="gameCanvas" width="800" height="450"></canvas>`
-canvas = document.querySelector(".gameCanvas")!
-context = canvas.getContext("2d")!
-image = new Image()
-image.src = "/sprite/png/HitboxTester.png"
-image.onload = () => {
-context.clearRect(0,0,canvas.width,canvas.height)
-context.drawImage(image,dx,dy)
-
+    Router.mainElement.innerHTML = `<canvas class="gameCanvas" 
+        width=${canvasDimensions.width} 
+        height=${canvasDimensions.height}
+></canvas>`
+    canvas = document.querySelector(".gameCanvas")!
+    context = canvas.getContext("2d")!
+    image = new Image()
+    image.src = "/sprite/png/HitboxTester.png"
+    image.onload;
 }
-
-}
-
-/**
- OLD 
-  
-function startGame(){
-    document.querySelector<HTMLBodyElement>(`body`)!.innerHTML=`<canvas class="gameCanvas" width="800" height="450"></canvas>`;
-}
-startGame();
-
-const folderPng: string = "/sprite/png/";
-const extensionPng: string = ".png";
-const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
-    context = canvas.getContext('2d')!;
-
-console.log(context)
-console.log(canvas)
-const player2 = new Image();
-
-console.log(`${folderPng}+Boss${extensionPng}`)
-player2.src= folderPng+"HitboxTester"+extensionPng // a modifier
-context.drawImage(player2,1,1)
-// const allimg: HTMLImageElement[]=[]
-// allimg.push(player,munition,monsterSix1,monsterSix2,monsterSeven3,monsterSeven4,boss,bossHand6,bossHand7)
-// allimg.forEach(element => {
-// 	element.addEventListener('load', event => {
-// 	context.drawImage(element, 0, 0); // VALEUR A MODIFIER !!!!!
-// 	});
-// });
-
-const image = player2;
-image.addEventListener('load', (_event: any) => {
-    console.log("test")
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = 'white';
-    context.drawImage(image, dx, dy);
-});
-
-*/
-
 
 // Router
 Router.mainElement = document.querySelector("#main")!
 
 Router.routes = {
-
-game: startGame,
-
-login: "/sub-html/login.html",
-
-highscore: "/sub-html/highscore.html",
-
-credits: "/sub-html/credits.html"
-
+    game: startGame,
+    login: "/sub-html/login.html",
+    highscore: "/sub-html/highscore.html",
+    credits: "/sub-html/credits.html"
 }
 
 document.querySelector("#game")!
-.addEventListener("click",()=>Router.navigate("game"))
+    .addEventListener("click", () => Router.navigate("game"))
 
 document.querySelector("#login")!
-.addEventListener("click",()=>Router.navigate("login"))
+    .addEventListener("click", () => Router.navigate("login"))
 
 document.querySelector("#highscore")!
-.addEventListener("click",()=>Router.navigate("highscore"))
+    .addEventListener("click", () => Router.navigate("highscore"))
 
 document.querySelector("#credits")!
-.addEventListener("click",()=>Router.navigate("credits"))
+    .addEventListener("click", () => Router.navigate("credits"))
 
 Router.navigate("game")

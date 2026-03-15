@@ -1,6 +1,6 @@
 import * as http from "node:http";
-import { Server as IOServer } from "socket.io";
-import Player from "./Player.ts";
+import {Server as IOServer} from "socket.io";
+import PlayerData, {type PlayerDataInterface} from "./PlayerData.ts";
 import {Vector} from "../../common/types.ts";
 
 const httpServer = http.createServer((_req, res) => {
@@ -10,69 +10,87 @@ const httpServer = http.createServer((_req, res) => {
 });
 
 const PORT = process.env.PORT || 6767;
-const io = new IOServer(httpServer, { cors: { origin: true } });
-const allPlayer= new Map<string, { player:Player , direction:Vector}>();
-const allWaitingPlayer=new Map<string, { player:Player , direction:Vector}>()
-const NBmaxPlayer=2;
+const io = new IOServer(httpServer, {cors: {origin: true}});
+
+const activePlayers = new Map<string, PlayerDataInterface>();
+const queue = new Map<string, PlayerDataInterface>()
+
+const MaxPlayerAllowed = 2;
+
 io.on('connection', socket => {
+
+    // region First connection
     console.log(`Nouvelle connexion du client ${socket.id}`);
-    const player: Player = new Player();
-    let playerDirection: Vector = new Vector(0,0);
-    if(allPlayer.size>=NBmaxPlayer ){
-        allWaitingPlayer.set(socket.id,{player,direction:playerDirection})
-    }else{
-        allPlayer.set(socket.id,{player,direction:playerDirection})    
+    const player: PlayerData = new PlayerData();
+    let playerDirection: Vector = new Vector(0, 0);
+
+    if (roomIsNotFull()) {
+        activePlayers.set(socket.id, {player, direction: playerDirection})
+    } else {
+        queue.set(socket.id, {player, direction: playerDirection})
     }
-    // sends the whole message history to keep them updated
+
     socket.emit('connection_status', 'connected');
+    // endregion
 
-    
-
-    // disconnection
+    // region Disconnect
     socket.on('disconnect', () => {
+
         console.log(`Déconnexion du client ${socket.id}`);
-        //socket.emit('connection_status', 'disconnected')
-        if(allPlayer.has(socket.id)){
-            allPlayer.delete(socket.id);
-        }if(allWaitingPlayer.has(socket.id)){
-            allWaitingPlayer.delete(socket.id);
+        socket.emit('connection_status', 'disconnected');
+        let playerMap;
+
+        if (activePlayers.has(socket.id)) {
+            playerMap = activePlayers
+        } else {
+            playerMap = queue
         }
-        if(allWaitingPlayer.size>0){
-            const nextPlayerKey=allWaitingPlayer.keys().next().value
-            const nextPlayerValue=allWaitingPlayer.values().next().value
-            allPlayer.set(nextPlayerKey!,nextPlayerValue!);
-            allWaitingPlayer.delete(nextPlayerKey!)
+        playerMap.delete(socket.id);
+
+        if (roomIsNotFull() && queueIsNotEmpty()) {
+            const nextPlayerKey = queue.keys().next().value
+            const nextPlayerValue = queue.values().next().value
+
+            activePlayers.set(nextPlayerKey!, nextPlayerValue!);
+            queue.delete(nextPlayerKey!)
         }
     });
+    // endregion
 
-    // player key updates
+    // region Player update when key is pressed
     socket.on('key_update', (event) => {
-        const p = allPlayer.get(socket.id)
-        if(p){
-            p.direction = new Vector(event.x,event.y);
+        const p: PlayerDataInterface = activePlayers.get(socket.id)!
+        if (p) {
+            p.direction = new Vector(event.x, event.y);
         }
-        
     });
+    // endregion
 
-    function updatePlayerPosition(): void{
-        player.position.applyVector(playerDirection);
-        socket.emit('player_update', player);
+    // region Player update sync with others
+    function updateAllPlayerPositions(): void {
+        activePlayers.forEach((p) => {
+            p.player.position.applyVector(p.direction, p.player.dimensions);
+        });
+        io.emit('all_player_update', Array.from(activePlayers.values()).map(p => p.player));
     }
 
-    function updateAllPlayerPositions(): void {
-        allPlayer.forEach((p) => {
-            p.player.position.applyVector(p.direction);
-        });
-        io.emit('allplayer_update', Array.from(allPlayer.values()).map(p => p.player));
-    }  
-
-    const intervalTime = 1000 / 60;
+    const intervalTime = 1000 / 30;
     setInterval(updateAllPlayerPositions, intervalTime);
 });
+
 httpServer.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}/`);
 });
 
+// region Helper functions
+function roomIsNotFull() {
+    return activePlayers.size < MaxPlayerAllowed;
+}
 
+function queueIsNotEmpty() {
+    return queue.size > 0;
+}
+
+// endregion
 
 

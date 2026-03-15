@@ -4,9 +4,7 @@ export default class Router {
     static mainElement: HTMLElement
 
     static navigate(path: string) {
-
         const route = this.routes[path]
-
         if (!route) return
 
         if (typeof route === "function") {

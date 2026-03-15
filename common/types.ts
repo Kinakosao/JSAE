@@ -1,11 +1,13 @@
+import {canvasDimensions} from "./canvasDimensions.ts";
+
 interface CoordinatesInterface {
     x: number;
     y: number;
     toString: () => string;
-    applyVector: (vector: Vector) => void;
+    applyVector: (vector: Vector, imageSize: Dimensions) => void;
 }
 
-export class Coordinates implements CoordinatesInterface{
+export class Coordinates implements CoordinatesInterface {
     x: number;
     y: number;
 
@@ -18,15 +20,28 @@ export class Coordinates implements CoordinatesInterface{
         return `(${this.x}, ${this.y})`;
     }
 
-    applyVector (vector: Vector): void {
-        if ((this.x > 0 && this.x < 754) || (this.x === 0 && vector.x > 0) || (this.x === 754 && vector.x < 0)) {
-            this.x += vector.x;
-        }
-        if ((this.y > 0 && this.y < 360) || (this.y === 0 && vector.y > 0) || (this.y === 360 && vector.y < 0)) {
-                this.y += vector.y;
-        }
+    applyVector(vector: Vector, imageSize: Dimensions): void {
+        this.applyVectorHorizontally(vector, imageSize);
+        this.applyVectorVertically(vector, imageSize);
     }
-    
+
+    applyVectorHorizontally(vector: Vector, imageSize: Dimensions): void {
+        // right
+        if (vector.x > 0 && this.x < canvasDimensions.width - imageSize.width)
+            this.x += vector.x;
+        // left
+        else if (vector.x < 0 && this.x > 0)
+            this.x += vector.x;
+    }
+
+    applyVectorVertically(vector: Vector, imageSize: Dimensions): void {
+        // down
+        if (vector.y > 0 && this.y < canvasDimensions.height - imageSize.height)
+            this.y += vector.y;
+        // up
+        else if (vector.y < 0 && this.y > 0)
+            this.y += vector.y;
+    }
 
     get getX() {
         return this.x;
@@ -37,14 +52,15 @@ export class Coordinates implements CoordinatesInterface{
     }
 }
 
+
 interface VectorInterface {
-    x : number;
-    y : number;
+    x: number;
+    y: number;
     toString: () => string;
     reduce: () => void;
 }
 
-export class Vector implements VectorInterface{
+export class Vector implements VectorInterface {
     x: number;
     y: number;
 
@@ -73,3 +89,9 @@ export class Vector implements VectorInterface{
             this.y = 0;
     }
 }
+
+export type Dimensions = {
+    width: number;
+    height: number;
+};
+
