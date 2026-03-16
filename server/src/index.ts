@@ -4,6 +4,7 @@ import PlayerData from "./domain/PlayerData.ts";
 import {Vector} from "../../common/types.ts";
 import {canvasDimensions, MaxPlayerAllowed, serverPort} from "../../common/constant.ts";
 import Projectile from "./domain/Projectile.ts";
+import {clearInterval} from "node:timers";
 
 const httpServer = http.createServer((_req, res) => {
     res.statusCode = 200;
@@ -18,6 +19,8 @@ let activePlayers: PlayerData[] = [];
 let queue: PlayerData[] = [];
 let bullets: Projectile[] = [];
 let id = 0;
+const intervalTime = 1000 / 30;
+let interval: NodeJS.Timeout;
 
 const clientToPlayer = new Map<string, number>();
 
@@ -76,8 +79,8 @@ io.on('connection', socket => {
     // endregion
 
     // region Refresh rate config
-    const intervalTime = 1000 / 30;
-    setInterval(gameUpdate, intervalTime);
+    clearInterval(interval);
+    interval = setInterval(gameUpdate, intervalTime);
     // endregion
 });
 

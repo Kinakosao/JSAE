@@ -1,4 +1,4 @@
-import {canvasDimensions} from "./constant.ts";
+import {canvasDimensions, floorHeight} from "./constant.ts";
 
 export interface Coordinates {
     x: number;
@@ -34,7 +34,7 @@ export class Coordinates2D implements Coordinates {
 
     applyVectorVertically(vector: Vector, imageSize: Dimensions): void {
         // down
-        if (vector.y > 0 && this.y < canvasDimensions.height - imageSize.height)
+        if (vector.y > 0 && this.y < canvasDimensions.height - imageSize.height - floorHeight)
             this.y += vector.y;
         // up
         else if (vector.y < 0 && this.y > 0)

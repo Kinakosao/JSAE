@@ -1,4 +1,5 @@
-export const canvasDimensions = {width: 640, height: 360}
+export const canvasDimensions = {width: 1280, height: 720}
+export const floorHeight = 60;
 export const gameSpeed = 10;
 export const MaxPlayerAllowed = 2;
 export const serverPort = 6767;

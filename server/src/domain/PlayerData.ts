@@ -9,7 +9,7 @@ export default class PlayerData extends Entity {
     baseDamage: number;
 
     constructor(id: number) {
-        super({width: 45, height: 90}, new Coordinates2D(10, 360));
+        super({width: 86, height:160 }, new Coordinates2D(10, 360));
         this.id = id;
         this.health = 100;
         this.look = new Look();
@@ -23,6 +23,6 @@ export default class PlayerData extends Entity {
     }
 
     getGunPosition(): Coordinates {
-        return {x: this.position.x + 45, y: this.position.y + 30};
+        return {x: this.position.x + 90, y: this.position.y + 60};
     }
 }

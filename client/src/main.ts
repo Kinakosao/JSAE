@@ -24,35 +24,17 @@ keyboardKeys.set(" ", false);
 // New variables for canvas
 let canvas: HTMLCanvasElement
 let context: CanvasRenderingContext2D
-let id: number;
+let backgroundPattern: CanvasPattern | null = null;
 // endregion
 
 // region Websocket
 socket.on("connection_status", (event) => {
     console.log(`Connection status : ${event.status}`);
-    id = event.id;
 });
 
 socket.on("game_update", ({players, bullets}: {players: PlayerData[], bullets: Projectile[]}) => {
     if (!context) return;
-
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = 'black';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-
-    players.forEach((p: PlayerData) => {
-        console.log(`id : ${id}`);
-        console.log(`player id : ${p.id}`)
-        if (p.id === id) {
-            console.log(p.position.x, p.position.y)
-        }
-        const texture = TextureMap.get("player")!;
-        context.drawImage(texture, p.position.x, p.position.y);
-    });
-    bullets.forEach((b: Projectile) => {
-        const texture = TextureMap.get("bullet")!;
-        context.drawImage(texture, b.position.x, b.position.y);
-    });
+    draw(players, bullets);
 })
 // endregion
 
@@ -74,6 +56,27 @@ window.addEventListener("keyup", handleKeyUnpress);
 // endregion
 
 // region Helper functions
+function draw(players: PlayerData[], bullets: Projectile[]) {
+    renderBackground();
+
+    players.forEach((p: PlayerData) => {
+        const texture = TextureMap.get("player")!;
+        context.drawImage(texture, p.position.x, p.position.y);
+    });
+    bullets.forEach((b: Projectile) => {
+        const texture = TextureMap.get("bullet")!;
+        context.drawImage(texture, b.position.x, b.position.y);
+    });
+}
+
+function renderBackground() {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    if (backgroundPattern) {
+        context.fillStyle = backgroundPattern;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+    }
+}
+
 function isPressed(key: string): boolean {
     if (keyboardKeys.get(key) === true) return true;
 
@@ -130,13 +133,16 @@ function computeWeight(key: string){
 
 // region Test display
 function startGame() {
-
     Router.mainElement.innerHTML = `<canvas class="gameCanvas" 
         width=${canvasDimensions.width} 
         height=${canvasDimensions.height}></canvas>`
 
     canvas = document.querySelector(".gameCanvas")!
     context = canvas.getContext("2d")!
+    const background = TextureMap.get("background")!;
+    if (background) {
+        backgroundPattern = context.createPattern(background, "repeat-x");
+    }
 }
 // endregion
 
