@@ -24,7 +24,7 @@ const clientToPlayer = new Map<string, number>();
 io.on('connection', socket => {
 
     // region First connection
-    const player: PlayerData = new PlayerData(id.toString());
+    const player: PlayerData = new PlayerData(id);
     clientToPlayer.set(socket.id, id);
     console.log(clientToPlayer);
     id++;
@@ -44,10 +44,10 @@ io.on('connection', socket => {
         console.log(`Déconnexion du client ${socket.id}`);
         socket.emit('connection_status', 'disconnected');
 
-        if (activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!.toString())) {
-            activePlayers = activePlayers.filter((p: PlayerData) => p.id !== clientToPlayer.get(socket.id)!.toString());
+        if (activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)) {
+            activePlayers = activePlayers.filter((p: PlayerData) => p.id !== clientToPlayer.get(socket.id)!);
         } else {
-            queue = queue.filter((p: PlayerData) => p.id !== clientToPlayer.get(socket.id)!.toString());
+            queue = queue.filter((p: PlayerData) => p.id !== clientToPlayer.get(socket.id)!);
         }
 
         if (roomIsNotFull() && queueIsNotEmpty()) {
@@ -59,7 +59,7 @@ io.on('connection', socket => {
 
     // region Player update when a key is pressed
     socket.on('key_update', (event) => {
-        const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!.toString())!;
+        const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)!;
         if (p) {
             p.direction = new Vector(event.direction.x, event.direction.y);
             p.shoots = event.shoots;

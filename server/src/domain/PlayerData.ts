@@ -2,13 +2,13 @@ import {type Coordinates, Coordinates2D, Look, Vector} from "../../../common/typ
 import Entity from "./Entity.ts";
 
 export default class PlayerData extends Entity {
-    id: string;
+    id: number;
     health: number;
     look: Look;
     shoots: boolean;
     baseDamage: number;
 
-    constructor(id: string) {
+    constructor(id: number) {
         super({width: 45, height: 90}, new Coordinates2D(10, 360));
         this.id = id;
         this.health = 100;

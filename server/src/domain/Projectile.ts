@@ -3,10 +3,10 @@ import Entity from "./Entity.ts";
 
 export default class Projectile extends Entity {
     damage: number;
-    from: string;
+    from: number;
     isDead: boolean;
 
-    constructor(dimensions: Dimensions, coordinates: Coordinates, damage: number, from: string) {
+    constructor(dimensions: Dimensions, coordinates: Coordinates, damage: number, from: number) {
         super(dimensions, coordinates, new Vector(20, 0));
         this.damage = damage;
         this.from = from;
