@@ -24,7 +24,7 @@ keyboardKeys.set(" ", false);
 // New variables for canvas
 let canvas: HTMLCanvasElement
 let context: CanvasRenderingContext2D
-let id: string;
+let id: number;
 // endregion
 
 // region Websocket
