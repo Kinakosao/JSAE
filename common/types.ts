@@ -55,20 +55,9 @@ export class Vector implements Coordinates {
         return `[${this.x}, ${this.y}]`;
     }
 
-    reduce() {
-        if (this.x > 0.2)
-            this.x = this.x - 0.5;
-        else if (this.x < -0.2)
-            this.x = this.x + 0.5;
-        else
-            this.x = 0;
-
-        if (this.y > 0.2)
-            this.y = this.y - 0.2;
-        else if (this.y < -0.2)
-            this.y = this.y + 0.2;
-        else
-            this.y = 0;
+    add(vector: Vector): void {
+        this.x += vector.x;
+        this.y += vector.y;
     }
 }
 

@@ -1,8 +1,7 @@
 import * as http from "node:http";
 import {Server as IOServer} from "socket.io";
 import PlayerData from "./domain/PlayerData.ts";
-import {Vector} from "../../common/types.ts";
-import {canvasDimensions, MaxPlayerAllowed, serverPort} from "../../common/constant.ts";
+import {canvasDimensions, gameSpeed, MaxPlayerAllowed, serverPort} from "../../common/constant.ts";
 import Projectile from "./domain/Projectile.ts";
 import {clearInterval} from "node:timers";
 
@@ -62,12 +61,52 @@ io.on('connection', socket => {
 
     // region Player update when a key is pressed
     socket.on('key_update', (event) => {
+        if (!activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)) return;
         const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)!;
-        if (p) {
-            p.direction = new Vector(event.direction.x, event.direction.y);
-            p.shoots = event.shoots;
-        }
+        p.direction.x = event.x * gameSpeed;
+        p.direction.y = event.y * gameSpeed;
     });
+
+    socket.on('shoot_update', (event) =>{
+        if (!activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)) return;
+        const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)!;
+            p.shoots = event;
+    });
+    // endregion
+
+    // region Player update when the mouse is moved
+    socket.on('mouse_position', (event) => {
+        if (!activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)) return;
+        const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)!;
+        if (event.isMoving) {
+            p.direction.x -= event.lastVector.x * gameSpeed;
+            p.direction.y -= event.lastVector.y * gameSpeed;
+            p.direction.x += event.vector.x * gameSpeed;
+            p.direction.y += event.vector.y * gameSpeed;
+        }
+    })
+
+    socket.on('mouse_press', (event) => {
+        if (!activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)) return;
+        const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)!;
+        p.direction.x += event.x * gameSpeed;
+        p.direction.y += event.y * gameSpeed;
+    })
+
+    socket.on('mouse_unpress', (event) => {
+        if (!activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)) return;
+        const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)!;
+        p.direction.x -= event.x * gameSpeed;
+        p.direction.y -= event.y * gameSpeed;
+    })
+
+    socket.on('disable_mouse', (event) => {
+        if (!activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)) return;
+        if (!event) return;
+        const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)!;
+        p.direction.x = 0;
+        p.direction.y = 0;
+    })
     // endregion
 
     // region Player update sync with others
@@ -76,6 +115,7 @@ io.on('connection', socket => {
         handlePlayers();
         io.emit('game_update', {players: activePlayers, bullets: bullets});
     }
+
     // endregion
 
     // region Refresh rate config
@@ -97,7 +137,7 @@ function queueIsNotEmpty() {
     return queue.length > 0;
 }
 
-function handleBullets(){
+function handleBullets() {
     bullets = bullets.filter((b) => !b.isDead);
     bullets.forEach((b) => {
         b.applyVector();
@@ -115,6 +155,7 @@ function handlePlayers() {
         }
     });
 }
+
 // endregion
 
 

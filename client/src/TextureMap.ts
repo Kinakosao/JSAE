@@ -14,7 +14,7 @@ const loadImage = (src: string): Promise<HTMLImageElement> => {
 export const loadAssets = async () => {
     const [bullet, player, background] = await Promise.all([
         loadImage("assets/bullet.png"),
-        loadImage("assets/player(Big).png"),
+        loadImage("assets/player(Blue).png"),
         loadImage("assets/background.jpg")
     ]);
 
