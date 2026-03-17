@@ -55,20 +55,33 @@ export class Vector implements Coordinates {
         return `[${this.x}, ${this.y}]`;
     }
 
-    reduce() {
-        if (this.x > 0.2)
-            this.x = this.x - 0.5;
-        else if (this.x < -0.2)
-            this.x = this.x + 0.5;
-        else
-            this.x = 0;
+    add(vector: Vector): Vector {
+        this.x += vector.x;
+        this.y += vector.y;
+        return this;
+    }
 
-        if (this.y > 0.2)
-            this.y = this.y - 0.2;
-        else if (this.y < -0.2)
-            this.y = this.y + 0.2;
-        else
-            this.y = 0;
+    normalize(): Vector {
+        const norm = Math.max(Math.sqrt(this.x * this.x + this.y * this.y), 1);
+        this.x /= norm;
+        this.y /= norm;
+        return this;
+    }
+
+    multiply(scalar: number): Vector {
+        this.x *= scalar;
+        this.y *= scalar;
+        return this;
+    }
+
+    getNorm (): number {
+        return Math.sqrt(this.x * this.x + this.y * this.y);
+    }
+
+    remove(vector: Vector): Vector {
+        this.x -= vector.x;
+        this.y -= vector.y;
+        return this;
     }
 }
 

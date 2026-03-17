@@ -62,12 +62,16 @@ io.on('connection', socket => {
 
     // region Player update when a key is pressed
     socket.on('key_update', (event) => {
+        if (!activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)) return;
         const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)!;
-        if (p) {
-            p.direction = new Vector(event.direction.x, event.direction.y);
-            p.shoots = event.shoots;
-        }
+        p.direction = new Vector(event.direction.x, event.direction.y);
     });
+
+    socket.on('shoot_update', (event) => {
+        if (!activePlayers.some((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)) return;
+        const p = activePlayers.find((p: PlayerData) => p.id === clientToPlayer.get(socket.id)!)!;
+        p.shoots = event;
+    })
     // endregion
 
     // region Player update sync with others

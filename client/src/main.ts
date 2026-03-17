@@ -5,6 +5,7 @@ import type PlayerData from "../../server/src/domain/PlayerData.ts";
 import {canvasDimensions, gameSpeed, serverHost, serverPort} from "../../common/constant.ts";
 import type Projectile from "../../server/src/domain/Projectile.ts";
 import {loadAssets, TextureMap} from "./TextureMap.ts";
+import {Vector} from "../../common/types.ts";
 
 // region Global variables
 // server connection
@@ -42,13 +43,21 @@ socket.on("game_update", ({players, bullets}: {players: PlayerData[], bullets: P
 const handleKeyPress = (event: KeyboardEvent) => {
     if (!keyboardKeys.has(event.key)) return;
     if (isPressed(event.key)) return;
-    socket.emit("key_update", {direction: player.direction, shoots: player.shoots});
+    if (event.key === " ") {
+        socket.emit("shoot_update", true);
+    } else {
+        socket.emit("key_update", {direction: player.direction, shoots: player.shoots});
+    }
 }
 
 const handleKeyUnpress = (event: KeyboardEvent) => {
     if (!keyboardKeys.has((event.key))) return;
     if (isNotPressed(event.key)) return;
-    socket.emit("key_update", {direction: player.direction, shoots: player.shoots});
+    if (event.key === " ") {
+        socket.emit("shoot_update", false);
+    }else {
+        socket.emit("key_update", {direction: player.direction, shoots: player.shoots});
+    }
 }
 
 window.addEventListener("keydown", handleKeyPress);
@@ -81,7 +90,7 @@ function isPressed(key: string): boolean {
     if (keyboardKeys.get(key) === true) return true;
 
     const weight = computeWeight(key);
-    if (weight.h === 0 && weight.v === 0) {
+    if (weight.getNorm() === 0) {
         if (key === " "){
             player.shoots = true;
             keyboardKeys.set(key, true);
@@ -90,8 +99,7 @@ function isPressed(key: string): boolean {
         return true;
     }
 
-    player.direction.x += weight.h * gameSpeed;
-    player.direction.y += weight.v * gameSpeed;
+    player.direction.add(weight.multiply(gameSpeed));
     keyboardKeys.set(key, true);
     return false;
 }
@@ -100,7 +108,7 @@ function isNotPressed(key: string): boolean {
     if (keyboardKeys.get(key) === false) return true;
     const weight = computeWeight(key);
 
-    if (weight.h === 0 && weight.v === 0) {
+    if (weight.getNorm() === 0) {
         if (key === " "){
             player.shoots = false;
             keyboardKeys.set(key, false);
@@ -108,8 +116,7 @@ function isNotPressed(key: string): boolean {
         }
         return true;
     }
-    player.direction.x -= weight.h * gameSpeed;
-    player.direction.y -= weight.v * gameSpeed;
+    player.direction.remove(weight.multiply(gameSpeed));
     keyboardKeys.set(key, false);
     return false;
 }
@@ -127,7 +134,7 @@ function computeWeight(key: string){
     } else if (key === "ArrowRight") {
         horizontal = 1;
     }
-    return {h: horizontal, v: vertical};
+    return new Vector(horizontal, vertical);
 }
 // endregion
 
