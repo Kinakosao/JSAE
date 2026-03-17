@@ -14,6 +14,10 @@ export class Coordinates2D implements Coordinates {
         this.y = y;
     }
 
+    static fromCoordinates(coordinates: Coordinates): Coordinates2D {
+        return new Coordinates2D(coordinates.x, coordinates.y);
+    }
+
     toString(): string {
         return `(${this.x}, ${this.y})`;
     }
@@ -39,6 +43,10 @@ export class Coordinates2D implements Coordinates {
         // up
         else if (vector.y < 0 && this.y > 0)
             this.y += vector.y;
+    }
+
+    getDistanceFrom(other: Coordinates2D): number {
+        return Math.sqrt(Math.pow(this.x - other.x, 2) + Math.pow(this.y - other.y, 2));
     }
 }
 

@@ -2,10 +2,10 @@ import Player from "./domain/Player.ts";
 import {io} from 'socket.io-client';
 import Router from "./router.ts"
 import type PlayerData from "../../server/src/domain/PlayerData.ts";
-import {canvasDimensions, gameSpeed, serverHost, serverPort} from "../../common/constant.ts";
+import {canvasDimensions, serverHost, serverPort} from "../../common/constant.ts";
 import type Projectile from "../../server/src/domain/Projectile.ts";
 import {loadAssets, TextureMap} from "./TextureMap.ts";
-import {Coordinates2D, Vector} from "../../common/types.ts";
+import {Coordinates2D} from "../../common/types.ts";
 import type Enemy from "../../server/src/domain/Enemy.ts";
 
 // region Global variables
@@ -18,16 +18,9 @@ const player = new Player("Player");
 
 // mouse
 let mouseEnabled = false;
-let lastMouseVector = new Vector(0, 0);
 let isMousePressed = false;
 
-// keyboard
-let keyboardKeys = new Map<string, boolean>();
-keyboardKeys.set("ArrowUp", false);
-keyboardKeys.set("ArrowDown", false);
-keyboardKeys.set("ArrowLeft", false);
-keyboardKeys.set("ArrowRight", false);
-keyboardKeys.set(" ", false);
+
 
 // New variables for canvas
 let canvas: HTMLCanvasElement
@@ -41,7 +34,11 @@ socket.on("connection_status", (event) => {
     id = event.id;
 });
 
-socket.on("game_update", ({players, ennemies, bullets}: {players: PlayerData[], ennemies: Enemy[], bullets: Projectile[]}) => {
+socket.on("game_update", ({players, ennemies, bullets}: {
+    players: PlayerData[],
+    ennemies: Enemy[],
+    bullets: Projectile[]
+}) => {
     if (!context) return;
     draw(players, ennemies, bullets);
     updatePlayerPosition(players);
@@ -50,22 +47,18 @@ socket.on("game_update", ({players, ennemies, bullets}: {players: PlayerData[], 
 
 // region keyboard listeners / handlers
 const handleKeyPress = (event: KeyboardEvent) => {
-    if (!keyboardKeys.has(event.key)) return;
-    if (isPressed(event.key)) return;
     if (event.key === " ") {
         socket.emit("shoot_update", true);
     } else {
-        socket.emit("key_update", player.direction);
+        socket.emit("key_update", {key: event.key, value: true});
     }
 }
 
 const handleKeyUnpress = (event: KeyboardEvent) => {
-    if (!keyboardKeys.has((event.key))) return;
-    if (isNotPressed(event.key)) return;
     if (event.key === " ") {
         socket.emit("shoot_update", false);
-    }else {
-        socket.emit("key_update", player.direction);
+    } else {
+        socket.emit("key_update", {key: event.key, value: false});
     }
 }
 
@@ -76,51 +69,66 @@ window.addEventListener("keyup", handleKeyUnpress);
 // region Mouse listeners / handlers
 const enableMouse = () => {
     mouseEnabled = true;
-    lastMouseVector = new Vector(0, 0);
 }
 
 const disableMouse = () => {
     mouseEnabled = false;
-    lastMouseVector = new Vector(0, 0);
 }
 
 const moveMouse = (event: MouseEvent) => {
     if (!mouseEnabled) return;
-    const mouseVector = getMouseVector(event);
-    console.log(mouseVector);
     if (isMousePressed) {
-        player.direction.remove(lastMouseVector);
-        player.direction.add(mouseVector);
-        socket.emit("mouse_update", player.direction);
+        emitMouseUpdate(event);
     }
-    lastMouseVector = mouseVector;
 }
 
-const clickMouse = () => {
+const clickMouse = (event: MouseEvent) => {
     if (!mouseEnabled) return;
-    isMousePressed = true;
+    if (event.buttons === 1 && !isMousePressed) {
+        isMousePressed = true;
+        emitMouseUpdate(event);
+    }
 }
 
-const unclickMouse = () => {
+const unclickMouse = (event: MouseEvent) => {
     if (!mouseEnabled) return;
-    isMousePressed = false;
+    if (event.buttons === 0 && isMousePressed) {
+        isMousePressed = false;
+        socket.emit("mouse_update");
+    }
 }
+
+function initMouseListeners() {
+    canvas.addEventListener("mouseenter", enableMouse);
+    canvas.addEventListener("mouseleave", disableMouse);
+    canvas.addEventListener("mousemove", moveMouse);
+    canvas.addEventListener("mousedown", clickMouse);
+    canvas.addEventListener("mouseup", unclickMouse);
+}
+
+// endregion
 
 // region Helper functions
-function updatePlayerPosition(players: PlayerData[]){
-    if (!players.some((p) => p.id === id)) return;
-    const playerData = players.find((p) => p.id === id)!;
+function emitMouseUpdate(event: MouseEvent) {
+    const target = getMousePositionInCanvas(event)
+    socket.emit("mouse_update", target);
+}
+
+function getMousePositionInCanvas(event: MouseEvent): Coordinates2D {
+    const rect = canvas.getBoundingClientRect();
+    return new Coordinates2D(
+        event.clientX - rect.left,
+        event.clientY - rect.top
+    );
+}
+
+function updatePlayerPosition(players: PlayerData[]) {
+    if (!players.some((p) => p.id == id)) return;
+    const playerData = players.find((p) => p.id == id)!;
     player.position = new Coordinates2D(playerData.position.x, playerData.position.y);
 }
 
-function getMouseVector(event: MouseEvent): Vector {
-    const playerCenter = player.getCenter();
-    const x = event.clientX - playerCenter.x;
-    const y = event.clientY - playerCenter.y;
-    return new Vector(x, y).normalize().multiply(gameSpeed);
-}
-
-function draw(players: PlayerData[], ennemies:Enemy[], bullets: Projectile[]) {
+function draw(players: PlayerData[], ennemies: Enemy[], bullets: Projectile[]) {
     renderBackground();
     drawPlayers(players);
     drawEnnemies(ennemies);
@@ -154,70 +162,11 @@ function renderBackground() {
     }
 }
 
-function isPressed(key: string): boolean {
-    if (keyboardKeys.get(key) === true) return true;
-
-    const weight = computeWeight(key);
-    if (weight.getNorm() === 0) {
-        if (key === " "){
-            player.shoots = true;
-            keyboardKeys.set(key, true);
-            return false
-        }
-        return true;
-    }
-
-    player.direction.add(weight.multiply(gameSpeed));
-    keyboardKeys.set(key, true);
-    return false;
-}
-
-function isNotPressed(key: string): boolean {
-    if (keyboardKeys.get(key) === false) return true;
-    const weight = computeWeight(key);
-
-    if (weight.getNorm() === 0) {
-        if (key === " "){
-            player.shoots = false;
-            keyboardKeys.set(key, false);
-            return false
-        }
-        return true;
-    }
-    player.direction.remove(weight.multiply(gameSpeed));
-    keyboardKeys.set(key, false);
-    return false;
-}
-
-function computeWeight(key: string){
-    let horizontal = 0;
-    let vertical = 0;
-
-    if (key === "ArrowUp") {
-        vertical = -1;
-    } else if (key === "ArrowDown") {
-        vertical = 1;
-    } else if (key === "ArrowLeft") {
-        horizontal = -1;
-    } else if (key === "ArrowRight") {
-        horizontal = 1;
-    }
-    return new Vector(horizontal, vertical);
-}
-
 function initBackground() {
     const background = TextureMap.get("background")!;
     backgroundPattern = context.createPattern(background, "repeat-x");
 }
 
-function initMouseListeners() {
-    canvas.addEventListener("mouseenter", enableMouse);
-    canvas.addEventListener("mouseleave", disableMouse);
-    canvas.addEventListener("mousemove", moveMouse);
-    canvas.addEventListener("mousedown", clickMouse);
-    canvas.addEventListener("mouseup", unclickMouse);
-
-}
 // endregion
 
 // region Test display
@@ -230,6 +179,7 @@ function startGame() {
     initBackground()
     initMouseListeners()
 }
+
 // endregion
 
 // region Router

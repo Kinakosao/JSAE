@@ -1,5 +1,7 @@
 import {type Coordinates, Coordinates2D, Look, Vector} from "../../../common/types.ts";
 import Entity from "./Entity.ts";
+import {gameSpeed} from "../../../common/constant.ts";
+import {KEYS} from "../../../common/constant.ts";
 
 export default class PlayerData extends Entity {
     id: number;
@@ -7,6 +9,9 @@ export default class PlayerData extends Entity {
     look: Look;
     shoots: boolean;
     baseDamage: number;
+    mouseTarget: Coordinates;
+    keyboardKeys = new Map<string, boolean>();
+
 
     constructor(id: number) {
         super({width: 43, height:80 }, new Coordinates2D(10, 360));
@@ -14,7 +19,9 @@ export default class PlayerData extends Entity {
         this.health = 100;
         this.look = new Look();
         this.shoots = false;
-        this.baseDamage = 10;
+        this.baseDamage = 10
+        this.mouseTarget = this.getCenter();
+        this.initKeyboardKeys();
     }
 
     override applyVector(vector: Vector): void {
@@ -24,5 +31,67 @@ export default class PlayerData extends Entity {
 
     getGunPosition(): Coordinates {
         return {x: this.position.x + 45, y: this.position.y + 30};
+    }
+
+    getCenter(): Coordinates {
+        return {x: this.position.x + this.dimensions.width/2, y: this.position.y + this.dimensions.height/2};
+    }
+
+    hasMouseTarget(): boolean {
+        return this.mouseTarget.x !== this.position.x && this.mouseTarget.y !== this.position.y;
+    }
+
+    fromCenter(center: Coordinates2D): Coordinates2D {
+        return new Coordinates2D(center.x - this.dimensions.width / 2, center.y - this.dimensions.height / 2);
+    }
+
+    moveToCursor(): void {
+        const target = Coordinates2D.fromCoordinates(this.mouseTarget);
+        const playerCenter = Coordinates2D.fromCoordinates(this.getCenter());
+        const distance = playerCenter.getDistanceFrom(target);
+
+        if (distance < 1) {
+            this.position = this.fromCenter(target);
+            this.direction = new Vector(0, 0);
+            return;
+        }
+        const travelDistance = Math.min(distance, gameSpeed);
+        const moveVector = this.direction.normalize().multiply(travelDistance);
+        this.position.applyVector(moveVector, this.dimensions);
+    }
+
+    move(): void {
+        const moveVector = this.getKeyVector().multiply(gameSpeed);
+        this.position.applyVector(moveVector, this.dimensions);
+    }
+
+    private initKeyboardKeys(): void {
+        KEYS.forEach((key) => {
+            this.keyboardKeys.set(key, false);
+        })
+    }
+
+    hasKeyboardDirection(): boolean{
+        for (const value of this.keyboardKeys.values()) {
+            if (value) return true;
+        }
+        return false;
+    }
+
+    getKeyVector(): Vector {
+        let vector = new Vector(0, 0);
+        if (this.keyboardKeys.get(KEYS[0])){
+            vector.y -= 1;
+        }
+        if (this.keyboardKeys.get(KEYS[1])){
+            vector.y += 1;
+        }
+        if (this.keyboardKeys.get(KEYS[2])){
+            vector.x -= 1;
+        }
+        if (this.keyboardKeys.get(KEYS[3])){
+            vector.x += 1;
+        }
+        return vector.normalize();
     }
 }
