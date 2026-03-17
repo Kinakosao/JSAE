@@ -2,11 +2,10 @@ import Player from "./domain/Player.ts";
 import {io} from 'socket.io-client';
 import Router from "./router.ts"
 import type PlayerData from "../../server/src/domain/PlayerData.ts";
-import {canvasDimensions, gameSpeed, serverHost, serverPort} from "../../common/constant.ts";
+import {canvasDimensions, gameSpeed, playerDimensions, serverHost, serverPort} from "../../common/constant.ts";
 import type Projectile from "../../server/src/domain/Projectile.ts";
 import {loadAssets, TextureMap} from "./TextureMap.ts";
-import {Vector} from "../../common/types.ts";
-import type Ennemy from "../../server/src/domain/Ennemy.ts";
+import {type Coordinates} from "../../common/types.ts";
 
 // region Global variables
 // server connection
@@ -14,6 +13,7 @@ const socket = io(`${serverHost}:${serverPort}`);
 
 // player
 const player = new Player("Player");
+let id: number;
 
 // keyboard
 let keyboardKeys = new Map<string, boolean>();
@@ -22,6 +22,13 @@ keyboardKeys.set("ArrowDown", false);
 keyboardKeys.set("ArrowLeft", false);
 keyboardKeys.set("ArrowRight", false);
 keyboardKeys.set(" ", false);
+const movementKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+// mouse
+keyboardKeys.set("M1", false);
+let lastCursorVector: Coordinates = {x: 0, y: 0};
+let mouseClickedInsideCanvas = false;
+let mouseEnabled = false;
 
 // New variables for canvas
 let canvas: HTMLCanvasElement
@@ -31,33 +38,69 @@ let backgroundPattern: CanvasPattern | null = null;
 
 // region Websocket
 socket.on("connection_status", (event) => {
-    console.log(`Connection status : ${event.status}`);
+    id = event.id;
 });
 
-socket.on("game_update", ({players, ennemies, bullets}: {players: PlayerData[], ennemies: Ennemy[], bullets: Projectile[]}) => {
+socket.on("game_update", ({players, bullets}: { players: PlayerData[], bullets: Projectile[] }) => {
     if (!context) return;
-    draw(players, ennemies, bullets);
+    draw(players, bullets);
+    updateThisPlayerCoordinates(players);
 })
+// endregion
+
+// region mouse listeners / handlers
+const handleCursorPosition = (event: MouseEvent) => {
+    const vector = getNormalizedCursorPosition(event);
+    if (MouseIsOutsideCanvas(event, canvas.getBoundingClientRect())) {
+        lastCursorVector = {x: 0, y: 0};
+        socket.emit("disable_mouse", true);
+        mouseEnabled = false;
+        return;
+    }
+    socket.emit("mouse_position", {vector: vector, isMoving: keyboardKeys.get("M1"), lastVector: lastCursorVector});
+    if (keyboardKeys.get("M1")) {
+        lastCursorVector = vector;
+    }
+}
+
+const handleMousePress = (event: MouseEvent) => {
+    if (MouseIsOutsideCanvas(event, canvas.getBoundingClientRect())) {
+        return;
+    } else if (mouseEnabled) {
+        const currentVector = getNormalizedCursorPosition(event);
+        keyboardKeys.set("M1", true);
+        socket.emit("mouse_press", currentVector);
+        lastCursorVector = currentVector;
+        mouseClickedInsideCanvas = true;
+    } else
+        mouseEnabled = true;
+}
+
+const handleMouseUnpress = (event: MouseEvent) => {
+    keyboardKeys.set("M1", false);
+    if (!mouseClickedInsideCanvas) return;
+    socket.emit("mouse_unpress", getNormalizedCursorPosition(event));
+}
 // endregion
 
 // region keyboard listeners / handlers
 const handleKeyPress = (event: KeyboardEvent) => {
     if (!keyboardKeys.has(event.key)) return;
     if (isPressed(event.key)) return;
-    if (event.key === " ") {
-        socket.emit("shoot_update", true);
-    } else {
+    if (movementKeys.includes(event.key)) {
         socket.emit("key_update", player.direction);
+    } else if (event.key === " ") {
+        socket.emit("shoot_update", player.shoots);
     }
 }
 
 const handleKeyUnpress = (event: KeyboardEvent) => {
     if (!keyboardKeys.has((event.key))) return;
     if (isNotPressed(event.key)) return;
-    if (event.key === " ") {
-        socket.emit("shoot_update", false);
-    }else {
+    if (movementKeys.includes(event.key)) {
         socket.emit("key_update", player.direction);
+    }else if (event.key === " ") {
+        socket.emit("shoot_update", player.shoots);
     }
 }
 
@@ -66,26 +109,39 @@ window.addEventListener("keyup", handleKeyUnpress);
 // endregion
 
 // region Helper functions
-function draw(players: PlayerData[], ennemies:Ennemy[], bullets: Projectile[]) {
-    renderBackground();
-    drawPlayers(players);
-    drawEnnemies(ennemies);
-    drawBullets(bullets);
+function updateThisPlayerCoordinates(players: PlayerData[]) {
+    const thisPlayer = players.find((p: PlayerData) => p.id == id)!;
+    player.position.x = thisPlayer.position.x;
+    player.position.y = thisPlayer.position.y;
 }
 
-function drawPlayers(players: PlayerData[]) {
+function getNormalizedCursorPosition(event: MouseEvent) {
+    const canvasRect = canvas.getBoundingClientRect();
+    const playerCenter = {
+        x: player.position.x + playerDimensions.width / 2,
+        y: player.position.y + playerDimensions.height / 2
+    };
+    const xComponent = (event.clientX - canvasRect.left) - playerCenter.x;
+    const yComponent = (event.clientY - canvasRect.top) - playerCenter.y;
+    const norm = Math.sqrt(xComponent * xComponent + yComponent * yComponent);
+    if (norm < gameSpeed) return {x: 0, y: 0};
+    return {x: xComponent / norm, y: yComponent / norm};
+}
+
+function MouseIsOutsideCanvas(event: MouseEvent, canvasRect: DOMRect): boolean {
+    return event.clientX < canvasRect.left ||
+        event.clientX > canvasRect.right ||
+        event.clientY < canvasRect.top ||
+        event.clientY > canvasRect.bottom;
+}
+
+function draw(players: PlayerData[], bullets: Projectile[]) {
+    renderBackground();
+
     players.forEach((p: PlayerData) => {
         const texture = TextureMap.get("player")!;
         context.drawImage(texture, p.position.x, p.position.y);
     });
-}
-
-function drawEnnemies(ennemies: Ennemy[]) {
-    // TODO: implement drawEnnemies
-    return;
-}
-
-function drawBullets(bullets: Projectile[]) {
     bullets.forEach((b: Projectile) => {
         const texture = TextureMap.get("bullet")!;
         context.drawImage(texture, b.position.x, b.position.y);
@@ -104,8 +160,8 @@ function isPressed(key: string): boolean {
     if (keyboardKeys.get(key) === true) return true;
 
     const weight = computeWeight(key);
-    if (weight.getNorm() === 0) {
-        if (key === " "){
+    if (weight.h === 0 && weight.v === 0) {
+        if (key === " ") {
             player.shoots = true;
             keyboardKeys.set(key, true);
             return false
@@ -113,7 +169,8 @@ function isPressed(key: string): boolean {
         return true;
     }
 
-    player.direction.add(weight.multiply(gameSpeed));
+    player.direction.x += weight.h;
+    player.direction.y += weight.v;
     keyboardKeys.set(key, true);
     return false;
 }
@@ -122,20 +179,21 @@ function isNotPressed(key: string): boolean {
     if (keyboardKeys.get(key) === false) return true;
     const weight = computeWeight(key);
 
-    if (weight.getNorm() === 0) {
-        if (key === " "){
+    if (weight.h === 0 && weight.v === 0) {
+        if (key === " ") {
             player.shoots = false;
             keyboardKeys.set(key, false);
             return false
         }
         return true;
     }
-    player.direction.remove(weight.multiply(gameSpeed));
+    player.direction.x -= weight.h;
+    player.direction.y -= weight.v;
     keyboardKeys.set(key, false);
     return false;
 }
 
-function computeWeight(key: string){
+function computeWeight(key: string) {
     let horizontal = 0;
     let vertical = 0;
 
@@ -148,8 +206,9 @@ function computeWeight(key: string){
     } else if (key === "ArrowRight") {
         horizontal = 1;
     }
-    return new Vector(horizontal, vertical);
+    return {h: horizontal, v: vertical};
 }
+
 // endregion
 
 // region Test display
@@ -160,11 +219,17 @@ function startGame() {
 
     canvas = document.querySelector(".gameCanvas")!
     context = canvas.getContext("2d")!
+
+    canvas.addEventListener("mousemove", handleCursorPosition);
+    canvas.addEventListener("mousedown", handleMousePress);
+    canvas.addEventListener("mouseup", handleMouseUnpress);
+
     const background = TextureMap.get("background")!;
     if (background) {
         backgroundPattern = context.createPattern(background, "repeat-x");
     }
 }
+
 // endregion
 
 // region Router
