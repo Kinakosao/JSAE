@@ -6,6 +6,7 @@ import {canvasDimensions, gameSpeed, serverHost, serverPort} from "../../common/
 import type Projectile from "../../server/src/domain/Projectile.ts";
 import {loadAssets, TextureMap} from "./TextureMap.ts";
 import {Vector} from "../../common/types.ts";
+import type Ennemy from "../../server/src/domain/Ennemy.ts";
 
 // region Global variables
 // server connection
@@ -33,9 +34,9 @@ socket.on("connection_status", (event) => {
     console.log(`Connection status : ${event.status}`);
 });
 
-socket.on("game_update", ({players, bullets}: {players: PlayerData[], bullets: Projectile[]}) => {
+socket.on("game_update", ({players, ennemies, bullets}: {players: PlayerData[], ennemies: Ennemy[], bullets: Projectile[]}) => {
     if (!context) return;
-    draw(players, bullets);
+    draw(players, ennemies, bullets);
 })
 // endregion
 
@@ -46,7 +47,7 @@ const handleKeyPress = (event: KeyboardEvent) => {
     if (event.key === " ") {
         socket.emit("shoot_update", true);
     } else {
-        socket.emit("key_update", {direction: player.direction, shoots: player.shoots});
+        socket.emit("key_update", player.direction);
     }
 }
 
@@ -56,7 +57,7 @@ const handleKeyUnpress = (event: KeyboardEvent) => {
     if (event.key === " ") {
         socket.emit("shoot_update", false);
     }else {
-        socket.emit("key_update", {direction: player.direction, shoots: player.shoots});
+        socket.emit("key_update", player.direction);
     }
 }
 
@@ -65,13 +66,26 @@ window.addEventListener("keyup", handleKeyUnpress);
 // endregion
 
 // region Helper functions
-function draw(players: PlayerData[], bullets: Projectile[]) {
+function draw(players: PlayerData[], ennemies:Ennemy[], bullets: Projectile[]) {
     renderBackground();
+    drawPlayers(players);
+    drawEnnemies(ennemies);
+    drawBullets(bullets);
+}
 
+function drawPlayers(players: PlayerData[]) {
     players.forEach((p: PlayerData) => {
         const texture = TextureMap.get("player")!;
         context.drawImage(texture, p.position.x, p.position.y);
     });
+}
+
+function drawEnnemies(ennemies: Ennemy[]) {
+    // TODO: implement drawEnnemies
+    return;
+}
+
+function drawBullets(bullets: Projectile[]) {
     bullets.forEach((b: Projectile) => {
         const texture = TextureMap.get("bullet")!;
         context.drawImage(texture, b.position.x, b.position.y);
