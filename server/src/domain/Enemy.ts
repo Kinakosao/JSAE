@@ -2,13 +2,16 @@ import {Coordinates2D, type Dimensions} from "../../../common/types.ts";
 import Entity from "./Entity.ts";
 
 export default class extends Entity {
-    hp: number
-    isDead: boolean
 
-    constructor(dimensions: Dimensions, hp: number, coordinates: Coordinates2D) {
+    hp: number
+    damage: number;
+    texture: string;
+
+    constructor(dimensions: Dimensions, coordinates: Coordinates2D,  hp: number, damage: number, texture: string) {
         super(dimensions, coordinates);
         this.hp = hp;
-        this.isDead = false;
+        this.damage = damage;
+        this.texture = texture;
     }
 
     takeDamage(dmg: number) {
@@ -18,4 +21,16 @@ export default class extends Entity {
         }
     }
 
+    applyCollision(other: Entity): void {
+        other.applyDamage(this.damage);
+        other.recoil(this);
+    }
+
+    applyDamage(damage: number): void {
+        this.takeDamage(damage);
+    }
+
+    recoil(other: Entity): void {
+        other.applyDamage(this.damage);
+    }
 }

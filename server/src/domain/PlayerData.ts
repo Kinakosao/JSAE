@@ -94,4 +94,19 @@ export default class PlayerData extends Entity {
         }
         return vector.normalize();
     }
+
+    takeDamage(dmg: number) {
+        this.health -= dmg;
+        if (this.health <= 0) {
+            this.isDead = true;
+        }
+    }
+
+    applyDamage(damage: number): void {
+        this.takeDamage(damage);
+    }
+
+    recoil(_other: Entity): void {
+        return;
+    }
 }

@@ -10,17 +10,19 @@ interface EntityInterface {
     setVectors: (vector: Vector) => void;
 }
 
-export default class Entity implements EntityInterface {
+export default abstract class Entity implements EntityInterface {
     dimensions: Dimensions
     position: Coordinates2D
     direction: Vector;
     hitbox: Hitbox;
+    isDead: boolean;
 
-    constructor(dimensions: Dimensions, coordinates: Coordinates, vectors?: Vector) {
+    protected constructor(dimensions: Dimensions, coordinates: Coordinates, vectors?: Vector) {
         this.dimensions = dimensions;
         this.position = new Coordinates2D(coordinates.x, coordinates.y);
         this.direction = vectors || new Vector(0, 0);
         this.hitbox = new Hitbox(this.position, dimensions);
+        this.isDead = false;
     }
 
 
@@ -42,4 +44,8 @@ export default class Entity implements EntityInterface {
     isColliding(other: Entity): boolean {
         return this.hitbox.isColliding(other.hitbox);
     }
+
+    abstract applyDamage(damage: number): void;
+
+    abstract recoil(other: Entity): void;
 }

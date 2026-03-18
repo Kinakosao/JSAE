@@ -21,10 +21,9 @@ let mouseEnabled = false;
 let isMousePressed = false;
 
 
-
 // New variables for canvas
-let canvas: HTMLCanvasElement
-let context: CanvasRenderingContext2D
+let canvas: HTMLCanvasElement;
+let context: CanvasRenderingContext2D;
 let backgroundPatternS: CanvasPattern | null = null;
 let backgroundPatternM: CanvasPattern | null = null;
 let backgroundPatternC: CanvasPattern | null = null;
@@ -45,6 +44,10 @@ socket.on("game_update", ({players, ennemies, bullets}: {
     draw(players, ennemies, bullets);
     updatePlayerPosition(players);
 })
+
+socket.on("GameOver", () => {
+    stopGame();
+});
 // endregion
 
 // region keyboard listeners / handlers
@@ -144,9 +147,11 @@ function drawPlayers(players: PlayerData[]) {
     });
 }
 
-function drawEnnemies(ennemies: Enemy[]) {
-    // TODO: implement drawEnnemies
-    return;
+function drawEnnemies(enemies: Enemy[]) {
+    enemies.forEach((e: Enemy) => {
+        const texture = TextureMap.get(e.texture)!;
+        context.drawImage(texture, e.position.x, e.position.y)
+    });
 }
 
 function drawBullets(bullets: Projectile[]) {
@@ -204,7 +209,7 @@ function startGame() {
     canvas = document.querySelector(".gameCanvas")!
     context = canvas.getContext("2d")!
     initMouseListeners()
-            context = canvas.getContext("2d")!
+    context = canvas.getContext("2d")!
     const backgroundS = TextureMap.get("backgroundS")!;
     const backgroundM = TextureMap.get("backgroundM")!;
     const backgroundC = TextureMap.get("backgroundC")!;
@@ -246,5 +251,22 @@ document.querySelector("#credits")!
 loadAssets().then(() => {
     Router.navigate("game")
     console.log("Assets loaded");
-})
+});
+
+function stopGame() {
+    Router.mainElement.innerHTML = `
+        <div class="game-over-container">
+        <h1>PARTIE TERMINÉE</h1>
+        <p>Veux-tu recommencer ?</p>
+        <button id="restart-btn" class="restart-button">RECOMMENCER</button>
+        </div>
+        `;
+    const restartBtn = document.querySelector("#restart-btn");
+    if (restartBtn) {
+        restartBtn.addEventListener("click", () => {
+            socket.emit("restart");
+            startGame();
+        });
+    }
+}
 // endregion
