@@ -12,13 +12,17 @@ const loadImage = (src: string): Promise<HTMLImageElement> => {
 };
 
 export const loadAssets = async () => {
-    const [bullet, player, background] = await Promise.all([
+    const [bullet, player, backgroundS, backgroundM, backgroundC] = await Promise.all([
         loadImage("assets/bullet.png"),
         loadImage("assets/player(Big).png"),
-        loadImage("assets/background.jpg")
+        loadImage("assets/pixilart-layers/Sol.png"),
+        loadImage("assets/pixilart-layers/montagne.png"),
+        loadImage("assets/pixilart-layers/ciel.png")
     ]);
 
     TextureMap.set("bullet", bullet);
     TextureMap.set("player", player);
-    TextureMap.set("background", background);
+    TextureMap.set("backgroundS", backgroundS);
+    TextureMap.set("backgroundM", backgroundM);
+    TextureMap.set("backgroundC", backgroundC);
 };

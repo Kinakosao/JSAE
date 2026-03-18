@@ -26,7 +26,9 @@ keyboardKeys.set(" ", false);
 // New variables for canvas
 let canvas: HTMLCanvasElement
 let context: CanvasRenderingContext2D
-let backgroundPattern: CanvasPattern | null = null;
+let backgroundPatternS: CanvasPattern | null = null;
+let backgroundPatternM: CanvasPattern | null = null;
+let backgroundPatternC: CanvasPattern | null = null;
 // endregion
 
 // region Websocket
@@ -92,13 +94,44 @@ function drawBullets(bullets: Projectile[]) {
     });
 }
 
+let backgroundOffset = 0;
+const scrollSpeed = 3;
+
 function renderBackground() {
     context.clearRect(0, 0, canvas.width, canvas.height);
-    if (backgroundPattern) {
-        context.fillStyle = backgroundPattern;
-        context.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (backgroundPatternS && backgroundPatternM && backgroundPatternC) {
+        context.save();
+
+        const offsetS = backgroundOffset % 1500;
+        const offsetM = (backgroundOffset * 0.5) % 1500;
+        const offsetC = (backgroundOffset * 0.2) % 1500;
+
+        context.translate(-offsetC, 0);
+        context.fillStyle = backgroundPatternC;
+        context.fillRect(0, 0, 1500 + canvas.width, canvas.height);
+
+        context.restore();
+        context.save();
+
+        context.translate(-offsetM, 0);
+        context.fillStyle = backgroundPatternM;
+        context.fillRect(0, 0, 1500 + canvas.width, canvas.height);
+
+        context.restore();
+        25
+        context.save();
+
+        context.translate(-offsetS, 0);
+        context.fillStyle = backgroundPatternS;
+        context.fillRect(0, 0, 1500 + canvas.width, canvas.height);
+
+        context.restore();
+
+        backgroundOffset += scrollSpeed;
     }
 }
+
 
 function isPressed(key: string): boolean {
     if (keyboardKeys.get(key) === true) return true;
@@ -159,12 +192,21 @@ function startGame() {
         height=${canvasDimensions.height}></canvas>`
 
     canvas = document.querySelector(".gameCanvas")!
-    context = canvas.getContext("2d")!
-    const background = TextureMap.get("background")!;
-    if (background) {
-        backgroundPattern = context.createPattern(background, "repeat-x");
+            context = canvas.getContext("2d")!
+    const backgroundS = TextureMap.get("backgroundS")!;
+    const backgroundM = TextureMap.get("backgroundM")!;
+    const backgroundC = TextureMap.get("backgroundC")!;
+    if (backgroundS) {
+        backgroundPatternS = context.createPattern(backgroundS, "repeat-x");
+    }
+    if (backgroundM) {
+        backgroundPatternM = context.createPattern(backgroundM, "repeat-x");
+    }
+    if (backgroundC) {
+        backgroundPatternC = context.createPattern(backgroundC, "repeat-x");
     }
 }
+
 // endregion
 
 // region Router
