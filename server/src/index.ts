@@ -31,7 +31,7 @@ io.on('connection', socket => {
     // region First connection
     const player: PlayerData = new PlayerData(id);
     clientToPlayer.set(socket.id, id);
-    console.log(clientToPlayer);
+    console.log(`Nouvelle connexion du client ${socket.id}`);
     id++;
 
     if (roomIsNotFull()) {
@@ -71,8 +71,6 @@ io.on('connection', socket => {
         else if (p.keyboardKeys.get(key) !== value){
             p.keyboardKeys.set(key, value);
         }
-        console.log(p.keyboardKeys);
-        console.log(p.hasKeyboardDirection());
     });
 
     socket.on('shoot_update', (isShooting) => {
