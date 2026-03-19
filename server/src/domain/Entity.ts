@@ -48,4 +48,8 @@ export default abstract class Entity implements EntityInterface {
     abstract applyDamage(damage: number): void;
 
     abstract recoil(other: Entity): void;
+
+    getHitboxCenter(): Coordinates2D {
+        return this.hitbox.getCenter();
+    }
 }

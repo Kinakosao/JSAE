@@ -22,35 +22,35 @@ const httpServer = http.createServer((_req, res) => {
     res.end('Server is running');
 });
 
+// region Server constants
 const PORT = serverPort;
 const io = new IOServer(httpServer, {cors: {origin: true}});
+httpServer.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}/`);
+});
+// endregion
 
+// region Entity arrays
 let activePlayers: PlayerData[] = [];
 let queue: PlayerData[] = [];
 let bullets: Projectile[] = [];
 let enemies: Enemy[] = [];
+// endregion
+
+// region Game management variables
 let id = 0;
 const gameLoops: Map<string, GameLoop> = new Map();
 gameLoops.set("main", new GameLoop(1000 / 30));
 gameLoops.set("spawn", new GameLoop(2000));
-
 const clientToPlayer = new Map<string, number>();
+// endregion
 
+// region WebSockets
 io.on('connection', socket => {
 
     // region First connection
-    const player: PlayerData = new PlayerData(id);
-    clientToPlayer.set(socket.id, id);
-    console.log(`Nouvelle connexion du client ${socket.id}`);
-    id++;
-
-    if (roomIsNotFull()) {
-        activePlayers.push(player);
-    } else {
-        queue.push(player);
-    }
-
-    socket.emit('connection_status', {status: 'connected', id: player.id.toString()});
+    const playerId = initPlayer(socket.id);
+    socket.emit('connection_status', {status: 'connected', id: playerId.toString()});
     // endregion
 
     // region Disconnect
@@ -137,10 +137,7 @@ io.on('connection', socket => {
     gameLoops.forEach((gameLoop: GameLoop) => gameLoop.enable());
     // endregion
 });
-
-httpServer.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}/`);
-});
+// endregion
 
 // region Handlers
 function handleBullets() {
@@ -186,6 +183,24 @@ function handleEnnemies() {
 // endregion
 
 // region Helper functions
+function initPlayer(socketId: string): number {
+    const player: PlayerData = new PlayerData(id);
+    clientToPlayer.set(socketId, id);
+    console.log(`Nouvelle connexion du client ${socketId}`);
+    id++;
+
+    let location;
+    if (roomIsNotFull()) {
+        activePlayers.push(player);
+        location = "Players"
+    } else {
+        queue.push(player);
+        location = "Queue"
+    }
+    console.log(`Nouvelle connexion du client ${socketId} dans la salle ${location}`);
+    return player.id;
+}
+
 function spawnEnemies() {
     const texture: string = enemyTextures[getRandomInt(enemyTextures.length)];
     let spawnLocation = new Coordinates2D(canvasDimensions.width + 50, getRandomInt(canvasDimensions.height - 200));
@@ -243,8 +258,7 @@ function getFarthestPlayerFrom(enemy: Enemy) {
 
 function initPlayers() {
     activePlayers.forEach((player) => {
-        player.health = 3;
-        player.position = new Coordinates2D(10, 360);
+        player.reset();
     });
 }
 

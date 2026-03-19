@@ -4,6 +4,10 @@ import {gameSpeed} from "../../../common/constant.ts";
 import {KEYS} from "../../../common/constant.ts";
 
 export default class PlayerData extends Entity {
+    static SPAWN_LOCATION = new Coordinates2D(10, 360);
+    static BASE_HEALTH = 3;
+    static BASE_DAMAGE = 10;
+
     id: number;
     health: number;
     look: Look;
@@ -14,12 +18,12 @@ export default class PlayerData extends Entity {
 
 
     constructor(id: number) {
-        super({width: 43, height:80 }, new Coordinates2D(10, 360));
+        super({width: 43, height:80 }, PlayerData.SPAWN_LOCATION);
         this.id = id;
-        this.health = 100;
+        this.health = PlayerData.BASE_HEALTH;
         this.look = new Look();
         this.shoots = false;
-        this.baseDamage = 10
+        this.baseDamage = PlayerData.BASE_DAMAGE;
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
     }
@@ -108,5 +112,16 @@ export default class PlayerData extends Entity {
 
     recoil(_other: Entity): void {
         return;
+    }
+
+    reset(): void {
+        this.position = PlayerData.SPAWN_LOCATION;
+        this.direction = new Vector(0, 0);
+        this.look = new Look();
+        this.health = PlayerData.BASE_HEALTH;
+        this.shoots = false;
+        this.baseDamage = PlayerData.BASE_DAMAGE;
+        this.mouseTarget = this.getCenter();
+        this.initKeyboardKeys();
     }
 }
