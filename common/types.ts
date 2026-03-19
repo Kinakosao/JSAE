@@ -1,4 +1,7 @@
 import {canvasDimensions, floorHeight} from "./constant.ts";
+import type PlayerData from "../server/src/domain/PlayerData.ts";
+import type Projectile from "../server/src/domain/Projectile.ts";
+import type Enemy from "../server/src/domain/Enemy.ts";
 
 export interface Coordinates {
     x: number;
@@ -140,5 +143,79 @@ export class Look {
                 this.direction = "down";
             }
         }
+    }
+}
+
+export class GameEntities {
+    players: PlayerData[];
+    enemies: Enemy[];
+    bullets: Projectile[];
+
+    constructor(gameEntities?: GameEntities) {
+        if (gameEntities) {
+            this.players = gameEntities.players;
+            this.enemies = gameEntities.enemies;
+            this.bullets = gameEntities.bullets;
+        } else {
+            this.players = [];
+            this.enemies = [];
+            this.bullets = [];
+        }
+    }
+
+    getPlayers(){
+        return this.players;
+    }
+
+    getEnemies(){
+        return this.enemies;
+    }
+
+    getBullets(){
+        return this.bullets;
+    }
+
+    addPlayer(player: PlayerData){
+        this.players.push(player);
+    }
+
+    addBullet(bullet: Projectile) {
+        this.bullets.push(bullet);
+    }
+
+    addEnemy(enemy: Enemy){
+        this.enemies.push(enemy);
+    }
+
+    removePlayer(pID: number){
+        this.players = this.players.filter(p => p.id !== pID);
+    }
+
+    getPlayerById(id: number){
+        return this.players.find(player => player.id === id);
+    }
+
+    reset(){
+        this.players = [];
+        this.enemies = [];
+        this.bullets = [];
+    }
+
+    getPlayerCount(){
+        return this.players.length;
+    }
+
+    hasNoPlayer(){
+        return this.players.length === 0;
+    }
+
+    clearDeads(){
+        this.players = this.players.filter(player => !player.isDead);
+        this.bullets = this.bullets.filter(bullet => !bullet.isDead);
+        this.enemies = this.enemies.filter(enemy => !enemy.isDead);
+    }
+
+    resetPlayers(){
+        this.players.forEach(player => player.reset());
     }
 }

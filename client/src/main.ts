@@ -6,12 +6,13 @@ import {canvasDimensions, serverHost, serverPort} from "../../common/constant.ts
 import type Projectile from "../../server/src/domain/Projectile.ts";
 import {loadAssets, TextureMap} from "./TextureMap.ts";
 import type Enemy from "../../server/src/domain/Enemy.ts";
-import {Coordinates2D} from "../../common/types.ts";
+import {Coordinates2D, GameEntities} from "../../common/types.ts";
 
 // region Global variables
 // server connection
 const socket = io(`${serverHost}:${serverPort}`);
-let id: number;
+let playerId: number;
+let roomCode: string;
 
 // player
 const player = new Player("Player");
@@ -32,18 +33,20 @@ let backgroundPatternC: CanvasPattern | null = null;
 // region Websocket
 socket.on("connection_status", (event) => {
     console.log(`Connection status : ${event.status}`);
-    id = event.id;
+    console.log(`Player ID : ${event.playerId}`);
+    console.log(`Room code : ${event.roomCode}`);
+    playerId = event.playerId;
+    roomCode = event.roomCode;
+    drawRoomCode();
 });
 
-socket.on("game_update", ({players, ennemies, bullets}: {
-    players: PlayerData[],
-    ennemies: Enemy[],
-    bullets: Projectile[]
-}) => {
+socket.on("game_update", (gameEntities: GameEntities) => {
     if (!context) return;
-    draw(players, ennemies, bullets);
-    updatePlayerPosition(players);
-})
+
+    const entities = new GameEntities(gameEntities);
+    draw(entities);
+    updatePlayerPosition(entities.getPlayers());
+});
 
 socket.on("GameOver", () => {
     stopGame();
@@ -143,16 +146,16 @@ function getMousePositionInCanvas(event: MouseEvent): Coordinates2D {
 }
 
 function updatePlayerPosition(players: PlayerData[]) {
-    if (!players.some((p) => p.id == id)) return;
-    const playerData = players.find((p) => p.id == id)!;
+    if (!players.some((p) => p.id == playerId)) return;
+    const playerData = players.find((p) => p.id == playerId)!;
     player.position = new Coordinates2D(playerData.position.x, playerData.position.y);
 }
 
-function draw(players: PlayerData[], ennemies: Enemy[], bullets: Projectile[]) {
+function draw(gameEntities: GameEntities) {
     renderBackground();
-    drawPlayers(players);
-    drawEnnemies(ennemies);
-    drawBullets(bullets);
+    drawPlayers(gameEntities.getPlayers());
+    drawEnnemies(gameEntities.getEnemies());
+    drawBullets(gameEntities.getBullets());
 }
 
 function drawPlayers(players: PlayerData[]) {
@@ -174,6 +177,11 @@ function drawBullets(bullets: Projectile[]) {
         const texture = TextureMap.get("bullet")!;
         context.drawImage(texture, b.position.x, b.position.y);
     });
+}
+
+function drawRoomCode() {
+    const code = document.querySelector("#code")!;
+    code.innerHTML = `<p>Salle : ${roomCode}</p>`
 }
 
 let backgroundOffset = 0;
@@ -252,7 +260,7 @@ document.querySelector("#highscore")!
 document.querySelector("#credits")!
     .addEventListener("click", () => Router.navigate("credits"))
 
-    document.querySelector("#logout")!
+document.querySelector("#logout")!
     .addEventListener("click", () => Router.logout())
 
 loadAssets().then(() => {
