@@ -85,3 +85,7 @@ header section:hover {
     flex-direction: column;
     gap: 1rem;
 }
+
+form button:active {
+    transform: scale(0.98);
+}

@@ -1,0 +1,73 @@
+#highscore-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+#highscore-container h1 {
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+}
+
+#highscore-container h2 {
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+}
+
+/* TABLE */
+#highscore-table {
+    width: 100%;
+    max-width: 700px;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(0,0,0,0.4);
+}
+
+/* HEADER */
+#highscore-table thead {
+    background: var(--primary-bg);
+    border-bottom: 2px solid var(--accent);
+}
+
+#highscore-table th {
+    padding: 0.8rem;
+    text-align: center;
+    color: var(--accent);
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+/* ROWS */
+#highscore-table td {
+    padding: 0.7rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+/* HOVER */
+#highscore-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: scale(1.01);
+}
+
+/* TOP 3 */
+#highscore-table tbody tr:nth-child(1) {
+    color: gold;
+    font-weight: bold;
+}
+
+#highscore-table tbody tr:nth-child(2) {
+    color: silver;
+}
+
+#highscore-table tbody tr:nth-child(3) {
+    color: #cd7f32; /* bronze */
+}
+
+/* RANK COLUMN */
+#highscore-table td:first-child {
+    font-weight: bold;
+}
