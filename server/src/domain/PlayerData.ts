@@ -55,7 +55,8 @@ export default class PlayerData extends Entity {
         const distance = playerCenter.getDistanceFrom(target);
 
         if (distance < 1) {
-            this.position = this.fromCenter(target);
+            const newPos = this.fromCenter(target);
+            this.position.set(newPos.x,newPos.y);
             this.direction = new Vector(0, 0);
             return;
         }

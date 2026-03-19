@@ -88,27 +88,33 @@ io.on('connection', socket => {
     // region Player update when a key is pressed
     socket.on('key_update', ({key, value}: { key: string, value: boolean }) => {
         const p = getPlayerFromRooms(socket.id);
+        if(p){
         if (p.keyboardKeys.get(key) === value)
             return;
         else if (p.keyboardKeys.get(key) !== value) {
             p.keyboardKeys.set(key, value);
         }
+    }
     });
 
     socket.on('shoot_update', (isShooting) => {
         const p = getPlayerFromRooms(socket.id);
+        if(p){
             p.shoots = isShooting;
+        }
     })
     // endregion
 
     // region Player update when the mouse is moved
     socket.on('mouse_update', (target?: Coordinates) => {
         const p = getPlayerFromRooms(socket.id);
+        if(p){
         if (target) {
             p.mouseTarget = target!;
         } else {
             p.mouseTarget = p.position;
         }
+    }
     })
     // endregion
 

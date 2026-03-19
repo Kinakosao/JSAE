@@ -27,7 +27,7 @@ export default abstract class Entity implements EntityInterface {
 
 
     setCoordinates({x, y}: { x: number, y: number }) {
-        this.position = new Coordinates2D(x, y);
+        this.position = Coordinates2D.fromCoordinates({x,y})
     }
 
     setVectors(vector: Vector) {

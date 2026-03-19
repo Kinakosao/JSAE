@@ -21,6 +21,11 @@ export class Coordinates2D implements Coordinates {
         this.y = y;
     }
 
+    set(x: number, y: number) {
+        this.x = x;
+        this.y = y;
+    }
+
     static fromCoordinates(coordinates: Coordinates): Coordinates2D {
         return new Coordinates2D(coordinates.x, coordinates.y);
     }
