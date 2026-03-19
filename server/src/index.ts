@@ -52,6 +52,30 @@ io.on('connection', socket => {
 
     // region Join
     socket.on('join_room', (roomCode: string) => {
+
+        const p = getPlayerFromRooms(socket.id);
+
+        // leaves old room
+        const oldRoom = rooms.get(p.id);
+        oldRoom?.leave(p.id);
+        rooms.delete(p.id);
+
+        // search for new room
+        let newRoom: Room | undefined;
+        for (const room of rooms.values()) {
+            if (room.code === roomCode) {
+                newRoom = room;
+                break;
+            }
+        }
+
+        if (!newRoom) return socket.emit(
+            'connection_status',
+            {status: 'room_not_found', roomCode: roomCode}
+        );
+
+        newRoom.join(p);
+
         socket.join(roomCode);
         socket.emit('connection_status', {
             status: 'connected',
@@ -112,7 +136,6 @@ function initPlayerAndRoom(socketId: string): number {
 
     function sendUpdate(gameEntities: GameEntities, roomName: string) {
         io.to(roomName).emit('game_update', gameEntities);
-
     }
 
     rooms.set(player.id, new Room(player, (gameEntities: GameEntities, roomName: string): void => sendUpdate(gameEntities, roomName)));
@@ -126,7 +149,5 @@ function getPlayerFromRooms(socketID: string): PlayerData {
     const pID: number = clientToPlayer.get(socketID)!;
     return rooms.get(pID)?.getPlayerById(pID)!;
 }
-
 // endregion
-
 
