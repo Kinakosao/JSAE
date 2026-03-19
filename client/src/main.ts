@@ -252,9 +252,11 @@ document.querySelector("#highscore")!
 document.querySelector("#credits")!
     .addEventListener("click", () => Router.navigate("credits"))
 
+    document.querySelector("#logout")!
+    .addEventListener("click", () => Router.logout())
+
 loadAssets().then(() => {
-    Router.navigate("game")
-    console.log("Assets loaded");
+    Router.init();
 });
 
 function stopGame() {
