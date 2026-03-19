@@ -17,37 +17,47 @@ export default class Hitbox implements HitboxInterface{
     isColliding(other: Hitbox): boolean {
         let collision;
 
-        // top left corner
-        collision = this.isInside(other.origin) || other.isInside(this.origin);
+        collision = this.isInside(other.getTopLeft()) || other.isInside(this.getTopLeft());
         // early return to preserve performance
         if (collision) { return true; }
 
-        // top right corner
-        collision = this.isInside(new Coordinates2D (other.origin.x + other.dimensions.width, other.origin.y)) ||
-            other.isInside(new Coordinates2D (this.origin.x + this.dimensions.width, this.origin.y ));
+        collision = this.isInside(other.getTopRight()) || other.isInside(this.getTopRight());
         // early return to preserve performance
         if (collision) { return true; }
 
-        // bottom left corner
-        collision = this.isInside(new Coordinates2D (other.origin.x, other.origin.y + other.dimensions.height)) ||
-            other.isInside( new Coordinates2D(this.origin.x, this.origin.y + this.dimensions.height));
+        collision = this.isInside(other.getBottomLeft()) || other.isInside(this.getBottomLeft());
         // early return to preserve performance
         if (collision) { return true; }
 
-        // bottom right corner
-        collision = this.isInside(new Coordinates2D (other.origin.x + other.dimensions.width, other.origin.y + other.dimensions.height )) ||
-            other.isInside(new Coordinates2D (this.origin.x + this.dimensions.width, this.origin.y + this.dimensions.height ));
+        collision = this.isInside(other.getBottomRight()) || other.isInside(this.getBottomRight());
 
         return collision;
     }
 
     isInside(point: Coordinates): boolean {
-        const hitbox : Coordinates[] = [
-            this.origin,
-            {x: this.origin.x + this.dimensions.width, y: this.origin.y + this.dimensions.height}
-        ]
+        const topLeft = this.getTopLeft();
+        const bottomRight = this.getBottomRight();
 
-        // Check if the point is inside the hitbox by comparing its coordinates with the hitbox's corners'
-        return point.x >= hitbox[0].x && point.x <= hitbox[1].y && point.y >= hitbox[0].x && point.y <= hitbox[1].y;
+        return point.x >= topLeft.x && point.x <= bottomRight.x && point.y >= topLeft.y && point.y <= bottomRight.y;
+    }
+
+    getCenter(): Coordinates2D {
+        return new Coordinates2D(this.origin.x + this.dimensions.width / 2, this.origin.y + this.dimensions.height / 2);
+    }
+
+    getTopLeft(): Coordinates2D {
+        return this.origin;
+    }
+
+    getTopRight(): Coordinates2D {
+        return new Coordinates2D(this.origin.x + this.dimensions.width, this.origin.y);
+    }
+
+    getBottomLeft(): Coordinates2D {
+        return new Coordinates2D(this.origin.x, this.origin.y + this.dimensions.height);
+    }
+
+    getBottomRight(): Coordinates2D {
+        return new Coordinates2D(this.origin.x + this.dimensions.width, this.origin.y + this.dimensions.height);
     }
 }

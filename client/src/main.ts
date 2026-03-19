@@ -114,6 +114,21 @@ function initMouseListeners() {
 // endregion
 
 // region Helper functions
+function initBackground() {
+    const backgroundS = TextureMap.get("backgroundS")!;
+    const backgroundM = TextureMap.get("backgroundM")!;
+    const backgroundC = TextureMap.get("backgroundC")!;
+    if (backgroundS) {
+        backgroundPatternS = context.createPattern(backgroundS, "repeat-x");
+    }
+    if (backgroundM) {
+        backgroundPatternM = context.createPattern(backgroundM, "repeat-x");
+    }
+    if (backgroundC) {
+        backgroundPatternC = context.createPattern(backgroundC, "repeat-x");
+    }
+}
+
 function emitMouseUpdate(event: MouseEvent) {
     const target = getMousePositionInCanvas(event)
     socket.emit("mouse_update", target);
@@ -210,18 +225,7 @@ function startGame() {
     context = canvas.getContext("2d")!
     initMouseListeners()
     context = canvas.getContext("2d")!
-    const backgroundS = TextureMap.get("backgroundS")!;
-    const backgroundM = TextureMap.get("backgroundM")!;
-    const backgroundC = TextureMap.get("backgroundC")!;
-    if (backgroundS) {
-        backgroundPatternS = context.createPattern(backgroundS, "repeat-x");
-    }
-    if (backgroundM) {
-        backgroundPatternM = context.createPattern(backgroundM, "repeat-x");
-    }
-    if (backgroundC) {
-        backgroundPatternC = context.createPattern(backgroundC, "repeat-x");
-    }
+    initBackground();
 }
 
 // endregion
@@ -269,4 +273,5 @@ function stopGame() {
         });
     }
 }
+
 // endregion
