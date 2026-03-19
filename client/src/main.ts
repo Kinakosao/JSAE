@@ -92,17 +92,24 @@ const moveMouse = (event: MouseEvent) => {
 
 const clickMouse = (event: MouseEvent) => {
     if (!mouseEnabled) return;
-    if (event.buttons === 1 && !isMousePressed) {
+    if (event.button === 0 && !isMousePressed) {
         isMousePressed = true;
         emitMouseUpdate(event);
+    }
+    if(event.button === 2){
+        socket.emit("shoot_update",true);
     }
 }
 
 const unclickMouse = (event: MouseEvent) => {
     if (!mouseEnabled) return;
-    if (event.buttons === 0 && isMousePressed) {
+    if (event.button === 0 && isMousePressed) {
         isMousePressed = false;
         socket.emit("mouse_update");
+    }
+
+    if(event.button === 2){
+        socket.emit("shoot_update",false);
     }
 }
 
@@ -112,6 +119,9 @@ function initMouseListeners() {
     canvas.addEventListener("mousemove", moveMouse);
     canvas.addEventListener("mousedown", clickMouse);
     canvas.addEventListener("mouseup", unclickMouse);
+    canvas.addEventListener("contextmenu", (event) =>{  // éviter d'ouvir un menu quand on click droit
+        event.preventDefault();
+    });
 }
 
 // endregion
