@@ -1,16 +1,10 @@
-import type PlayerData from "../../server/src/domain/PlayerData.ts";
-import Enemy from "../../server/src/domain/Enemy.ts";
-import Projectile from "../../server/src/domain/Projectile.ts";
-import {GameLoop} from "../../server/src/domain/GameLoop.ts";
-import {
-    BASE_ENEMY_DAMAGE,
-    BASE_ENEMY_HEALTH,
-    canvasDimensions,
-    enemySizes,
-    enemyTextures
-} from "../../common/constant.ts";
-import {type Coordinates, Coordinates2D, GameEntities, Vector} from "../../common/types.ts";
-import type Entity from "../../server/src/domain/Entity.ts";
+import type PlayerData from "./domain/PlayerData.ts";
+import Enemy from "./domain/Enemy.ts";
+import Projectile from "./domain/Projectile.ts";
+import {GameLoop} from "./domain/GameLoop.ts";
+import {canvasDimensions} from "../../common/constant.ts";
+import {type Coordinates, Coordinates2D, ENEMY_TYPES, GameEntities, Vector} from "../../common/types.ts";
+import type Entity from "./domain/Entity.ts";
 
 const MAX_PLAYERS = 2;
 
@@ -124,15 +118,10 @@ export default class Room {
     }
 
     spawnEnemies() {
-        const texture: string = enemyTextures[this.getRandomInt(enemyTextures.length)];
-        let spawnLocation = new Coordinates2D(canvasDimensions.width + 50, this.getRandomInt(canvasDimensions.height - 200));
-
-        if (texture === "tank" || texture === "bipede") {
-            spawnLocation = new Coordinates2D(canvasDimensions.width + 50, this.getRandomInt(canvasDimensions.height - 160));
-        }
+        const index: number = this.getRandomInt(ENEMY_TYPES.length);
 
         const enemies = this.gameEntities.getEnemies();
-        enemies.push(new Enemy(enemySizes.get(texture)!, spawnLocation, BASE_ENEMY_HEALTH, BASE_ENEMY_DAMAGE, texture));
+        enemies.push(new ENEMY_TYPES[index]());
     }
 
     private getRandomInt(max: number) {

@@ -16,3 +16,4 @@ enemySizes.set("heli",{height:45,width:90});
 enemySizes.set("tank",{height:45,width:90});
 export const BASE_ENEMY_HEALTH = 100;
 export const BASE_ENEMY_DAMAGE = 1;
+export const ENEMY_SPAWN_X = canvasDimensions.width + 100;

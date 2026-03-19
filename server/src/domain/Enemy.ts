@@ -1,13 +1,13 @@
 import {Coordinates2D, type Dimensions} from "../../../common/types.ts";
 import Entity from "./Entity.ts";
 
-export default class extends Entity {
+export default class Enemy extends Entity {
 
     hp: number
     damage: number;
     texture: string;
 
-    constructor(dimensions: Dimensions, coordinates: Coordinates2D,  hp: number, damage: number, texture: string) {
+    constructor(dimensions: Dimensions, coordinates: Coordinates2D, hp: number, damage: number, texture: string) {
         super(dimensions, coordinates);
         this.hp = hp;
         this.damage = damage;
@@ -32,5 +32,9 @@ export default class extends Entity {
 
     recoil(other: Entity): void {
         other.applyDamage(this.damage);
+    }
+
+    static getASpawnHeight(interval: number[]): number {
+        return Math.floor(Math.random() * (interval[1] - interval[0])) + interval[0];
     }
 }

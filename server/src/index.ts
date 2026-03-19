@@ -3,7 +3,7 @@ import {Server as IOServer} from "socket.io";
 import PlayerData from "./domain/PlayerData.ts";
 import {type Coordinates, GameEntities} from "../../common/types.ts";
 import {serverPort} from "../../common/constant.ts";
-import Room from "../../client/src/Room.ts";
+import Room from "./Room.ts";
 
 const httpServer = http.createServer((_req, res) => {
     res.statusCode = 200;
