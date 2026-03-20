@@ -194,6 +194,13 @@ function startGame() {
     initMouseListeners()
     context = canvas.getContext("2d")!
     initBackground(context, TextureMap);
+    const code = Router.getRoomCode();
+    if(code){
+        socket.emit("join_room", code);
+    }else{
+        Router.navigate("logout");
+    }
+
 }
 
 // endregion

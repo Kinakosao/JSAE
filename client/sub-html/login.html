@@ -1,13 +1,31 @@
-    <link rel="stylesheet" href="css/styleForm.css">
+<link rel="stylesheet" href="css/styleForm.css">
+
 <div id="login-container">
     <h1>Syck Sai-Vhen</h1>
     <h2>SAE 4A01.2</h2>
+
     <form>
         <label>
             <span>Entrez votre pseudo</span>
-            <input type="text" name="pseudo" placeholder="Pseudo"/>
+            <input type="text" name="pseudo" placeholder="Pseudo" required />
         </label>
-        <button type="submit" id="create-button">Créer une partie</button>
-        <button type="submit" id="join-button">Rejoindre une partie</button>
+
+        <div class="form-buttons">
+            <button type="submit" id="create-button">Créer une partie</button>
+            <button type="button" id="join-button">Rejoindre une partie</button>
+        </div>
     </form>
+</div>
+
+<div id="join-popup" class="hidden">
+    <div class="popup-content">
+        <h3>Rejoindre une partie</h3>
+
+        <input type="text" id="game-code" placeholder="Code de partie" />
+
+        <div class="popup-buttons">
+            <button id="join-confirm">Rejoindre</button>
+            <button id="join-cancel">Annuler</button>
+        </div>
+    </div>
 </div>

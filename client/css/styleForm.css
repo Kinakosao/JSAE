@@ -56,3 +56,61 @@ form button:hover {
 form button:active {
     transform: scale(0.98);
 }
+
+#join-popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hidden {
+    display: none;
+}
+
+.popup-content {
+    background: var(--secondary-bg);
+    padding: 2rem;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+}
+
+.popup-content input {
+    padding: 0.5rem;
+    border-radius: 6px;
+    border: none;
+}
+.popup-content button {
+    padding: 0.6rem 1.5rem;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--primary-bg);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.popup-content  button:hover {
+    background: var(--accent);
+    color: #000;
+    transform: scale(1.05);
+    box-shadow: 0 0 10px var(--accent);
+}
+
+.popup-content  button:active {
+    transform: scale(0.98);
+}
+#join-popup {
+    display: none;
+}
+
+#join-popup.active {
+    display: flex;
+}
