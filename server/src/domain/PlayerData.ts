@@ -116,7 +116,8 @@ export default class PlayerData extends Entity {
         this.takeDamage(damage);
     }
 
-    recoil(_other: Entity): void {
+    recoil(other: Entity): void {
+        other.isDead=true;
         return;
     }
 
