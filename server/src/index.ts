@@ -161,7 +161,7 @@ function initPlayerAndRoom(socketId: string): number {
     }
     const room=new Room(player, (gameEntities: GameEntities, roomName: string,isGameOver:boolean): void => sendUpdate(gameEntities, roomName,isGameOver));
     rooms.set(player.id,room);
-    playerToRoom.set(player.id, room.code);
+    rooms.set(player.id, room);
     const location = rooms.get(player.id)?.code;
     console.log(`Nouvelle connexion du client ${socketId} dans la salle ${location}`);
     return player.id;

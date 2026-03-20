@@ -186,7 +186,6 @@ export default class Room {
     gameUpdate(): void {
         if(this.allPlayerDead()){
             this.gameStop();
-            console.log("test boucle death");
             this.sendUpdate(this.gameEntities,this.code,true);
             return;
         }
@@ -198,7 +197,6 @@ export default class Room {
     }
     allPlayerDead(): boolean {
         const players = this.gameEntities.getPlayers();
-        console.log(players)
         const allPlayersDead:boolean = players.length > 0 && this.gameEntities.players.every(p=>p.isDead); // vérification on regarde si il y a des joueur danss la partie et si il sont tous mort 
         const allPlayerLeft:boolean = players.length === 0;
         return (allPlayerLeft || allPlayersDead);

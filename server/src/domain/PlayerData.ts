@@ -63,11 +63,13 @@ export default class PlayerData extends Entity {
         const travelDistance = Math.min(distance, gameSpeed);
         const moveVector = this.direction.normalize().multiply(travelDistance);
         this.position.applyVector(moveVector, this.dimensions);
+        this.relocateHitbox();
     }
 
     move(): void {
         const moveVector = this.getKeyVector().multiply(gameSpeed);
         this.position.applyVector(moveVector, this.dimensions);
+        this.relocateHitbox();
     }
 
     private initKeyboardKeys(): void {

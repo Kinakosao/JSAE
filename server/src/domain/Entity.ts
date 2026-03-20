@@ -52,4 +52,8 @@ export default abstract class Entity implements EntityInterface {
     getHitboxCenter(): Coordinates2D {
         return this.hitbox.getCenter();
     }
+
+    relocateHitbox(){
+        this.hitbox.origin = this.position;
+    }
 }

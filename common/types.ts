@@ -209,7 +209,6 @@ export class GameEntities {
         this.bullets = [];
         this.players.forEach((p)=>{
             p.reset();
-            console.log(p);
         });
     }
 
