@@ -131,6 +131,18 @@ io.on('connection', socket => {
         rooms.get(clientToPlayer.get(socket.id)!)?.reset();
     });
     // endregion
+
+    // socket.on('restart', () => {
+    //     const pID = clientToPlayer.get(socket.id);
+    //     const roomCode = playerToRoom.get(pID!);
+    //     for (const room of rooms.values()) {
+    //         if (room.code === roomCode) {
+    //             room.reset();
+    //             break;
+    //         }
+    //     }
+    //  
+    // });
 });
 // endregion
 
@@ -140,12 +152,16 @@ function initPlayerAndRoom(socketId: string): number {
     clientToPlayer.set(socketId, playersId);
     playersId++;
 
-    function sendUpdate(gameEntities: GameEntities, roomName: string) {
+    function sendUpdate(gameEntities: GameEntities, roomName: string,isGameOver: boolean = false) {
+        if(isGameOver){
+            io.to(roomName).emit('GameOver',{theEnd: true})
+        }else{
         io.to(roomName).emit('game_update', gameEntities);
+        }
     }
-
-    rooms.set(player.id, new Room(player, (gameEntities: GameEntities, roomName: string): void => sendUpdate(gameEntities, roomName)));
-
+    const room=new Room(player, (gameEntities: GameEntities, roomName: string,isGameOver:boolean): void => sendUpdate(gameEntities, roomName,isGameOver));
+    rooms.set(player.id,room);
+    playerToRoom.set(player.id, room.code);
     const location = rooms.get(player.id)?.code;
     console.log(`Nouvelle connexion du client ${socketId} dans la salle ${location}`);
     return player.id;

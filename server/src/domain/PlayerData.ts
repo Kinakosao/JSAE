@@ -116,10 +116,11 @@ export default class PlayerData extends Entity {
     }
 
     reset(): void {
-        this.position = PlayerData.SPAWN_LOCATION;
+        this.position.set(PlayerData.SPAWN_LOCATION.x,PlayerData.SPAWN_LOCATION.y);
         this.direction = new Vector(0, 0);
         this.look = new Look();
         this.health = PlayerData.BASE_HEALTH;
+        this.isDead=false;
         this.shoots = false;
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.mouseTarget = this.getCenter();
