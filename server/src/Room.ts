@@ -95,6 +95,8 @@ export default class Room {
                 p.moveToCursor();
             } else if (p.hasKeyboardDirection()) {
                 p.move();
+            }else {
+                p.inertia();
             }
             if (p.shoots) {
                 this.gameEntities.addBullet(new Projectile({height: 3, width: 5}, p.getGunPosition(), p.baseDamage))

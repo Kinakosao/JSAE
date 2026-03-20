@@ -59,4 +59,34 @@ describe('Vector', () => {
         assert.strictEqual(v3.toString(), ExpectedVector.toString());
         assert.strictEqual(v4.toString(), ExpectedVector.toString());
     });
+
+    it('should return a null vector (0,0)', () => {
+        const v1 = new Vector(0.1, 0.1);
+        const ExpectedVector = new Vector(0, 0);
+        assert.strictEqual(v1.reduce(0.2).toString(), ExpectedVector.toString());
+    });
+
+    it('should return a vector (1,0)', () => {
+        const v1 = new Vector(1.2, 0);
+        const ExpectedVector = new Vector(1, 0);
+        assert.strictEqual(v1.reduce(0.2).toString(), ExpectedVector.toString());
+    });
+
+    it ('should return a vector (0,1)', () => {
+        const v1 = new Vector(0, 1.2);
+        const ExpectedVector = new Vector(0, 1);
+        assert.strictEqual(v1.reduce(0.2).toString(), ExpectedVector.toString());
+    });
+
+    it('should return a vector (1,1)', () => {
+        const v1 = new Vector(1.2, 1.2);
+        const ExpectedVector = new Vector(1, 1);
+        assert.strictEqual(v1.reduce(0.2).toString(), ExpectedVector.toString());
+    });
+
+    it('should return a null vector (0,0) from a null vector', () => {
+        const v1 = new Vector(0, 0);
+        const ExpectedVector = new Vector(0,0);
+        assert.strictEqual(v1.reduce(0.2).toString(), ExpectedVector.toString());
+    });
 });

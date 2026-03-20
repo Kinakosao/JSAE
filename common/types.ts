@@ -103,6 +103,25 @@ export class Vector implements Coordinates {
         this.y -= vector.y;
         return this;
     }
+
+    reduce(reducingFactor: number): Vector{
+        if (this.x === 0 && this.y === 0) return this;
+
+        if (Math.abs(this.x) < reducingFactor) {
+            this.x = 0;
+        }
+
+        if (Math.abs(this.y) < reducingFactor) {
+            this.y = 0;
+        }
+
+        if (this.x < reducingFactor * -1) this.x += reducingFactor;
+        if (this.x > reducingFactor) this.x -= reducingFactor;
+        if (this.y < reducingFactor * -1) this.y += reducingFactor;
+        if (this.y > reducingFactor) this.y -= reducingFactor;
+
+        return this;
+    }
 }
 
 export type Dimensions = {

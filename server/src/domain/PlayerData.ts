@@ -8,6 +8,7 @@ export default class PlayerData extends Entity {
     static BASE_HEALTH = 3;
     static BASE_DAMAGE = 10;
     static MAX_PLAYER_SPEED = 14;
+    static AIR_RESISTANCE = 0.1;
 
     id: number;
     health: number;
@@ -16,6 +17,9 @@ export default class PlayerData extends Entity {
     baseDamage: number;
     mouseTarget: Coordinates;
     keyboardKeys = new Map<string, boolean>();
+    lastMovementWasKeyboard: boolean;
+    lastKeyboardDirection: Vector;
+    keyBoardSpeed: number;
 
 
     constructor(id: number) {
@@ -27,6 +31,9 @@ export default class PlayerData extends Entity {
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
+        this.lastMovementWasKeyboard = false;
+        this.lastKeyboardDirection = new Vector(0, 0);
+        this.keyBoardSpeed = 0;
     }
 
     override applyVector(vector: Vector): void {
@@ -65,12 +72,32 @@ export default class PlayerData extends Entity {
         const moveVector = this.direction.normalize().multiply(travelDistance);
         this.position.applyVector(moveVector, this.dimensions);
         this.relocateHitbox();
+
+        this.lastMovementWasKeyboard = false;
+        this.keyBoardSpeed = 0;
     }
 
     move(): void {
-        const moveVector = this.getKeyVector().multiply(gameSpeed);
+        this.keyBoardSpeed += gameSpeed * PlayerData.AIR_RESISTANCE;
+        this.keyBoardSpeed = Math.min(this.keyBoardSpeed, PlayerData.MAX_PLAYER_SPEED);
+
+        const moveVector = this.getKeyVector().multiply(this.keyBoardSpeed);
         this.position.applyVector(moveVector, this.dimensions);
         this.relocateHitbox();
+
+        this.lastMovementWasKeyboard = true;
+        this.lastKeyboardDirection = this.getKeyVector();
+    }
+
+    inertia(): void {
+        if (!this.lastMovementWasKeyboard) {
+            return;
+        }
+        const inertiaVector = this.lastKeyboardDirection?.reduce(PlayerData.AIR_RESISTANCE) || new Vector(0, 0);
+        this.lastKeyboardDirection = new Vector(inertiaVector.x, inertiaVector.y);
+        this.position.applyVector(inertiaVector.multiply(gameSpeed), this.dimensions);
+        this.relocateHitbox();
+        this.keyBoardSpeed = 0;
     }
 
     private initKeyboardKeys(): void {
