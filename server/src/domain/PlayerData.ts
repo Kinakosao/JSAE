@@ -7,6 +7,7 @@ export default class PlayerData extends Entity {
     static SPAWN_LOCATION = new Coordinates2D(10, 360);
     static BASE_HEALTH = 3;
     static BASE_DAMAGE = 10;
+    static MAX_PLAYER_SPEED = 14;
 
     id: number;
     health: number;
@@ -60,7 +61,7 @@ export default class PlayerData extends Entity {
             this.direction = new Vector(0, 0);
             return;
         }
-        const travelDistance = Math.min(distance, gameSpeed);
+        const travelDistance = Math.min(distance / gameSpeed, PlayerData.MAX_PLAYER_SPEED);
         const moveVector = this.direction.normalize().multiply(travelDistance);
         this.position.applyVector(moveVector, this.dimensions);
         this.relocateHitbox();
