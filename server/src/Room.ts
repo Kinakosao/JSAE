@@ -193,7 +193,7 @@ export default class Room {
         this.handlePlayers();
         this.handleBullets();
         this.handleEnnemies();
-        this.gameEntities.clearDeads();
+        this.gameEntities.clearDead();
         this.sendUpdate(this.gameEntities, this.code,false);
     }
     allPlayerDead(): boolean {

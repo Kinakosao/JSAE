@@ -221,8 +221,7 @@ export class GameEntities {
         return this.players.length === 0;
     }
 
-    clearDeads(){
-        this.players = this.players.filter(player => !player.isDead);
+    clearDead(){
         this.bullets = this.bullets.filter(bullet => !bullet.isDead);
         this.enemies = this.enemies.filter(enemy => !enemy.isDead);
     }
