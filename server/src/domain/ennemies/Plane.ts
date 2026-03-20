@@ -1,6 +1,7 @@
 import Enemy from "../Enemy.ts";
-import {Coordinates2D} from "../../../../common/types.ts";
+import {Coordinates2D, RNG} from "../../../../common/types.ts";
 import {canvasDimensions, ENEMY_SPAWN_X, floorHeight} from "../../../../common/constant.ts";
+import Projectile from "../Projectile.ts";
 
 export class Plane extends Enemy {
 
@@ -9,6 +10,7 @@ export class Plane extends Enemy {
     static DAMAGE = 3;
     static TEXTURE = "plane";
     static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
+    static SHOOT_PROBABILITY = 0.04;
 
     constructor() {
         super(
@@ -18,5 +20,15 @@ export class Plane extends Enemy {
             Plane.DAMAGE,
             Plane.TEXTURE
         );
+    }
+
+    attemptShoot(): Projectile | null {
+        if (RNG.randomProbability(Plane.SHOOT_PROBABILITY))
+            return new Projectile(
+                this.getHitboxCenter(),
+                1,
+                false
+            );
+        return null;
     }
 }

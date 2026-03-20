@@ -1,20 +1,18 @@
-import {type Coordinates, type Dimensions, Vector} from "../../../common/types.ts";
+import {type Coordinates, Vector} from "../../../common/types.ts";
 import Entity from "./Entity.ts";
 
 export default class Projectile extends Entity {
+    static DIMENSIONS = {width: 20, height: 12};
+
     damage: number;
+    isFriendly: boolean;
 
-    constructor(dimensions: Dimensions, coordinates: Coordinates, damage: number) {
-        super(dimensions, coordinates, new Vector(20, 0));
+    constructor(coordinates: Coordinates, damage: number, isFriendly: boolean) {
+        super(Projectile.DIMENSIONS, coordinates, new Vector(20, 0));
         this.damage = damage;
-    }
-
-    hasTouch(other: Entity): boolean {
-        // TODO: update the inheritance to avoid instanceof
-        if (other instanceof Projectile) {
-            return false;
-        }
-        return this.hitbox.isColliding(other.hitbox);
+        this.isFriendly = isFriendly;
+        if (!isFriendly)
+            this.direction.x *= -1;
     }
 
     destroy(): void {

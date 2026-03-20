@@ -251,3 +251,12 @@ export class GameEntities {
 
 type EnemyConstructor = new (...args: any[]) => Enemy;
 export const ENEMY_TYPES: EnemyConstructor[] = [Tank, Plane, Bipede, Helico];
+
+export class RNG {
+    static randomInt(min: number, max: number): number {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    static randomProbability(probability: number) {
+        return Math.random() < probability;
+    }
+}

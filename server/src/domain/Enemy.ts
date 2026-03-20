@@ -1,13 +1,14 @@
 import {Coordinates2D, type Dimensions} from "../../../common/types.ts";
 import Entity from "./Entity.ts";
+import Projectile from "./Projectile.ts";
 
-export default class Enemy extends Entity {
+export default abstract class Enemy extends Entity {
 
     hp: number
     damage: number;
     texture: string;
 
-    constructor(dimensions: Dimensions, coordinates: Coordinates2D, hp: number, damage: number, texture: string) {
+    protected constructor(dimensions: Dimensions, coordinates: Coordinates2D, hp: number, damage: number, texture: string) {
         super(dimensions, coordinates);
         this.hp = hp;
         this.damage = damage;
@@ -22,6 +23,7 @@ export default class Enemy extends Entity {
     }
 
     applyCollision(other: Entity): void {
+        if (other instanceof Projectile && !other.isFriendly) return; 
         other.applyDamage(this.damage);
         other.recoil(this);
     }
@@ -37,4 +39,6 @@ export default class Enemy extends Entity {
     static getASpawnHeight(interval: number[]): number {
         return Math.floor(Math.random() * (interval[1] - interval[0])) + interval[0];
     }
+
+    abstract attemptShoot(): Projectile | null;
 }

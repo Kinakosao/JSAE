@@ -6,15 +6,18 @@ import {KEYS} from "../../../common/constant.ts";
 export default class PlayerData extends Entity {
     static SPAWN_LOCATION = new Coordinates2D(10, 360);
     static BASE_HEALTH = 3;
-    static BASE_DAMAGE = 10;
+    static BASE_DAMAGE = 1;
     static MAX_PLAYER_SPEED = 14;
     static AIR_RESISTANCE = 0.1;
+    static BASE_COOLDOWN = 10;
 
     id: number;
     health: number;
     look: Look;
     shoots: boolean;
     baseDamage: number;
+    cooldown: number;
+
     mouseTarget: Coordinates;
     keyboardKeys = new Map<string, boolean>();
     lastMovementWasKeyboard: boolean;
@@ -29,6 +32,8 @@ export default class PlayerData extends Entity {
         this.look = new Look();
         this.shoots = false;
         this.baseDamage = PlayerData.BASE_DAMAGE;
+        this.cooldown = 0;
+
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
         this.lastMovementWasKeyboard = false;
@@ -159,5 +164,21 @@ export default class PlayerData extends Entity {
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
+    }
+
+    resetCooldown() {
+        this.cooldown = PlayerData.BASE_COOLDOWN;
+    }
+
+    decreaseCooldown() {
+        this.cooldown -= 1;
+    }
+
+    cooldownIsOver(): boolean {
+        return this.cooldown <= 0;
+    }
+
+    disableCooldown() {
+        this.cooldown = 0;
     }
 }

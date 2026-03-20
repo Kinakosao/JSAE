@@ -15,9 +15,9 @@ export default class Room {
     gameEntities: GameEntities;
     maxPlayers: number;
     gameLoops: Map<string, GameLoop>;
-    sendUpdate: (gameEntity: GameEntities, roomName: string,isGameOver: boolean) => void;
+    sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void;
 
-    constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string,isGameOver: boolean) => void) {
+    constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void) {
         this.id = Room.ID++;
         this.code = Room.generateCode();
         this.maxPlayers = MAX_PLAYERS;
@@ -29,10 +29,7 @@ export default class Room {
         this.sendUpdate = sendUpdate;
     }
 
-    getPlayerById(id: number): PlayerData | undefined {
-        return this.gameEntities.getPlayerById(id);
-    }
-
+    // region Room management
     reset() {
         this.gameStop();
         this.gameEntities.reset();
@@ -59,6 +56,13 @@ export default class Room {
         return Math.random().toString(36).substring(2, 6).toUpperCase();
     }
 
+    private resetPlayers() {
+        this.gameEntities.resetPlayers();
+    }
+
+    // endregion
+
+    // region Game loop
     gameStop() {
         this.gameLoops.forEach(loop => loop.disable());
     }
@@ -77,14 +81,54 @@ export default class Room {
         this.gameLoops.set("spawn", new GameLoop(2000, this.spawnEnemies.bind(this)));
     }
 
+    gameUpdate(): void {
+        if (this.allPlayerDead()) {
+            this.gameStop();
+            this.sendUpdate(this.gameEntities, this.code, true);
+            return;
+        }
+        this.handlePlayers();
+        this.handleBullets();
+        this.handleEnnemies();
+        this.gameEntities.clearDead();
+        this.sendUpdate(this.gameEntities, this.code, false);
+    }
+
+    spawnEnemies() {
+        const index: number = this.getRandomInt(ENEMY_TYPES.length);
+
+        const enemies = this.gameEntities.getEnemies();
+        enemies.push(new ENEMY_TYPES[index]());
+    }
+
+    // endregion
+
+    // region Handlers
     private handleBullets() {
         const bullets: Projectile[] = this.gameEntities.getBullets();
-        bullets.forEach((b) => {
-            b.applyVector();
-            if (b.position.x + b.dimensions.width >= canvasDimensions.width) {
-                b.isDead = true;
-            }
+        bullets.forEach((bullet) => {
+            this.handleBulletNewState(bullet);
+            this.handleBulletCollisions(bullet, bullets);
         });
+    }
+
+    private handleBulletNewState(bullet: Projectile) {
+        bullet.applyVector();
+        if (bullet.position.x + bullet.dimensions.width >= canvasDimensions.width ||
+            bullet.position.x <= 0) {
+            bullet.isDead = true;
+        }
+    }
+
+    private handleBulletCollisions(bullet: Projectile, bullets: Projectile[]) {
+        if (bullet.isFriendly) {
+            bullets.forEach((other: Projectile) => {
+                if (!other.isFriendly && bullet.isColliding(other)) {
+                    other.destroy();
+                    bullet.destroy();
+                }
+            });
+        }
     }
 
     private handlePlayers() {
@@ -95,12 +139,25 @@ export default class Room {
                 p.moveToCursor();
             } else if (p.hasKeyboardDirection()) {
                 p.move();
-            }else {
+            } else {
                 p.inertia();
             }
             if (p.shoots) {
-                this.gameEntities.addBullet(new Projectile({height: 3, width: 5}, p.getGunPosition(), p.baseDamage))
+                if (p.cooldownIsOver()) {
+                    this.gameEntities.addBullet(new Projectile(p.getGunPosition(), p.baseDamage, true));
+                    p.resetCooldown();
+                } else {
+                    p.decreaseCooldown();
+                }
+            } else {
+                p.disableCooldown();
             }
+            this.gameEntities.getBullets().forEach((bullet: Projectile) => {
+                if (!bullet.isFriendly && bullet.isColliding(p)) {
+                    p.applyDamage(bullet.damage);
+                    bullet.destroy();
+                }
+            })
         });
     }
 
@@ -116,15 +173,19 @@ export default class Room {
                 e.isDead = true;
             }
             this.checkCollisions(e);
+            const bullet: Projectile | null = e.attemptShoot();
+            if (bullet != null) {
+                this.gameEntities.addBullet(bullet);
+            }
         });
         return;
     }
 
-    spawnEnemies() {
-        const index: number = this.getRandomInt(ENEMY_TYPES.length);
+    // endregion
 
-        const enemies = this.gameEntities.getEnemies();
-        enemies.push(new ENEMY_TYPES[index]());
+    // region Helper functions
+    getPlayerById(id: number): PlayerData | undefined {
+        return this.gameEntities.getPlayerById(id);
     }
 
     private getRandomInt(max: number) {
@@ -135,10 +196,6 @@ export default class Room {
         const x = target.x - position.x;
         const y = target.y - position.y;
         return new Vector(x, y).normalize();
-    }
-
-    private resetPlayers() {
-        this.gameEntities.resetPlayers();
     }
 
     private checkCollisions(enemy: Enemy) {
@@ -185,23 +242,13 @@ export default class Room {
         return distance;
     }
 
-    gameUpdate(): void {
-        if(this.allPlayerDead()){
-            this.gameStop();
-            this.sendUpdate(this.gameEntities,this.code,true);
-            return;
-        }
-        this.handlePlayers();
-        this.handleBullets();
-        this.handleEnnemies();
-        this.gameEntities.clearDead();
-        this.sendUpdate(this.gameEntities, this.code,false);
-    }
     allPlayerDead(): boolean {
         const players = this.gameEntities.getPlayers();
-        const allPlayersDead:boolean = players.length > 0 && this.gameEntities.players.every(p=>p.isDead); // vérification on regarde si il y a des joueur danss la partie et si il sont tous mort 
-        const allPlayerLeft:boolean = players.length === 0;
+        const allPlayersDead: boolean = players.length > 0 && this.gameEntities.players.every(p => p.isDead); // vérification on regarde si il y a des joueur danss la partie et si il sont tous mort
+        const allPlayerLeft: boolean = players.length === 0;
         return (allPlayerLeft || allPlayersDead);
     }
+
+    // endregion
 
 }
