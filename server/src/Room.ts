@@ -186,7 +186,7 @@ export default class Room {
         if (this.isEmpty()) {
             this.gameStop();
         }
-        this.gameEntities.clearDeads();
+        this.gameEntities.clearDead();
         this.handlePlayers();
         this.handleBullets();
         this.handleEnnemies();

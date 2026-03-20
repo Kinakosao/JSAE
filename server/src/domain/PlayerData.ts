@@ -105,6 +105,9 @@ export default class PlayerData extends Entity {
         if (this.health <= 0) {
             this.isDead = true;
         }
+        if (this.isDead) {
+            this.position = new Coordinates2D(-1000, -1000);
+        }
     }
 
     applyDamage(damage: number): void {
