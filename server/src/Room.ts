@@ -15,9 +15,9 @@ export default class Room {
     gameEntities: GameEntities;
     maxPlayers: number;
     gameLoops: Map<string, GameLoop>;
-    sendUpdate: (gameEntity: GameEntities, roomName: string) => void;
+    sendUpdate: (gameEntity: GameEntities, roomName: string,isGameOver: boolean) => void;
 
-    constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string) => void) {
+    constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string,isGameOver: boolean) => void) {
         this.id = Room.ID++;
         this.code = Room.generateCode();
         this.maxPlayers = MAX_PLAYERS;
@@ -34,8 +34,9 @@ export default class Room {
     }
 
     reset() {
+        this.gameStop();
         this.gameEntities.reset();
-        this.gameLoops.forEach(loop => loop.reset());
+        this.gameStart();
     }
 
     join(player: PlayerData) {
@@ -183,14 +184,22 @@ export default class Room {
     }
 
     gameUpdate(): void {
-        if (this.isEmpty()) {
+        if(this.allPlayerDead()){
             this.gameStop();
+            this.sendUpdate(this.gameEntities,this.code,true);
+            return;
         }
-        this.gameEntities.clearDeads();
         this.handlePlayers();
         this.handleBullets();
         this.handleEnnemies();
-        this.sendUpdate(this.gameEntities, this.code);
+        this.gameEntities.clearDead();
+        this.sendUpdate(this.gameEntities, this.code,false);
+    }
+    allPlayerDead(): boolean {
+        const players = this.gameEntities.getPlayers();
+        const allPlayersDead:boolean = players.length > 0 && this.gameEntities.players.every(p=>p.isDead); // vérification on regarde si il y a des joueur danss la partie et si il sont tous mort 
+        const allPlayerLeft:boolean = players.length === 0;
+        return (allPlayerLeft || allPlayersDead);
     }
 
 }
