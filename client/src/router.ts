@@ -7,6 +7,10 @@ export default class Router {
         return sessionStorage.getItem("pseudo")
     }
 
+    static getRoomCode() {
+        return sessionStorage.getItem("code")
+    }
+
     static navigate(path: string) {
 
         const isTest = location.pathname.includes("test")
@@ -51,24 +55,69 @@ export default class Router {
         })
     }
 
-    static initLogin() {
-        const form = document.querySelector("form") as HTMLFormElement
-        const input = document.querySelector("input[name='pseudo']") as HTMLInputElement
+static initLogin() {
+    const form = document.querySelector("form") as HTMLFormElement
+    const input = document.querySelector("input[name='pseudo']") as HTMLInputElement
 
-        form.addEventListener("submit", (e) => {
-            e.preventDefault()
+    const joinButton = document.querySelector("#join-button") as HTMLButtonElement
+    const popup = document.querySelector("#join-popup") as HTMLElement
+    const confirmBtn = document.querySelector("#join-confirm") as HTMLButtonElement
+    const cancelBtn = document.querySelector("#join-cancel") as HTMLButtonElement
+    const codeInput = document.querySelector("#game-code") as HTMLInputElement
 
-            const pseudo = input.value.trim()
-            if (!pseudo) return
+    form.addEventListener("submit", (e) => {
+        e.preventDefault()
 
-            sessionStorage.setItem("pseudo", pseudo)
-            this.updateHeader()
-            this.navigate("game")
-        })
-    }
+        const pseudo = input.value.trim()
+        if (!pseudo) return
+
+        sessionStorage.setItem("pseudo", pseudo)
+        this.updateHeader()
+        this.navigate("game")
+    })
+
+    joinButton.addEventListener("click", () => {
+        const pseudo = input.value.trim()
+
+        if (!pseudo) {
+            alert("Veuillez entrer un pseudo")
+            return
+        }
+
+        sessionStorage.setItem("pseudo", pseudo)
+
+        popup.classList.remove("hidden")
+        popup.classList.add("active")
+    })
+
+    cancelBtn.addEventListener("click", () => {
+        popup.classList.add("hidden")
+        popup.classList.remove("active")
+    })
+
+    confirmBtn.addEventListener("click", () => {
+        const code = codeInput.value.trim()
+
+        if (!code) {
+            alert("Veuillez entrer un code de partie")
+            return
+        }
+
+        console.log("Rejoindre la partie :", code)
+        sessionStorage.setItem("code", code)
+
+
+        popup.classList.add("hidden")
+        popup.classList.remove("active")
+
+        this.updateHeader()
+        this.navigate("game")
+    })
+}
 
     static logout() {
         sessionStorage.removeItem("pseudo")
+        sessionStorage.removeItem("code")
         this.updateHeader()
         this.navigate("login")
     }
