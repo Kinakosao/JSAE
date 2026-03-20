@@ -18,7 +18,7 @@ export default class PlayerData extends Entity {
 
 
     constructor(id: number) {
-        super({width: 43, height:80 }, PlayerData.SPAWN_LOCATION);
+        super({width: 43, height: 80}, PlayerData.SPAWN_LOCATION);
         this.id = id;
         this.health = PlayerData.BASE_HEALTH;
         this.look = new Look();
@@ -38,7 +38,7 @@ export default class PlayerData extends Entity {
     }
 
     getCenter(): Coordinates {
-        return {x: this.position.x + this.dimensions.width/2, y: this.position.y + this.dimensions.height/2};
+        return {x: this.position.x + this.dimensions.width / 2, y: this.position.y + this.dimensions.height / 2};
     }
 
     hasMouseTarget(): boolean {
@@ -56,7 +56,7 @@ export default class PlayerData extends Entity {
 
         if (distance < 1) {
             const newPos = this.fromCenter(target);
-            this.position.set(newPos.x,newPos.y);
+            this.position.set(newPos.x, newPos.y);
             this.direction = new Vector(0, 0);
             return;
         }
@@ -78,7 +78,7 @@ export default class PlayerData extends Entity {
         })
     }
 
-    hasKeyboardDirection(): boolean{
+    hasKeyboardDirection(): boolean {
         for (const value of this.keyboardKeys.values()) {
             if (value) return true;
         }
@@ -87,16 +87,16 @@ export default class PlayerData extends Entity {
 
     getKeyVector(): Vector {
         let vector = new Vector(0, 0);
-        if (this.keyboardKeys.get(KEYS[0])){
+        if (this.keyboardKeys.get(KEYS[0])) {
             vector.y -= 1;
         }
-        if (this.keyboardKeys.get(KEYS[1])){
+        if (this.keyboardKeys.get(KEYS[1])) {
             vector.y += 1;
         }
-        if (this.keyboardKeys.get(KEYS[2])){
+        if (this.keyboardKeys.get(KEYS[2])) {
             vector.x -= 1;
         }
-        if (this.keyboardKeys.get(KEYS[3])){
+        if (this.keyboardKeys.get(KEYS[3])) {
             vector.x += 1;
         }
         return vector.normalize();
@@ -121,11 +121,11 @@ export default class PlayerData extends Entity {
     }
 
     reset(): void {
-        this.position.set(PlayerData.SPAWN_LOCATION.x,PlayerData.SPAWN_LOCATION.y);
+        this.position.set(PlayerData.SPAWN_LOCATION.x, PlayerData.SPAWN_LOCATION.y);
         this.direction = new Vector(0, 0);
         this.look = new Look();
         this.health = PlayerData.BASE_HEALTH;
-        this.isDead=false;
+        this.isDead = false;
         this.shoots = false;
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.mouseTarget = this.getCenter();

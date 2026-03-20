@@ -55,12 +55,12 @@ io.on('connection', socket => {
 
         const p = getPlayerFromRooms(socket.id);
 
-        // leaves old room
+        // leaves the old room
         const oldRoom = rooms.get(p.id);
         oldRoom?.leave(p.id);
         rooms.delete(p.id);
 
-        // search for new room
+        // search for the new room
         let newRoom: Room | undefined;
         for (const room of rooms.values()) {
             if (room.code === roomCode) {
@@ -75,6 +75,7 @@ io.on('connection', socket => {
         );
 
         newRoom.join(p);
+        rooms.set(p.id, newRoom);
 
         socket.join(roomCode);
         socket.emit('connection_status', {
@@ -88,18 +89,18 @@ io.on('connection', socket => {
     // region Player update when a key is pressed
     socket.on('key_update', ({key, value}: { key: string, value: boolean }) => {
         const p = getPlayerFromRooms(socket.id);
-        if(p){
-        if (p.keyboardKeys.get(key) === value)
-            return;
-        else if (p.keyboardKeys.get(key) !== value) {
-            p.keyboardKeys.set(key, value);
+        if (p) {
+            if (p.keyboardKeys.get(key) === value)
+                return;
+            else if (p.keyboardKeys.get(key) !== value) {
+                p.keyboardKeys.set(key, value);
+            }
         }
-    }
     });
 
     socket.on('shoot_update', (isShooting) => {
         const p = getPlayerFromRooms(socket.id);
-        if(p){
+        if (p) {
             p.shoots = isShooting;
         }
     })
@@ -108,22 +109,14 @@ io.on('connection', socket => {
     // region Player update when the mouse is moved
     socket.on('mouse_update', (target?: Coordinates) => {
         const p = getPlayerFromRooms(socket.id);
-        if(p){
-        if (target) {
-            p.mouseTarget = target!;
-        } else {
-            p.mouseTarget = p.position;
+        if (p) {
+            if (target) {
+                p.mouseTarget = target!;
+            } else {
+                p.mouseTarget = p.position;
+            }
         }
-    }
     })
-    // endregion
-
-    // region Game stop
-    // function stopGame() {
-    //     const roomName = rooms.get(clientToPlayer.get(socket.id)!)?.code!;
-    //     io.to(roomName).emit('GameOver', {theEnd: true});
-    // }
-
     // endregion
 
     // region Game state reinitialization
@@ -131,18 +124,6 @@ io.on('connection', socket => {
         rooms.get(clientToPlayer.get(socket.id)!)?.reset();
     });
     // endregion
-
-    // socket.on('restart', () => {
-    //     const pID = clientToPlayer.get(socket.id);
-    //     const roomCode = playerToRoom.get(pID!);
-    //     for (const room of rooms.values()) {
-    //         if (room.code === roomCode) {
-    //             room.reset();
-    //             break;
-    //         }
-    //     }
-    //  
-    // });
 });
 // endregion
 
@@ -152,15 +133,16 @@ function initPlayerAndRoom(socketId: string): number {
     clientToPlayer.set(socketId, playersId);
     playersId++;
 
-    function sendUpdate(gameEntities: GameEntities, roomName: string,isGameOver: boolean = false) {
-        if(isGameOver){
-            io.to(roomName).emit('GameOver',{theEnd: true})
-        }else{
-        io.to(roomName).emit('game_update', gameEntities);
+    function sendUpdate(gameEntities: GameEntities, roomName: string, isGameOver: boolean = false) {
+        if (isGameOver) {
+            io.to(roomName).emit('GameOver', {theEnd: true})
+        } else {
+            io.to(roomName).emit('game_update', gameEntities);
         }
     }
-    const room=new Room(player, (gameEntities: GameEntities, roomName: string,isGameOver:boolean): void => sendUpdate(gameEntities, roomName,isGameOver));
-    rooms.set(player.id,room);
+
+    const room = new Room(player, (gameEntities: GameEntities, roomName: string, isGameOver: boolean): void => sendUpdate(gameEntities, roomName, isGameOver));
+    rooms.set(player.id, room);
     rooms.set(player.id, room);
     const location = rooms.get(player.id)?.code;
     console.log(`Nouvelle connexion du client ${socketId} dans la salle ${location}`);
@@ -171,5 +153,6 @@ function getPlayerFromRooms(socketID: string): PlayerData {
     const pID: number = clientToPlayer.get(socketID)!;
     return rooms.get(pID)?.getPlayerById(pID)!;
 }
+
 // endregion
 

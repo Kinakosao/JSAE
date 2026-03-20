@@ -94,7 +94,7 @@ export class Vector implements Coordinates {
         return this;
     }
 
-    getNorm (): number {
+    getNorm(): number {
         return Math.sqrt(this.x * this.x + this.y * this.y);
     }
 
@@ -172,19 +172,19 @@ export class GameEntities {
         }
     }
 
-    getPlayers(){
+    getPlayers() {
         return this.players;
     }
 
-    getEnemies(){
+    getEnemies() {
         return this.enemies;
     }
 
-    getBullets(){
+    getBullets() {
         return this.bullets;
     }
 
-    addPlayer(player: PlayerData){
+    addPlayer(player: PlayerData) {
         this.players.push(player);
     }
 
@@ -192,40 +192,40 @@ export class GameEntities {
         this.bullets.push(bullet);
     }
 
-    addEnemy(enemy: Enemy){
+    addEnemy(enemy: Enemy) {
         this.enemies.push(enemy);
     }
 
-    removePlayer(pID: number){
+    removePlayer(pID: number) {
         this.players = this.players.filter(p => p.id !== pID);
     }
 
-    getPlayerById(id: number){
+    getPlayerById(id: number) {
         return this.players.find(player => player.id === id);
     }
 
-    reset(){
+    reset() {
         this.enemies = [];
         this.bullets = [];
-        this.players.forEach((p)=>{
+        this.players.forEach((p) => {
             p.reset();
         });
     }
 
-    getPlayerCount(){
+    getPlayerCount() {
         return this.players.length;
     }
 
-    hasNoPlayer(){
+    hasNoPlayer() {
         return this.players.length === 0;
     }
 
-    clearDead(){
+    clearDead() {
         this.bullets = this.bullets.filter(bullet => !bullet.isDead);
         this.enemies = this.enemies.filter(enemy => !enemy.isDead);
     }
 
-    resetPlayers(){
+    resetPlayers() {
         this.players.forEach(player => player.reset());
     }
 }
