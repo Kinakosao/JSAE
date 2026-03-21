@@ -5,16 +5,19 @@ import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 
 export class Tank extends Enemy {
 
-    static DIMENSIONS = {width: 170, height: 90};
+    static INFO = {dimensions: {width: 150, height: 70}, offset: {x: 20, y: 20}};
     static HP = 10;
     static DAMAGE = 2;
     static TEXTURE = "tank";
-    static SPAWN_HEIGHT = [canvasDimensions.height - floorHeight - Tank.DIMENSIONS.height+10, canvasDimensions.height - floorHeight - Tank.DIMENSIONS.height-10];
+    static SPAWN_HEIGHT = [
+        canvasDimensions.height - floorHeight - Tank.INFO.dimensions.height - Tank.INFO.offset.y * 2,
+        canvasDimensions.height - floorHeight - Tank.INFO.dimensions.height - Tank.INFO.offset.y * 1.5
+    ];
     static SHOOT_PROBABILITY = 0.02;
 
     constructor() {
         super(
-            Tank.DIMENSIONS,
+            Tank.INFO,
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Tank.SPAWN_HEIGHT)),
             Tank.HP,
             Tank.DAMAGE,

@@ -5,7 +5,7 @@ import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 
 export class Helico extends Enemy {
 
-    static DIMENSIONS = {width: 180, height: 80};
+    static INFO = {dimensions: {width: 160, height: 60}, offset: {x: 20, y: 15}};
     static HP = 10;
     static DAMAGE = 2;
     static TEXTURE = "heli";
@@ -14,7 +14,7 @@ export class Helico extends Enemy {
 
     constructor() {
         super(
-            Helico.DIMENSIONS,
+            Helico.INFO,
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Helico.SPAWN_HEIGHT)),
             Helico.HP,
             Helico.DAMAGE,

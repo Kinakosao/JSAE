@@ -2,8 +2,8 @@ import type PlayerData from "./domain/PlayerData.ts";
 import Enemy from "./domain/Enemy.ts";
 import Projectile from "./domain/Projectile.ts";
 import {GameLoop} from "./domain/GameLoop.ts";
-import {canvasDimensions, floorHeight, gameSpeed} from "../../common/constant.ts";
-import {type Coordinates, Coordinates2D, GameEntities, Vector} from "../../common/types.ts";
+import {canvasDimensions, floorHeight} from "../../common/constant.ts";
+import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
 import type Entity from "./domain/Entity.ts";
 import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
 
@@ -96,7 +96,6 @@ export default class Room {
         const enemies = this.gameEntities.getEnemies();
         const enemy = new ENEMY_TYPES[index]();
         enemies.push(enemy);
-        console.log(`A new ${enemy.toString()} has been spawned in the room ${this.code}`);
     }
 
     // endregion
@@ -112,7 +111,7 @@ export default class Room {
 
     private handleBulletNewState(bullet: Projectile) {
         bullet.applyVector();
-        if (this.isTouchingABorder(bullet.position)) {
+        if (this.isTouchingABorder(bullet.position, bullet.dimensions)) {
             bullet.destroy();
         }
     }
@@ -175,6 +174,7 @@ export default class Room {
             e.projectiles.forEach((bullet: Projectile) => {
                 bullets.push(bullet);
             });
+            e.clearProjectiles();
         });
         return;
     }
@@ -182,12 +182,12 @@ export default class Room {
     // endregion
 
     // region Helper functions
-    private isTouchingABorder(position: Coordinates) {
-        const tolerance = gameSpeed;
+    private isTouchingABorder(position: Coordinates, dimensions: Dimensions) {
+        const tolerance = 10;
         return position.x <= tolerance ||
-            position.x >= canvasDimensions.width - tolerance
-            || position.y <= -canvasDimensions.height + floorHeight + tolerance
-            || position.y >= canvasDimensions.height - tolerance;
+            position.x >= canvasDimensions.width - dimensions.width - tolerance ||
+            position.y <= tolerance ||
+            position.y >= canvasDimensions.height - floorHeight - dimensions.height - tolerance;
     }
 
     getPlayerById(id: number): PlayerData | undefined {

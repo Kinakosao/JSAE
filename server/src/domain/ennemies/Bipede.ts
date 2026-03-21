@@ -5,16 +5,19 @@ import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 
 export class Bipede extends Enemy {
 
-    static DIMENSIONS = {width: 80, height: 170};
+    static INFO = {dimensions: {width: 50, height: 150}, offset: {x: 20, y: 30}};
     static HP = 20;
     static DAMAGE = 1;
     static TEXTURE = "bipede";
-    static SPAWN_HEIGHT = [canvasDimensions.height - floorHeight - Bipede.DIMENSIONS.height + 10, canvasDimensions.height - floorHeight - Bipede.DIMENSIONS.height - 10];
+    static SPAWN_HEIGHT = [
+        canvasDimensions.height - floorHeight - Bipede.INFO.dimensions.height - Bipede.INFO.offset.y * 2,
+        canvasDimensions.height - floorHeight - Bipede.INFO.dimensions.height - Bipede.INFO.offset.y * 1.5
+    ];
     static SHOOT_PROBABILITY = 0.05;
 
     constructor() {
         super(
-            Bipede.DIMENSIONS,
+            Bipede.INFO,
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Bipede.SPAWN_HEIGHT)),
             Bipede.HP,
             Bipede.DAMAGE,

@@ -3,15 +3,16 @@ import Entity from "./Entity.ts";
 
 export default class Projectile extends Entity {
     static DIMENSIONS = {width: 20, height: 12};
-    static SPEED = 20;
 
     damage: number;
     isFriendly: boolean;
+    speed: number;
 
-    constructor(position: Coordinates, direction: Vector, damage: number, isFriendly: boolean) {
+    constructor(position: Coordinates, direction: Vector, damage: number, isFriendly: boolean, speed: number = 20) {
         super(Projectile.DIMENSIONS, position, direction);
         this.damage = damage;
         this.isFriendly = isFriendly
+        this.speed = speed;
     }
 
     applyDamage(_damage: number) {
@@ -27,7 +28,8 @@ export default class Projectile extends Entity {
     }
 
     applyVector(): void {
-        this.direction = this.direction.normalize().multiply(Projectile.SPEED);
+        this.direction = this.direction.normalize().multiply(this.speed);
         this.position.applyVector(this.direction, this.dimensions);
+        this.relocateHitbox();
     }
 }

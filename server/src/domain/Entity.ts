@@ -76,8 +76,8 @@ export default abstract class Entity implements EntityInterface {
 
     destroy(): void {
         this.isDead = true;
-        this.position.x = -1000;
-        this.position.y = -1000;
+        this.setCoordinates({x: -1000, y: -1000});
         this.direction = new Vector(0, 0);
+        this.relocateHitbox();
     }
 }

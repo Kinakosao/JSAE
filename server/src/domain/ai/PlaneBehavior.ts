@@ -9,14 +9,13 @@ import type {Plane} from "../ennemies/Plane.ts";
 export default class PlaneBehavior extends AIBehavior {
 
     static PLANE_SPEED = SCROLL_SPEED * 3;
-    bomb: Projectile = new Projectile({x: 0, y: 0}, new Vector(0, 1), 1, false);
+    bomb: Projectile = new Projectile({x: 0, y: 0}, new Vector(0, 1), 1, false, 3);
 
     actions: AIAction[] = Array.of<AIAction>(
         new AIAction(new Vector(-PlaneBehavior.PLANE_SPEED, 0)),
         new AIAction(new Vector(-PlaneBehavior.PLANE_SPEED, 0), [Projectile.copyOf(this.bomb)]),
         new AIAction(new Vector(PlaneBehavior.PLANE_SPEED, 0)),
         new AIAction(new Vector(PlaneBehavior.PLANE_SPEED, 0), [Projectile.copyOf(this.bomb)]),
-
     );
     justShot = false;
 
@@ -28,7 +27,7 @@ export default class PlaneBehavior extends AIBehavior {
     private determineAction(context: AIContext): AIAction {
         const owner: Plane = (context.owner as Plane);
 
-        if (this.isOverAnyPlayer(owner, context.players, PlaneBehavior.PLANE_SPEED) && !this.justShot) {
+        if (this.isOverAnyPlayer(owner, context.players, 5) && !this.justShot) {
             this.justShot = true;
             if (owner.isGoingLeft)
                 return this.actions[1];
