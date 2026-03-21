@@ -14,14 +14,14 @@ const loadImage = (src: string): Promise<HTMLImageElement> => {
 export const loadAssets = async () => {
     const [bullet, player, backgroundS, backgroundM, backgroundC, plane, bipede, heli, tank,bossBody,bossHandRight,bossHandLeft] = await Promise.all([
         loadImage("assets/bullet.png"),
-        loadImage("assets/player(Blue).png"),
-        loadImage("assets/pixilart-layers/Sol.png"),
+        loadImage("assets/playerV2.png"),
+        loadImage("assets/pixilart-layers/solV2.png"),
         loadImage("assets/pixilart-layers/montagne.png"),
         loadImage("assets/pixilart-layers/ciel.png"),
-        loadImage("sprite/png/avion7-V2.png"),
+        loadImage("sprite/png/AvionV2.png"),
         loadImage("sprite/png/bipede-V2.png"),
-        loadImage("sprite/png/helico6.png"),
-        loadImage("sprite/png/tank.png"),
+        loadImage("sprite/png/helicoV2.png"),
+        loadImage("sprite/png/tankV2.png"),
         loadImage("sprite/png/Boss.png"),
         loadImage("sprite/png/Main7.png"),
         loadImage("sprite/png/Main6.png")
