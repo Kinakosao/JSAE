@@ -1,7 +1,7 @@
 import Player from "./domain/Player.ts";
 import {io} from 'socket.io-client';
 import Router from "./router.ts"
-import type PlayerData from "../../server/src/domain/PlayerData.ts";
+import PlayerData from "../../server/src/domain/PlayerData.ts";
 import {canvasDimensions, serverHost, serverPort} from "../../common/constant.ts";
 import type Projectile from "../../server/src/domain/Projectile.ts";
 import {loadAssets, TextureMap} from "./TextureMap.ts";
@@ -153,6 +153,7 @@ function draw(gameEntities: GameEntities) {
     drawPlayers(gameEntities.getPlayers());
     drawEnnemies(gameEntities.getEnemies());
     drawBullets(gameEntities.getBullets());
+    drawLife(gameEntities);
 }
 
 function drawPlayers(players: PlayerData[]) {
@@ -179,6 +180,24 @@ function drawBullets(bullets: Projectile[]) {
 function drawRoomCode() {
     const code = document.querySelector("#code")!;
     code.innerHTML = `<p>Salle : ${roomCode}</p>`
+}
+
+function drawLife(gameEntities: GameEntities) {
+    const lifeFullTexture = TextureMap.get("lifeFull")!;
+    const lifeEmptyTexture = TextureMap.get("lifeEmpty")!;
+    let j = 0;
+    gameEntities.getPlayers().forEach((p: PlayerData) => {
+        for (let i = 0; i < PlayerData.BASE_HEALTH; i++) {
+
+            if(i < p.health) {
+                context.drawImage(lifeFullTexture, 200*(j+1)  - (PlayerData.BASE_HEALTH - i) * 50, 10);  
+            } else {
+                context.drawImage(lifeEmptyTexture, 200*(j+1) - (PlayerData.BASE_HEALTH - i) * 50, 10);
+            }
+        }
+            j++;
+    });
+
 }
 
 
