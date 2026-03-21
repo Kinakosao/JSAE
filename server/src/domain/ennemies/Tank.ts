@@ -5,11 +5,11 @@ import Projectile from "../Projectile.ts";
 
 export class Tank extends Enemy {
 
-    static DIMENSIONS = {width: 90, height: 45};
+    static DIMENSIONS = {width: 170, height: 90};
     static HP = 10;
     static DAMAGE = 2;
     static TEXTURE = "tank";
-    static SPAWN_HEIGHT = [canvasDimensions.height - floorHeight - 35, canvasDimensions.height - floorHeight - 55];
+    static SPAWN_HEIGHT = [canvasDimensions.height - floorHeight - Tank.DIMENSIONS.height+10, canvasDimensions.height - floorHeight - Tank.DIMENSIONS.height-10];
     static SHOOT_PROBABILITY = 0.02;
 
     constructor() {

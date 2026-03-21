@@ -5,7 +5,7 @@ import Projectile from "../Projectile.ts";
 
 export class Helico extends Enemy {
 
-    static DIMENSIONS = {width: 45, height: 90};
+    static DIMENSIONS = {width: 180, height: 80};
     static HP = 10;
     static DAMAGE = 2;
     static TEXTURE = "heli";

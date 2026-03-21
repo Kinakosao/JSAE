@@ -5,7 +5,7 @@ import Projectile from "../Projectile.ts";
 
 export class Plane extends Enemy {
 
-    static DIMENSIONS = {width: 90, height: 45};
+    static DIMENSIONS = {width: 130, height: 67};
     static HP = 5;
     static DAMAGE = 3;
     static TEXTURE = "plane";

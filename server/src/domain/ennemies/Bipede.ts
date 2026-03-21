@@ -5,11 +5,11 @@ import Projectile from "../Projectile.ts";
 
 export class Bipede extends Enemy {
 
-    static DIMENSIONS = {width: 45, height: 90};
+    static DIMENSIONS = {width: 80, height: 170};
     static HP = 20;
     static DAMAGE = 1;
     static TEXTURE = "bipede";
-    static SPAWN_HEIGHT = [canvasDimensions.height - floorHeight - 80, canvasDimensions.height - floorHeight - 100];
+    static SPAWN_HEIGHT = [canvasDimensions.height - floorHeight - Bipede.DIMENSIONS.height+10, canvasDimensions.height - floorHeight - Bipede.DIMENSIONS.height-10];
     static SHOOT_PROBABILITY = 0.05;
 
     constructor() {
