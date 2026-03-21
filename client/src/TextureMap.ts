@@ -12,19 +12,20 @@ const loadImage = (src: string): Promise<HTMLImageElement> => {
 };
 
 export const loadAssets = async () => {
-    const [bullet, player, backgroundS, backgroundM, backgroundC, plane, bipede, heli, tank,bossBody,bossHandRight,bossHandLeft,lifeEmpty,lifeFull] = await Promise.all([
+    const [bullet, player, backgroundS, backgroundM, backgroundC, plane, planeLeft, bipede, heli, tank,bossBody,bossHandRight,bossHandLeft,lifeEmpty,lifeFull] = await Promise.all([
         loadImage("assets/bullet.png"),
         loadImage("assets/playerV2.png"),
-        loadImage("assets/pixilart-layers/solV2.png"),
-        loadImage("assets/pixilart-layers/montagne.png"),
-        loadImage("assets/pixilart-layers/ciel.png"),
-        loadImage("sprite/png/AvionV2.png"),
-        loadImage("sprite/png/bipede-V2.png"),
-        loadImage("sprite/png/helicoV2.png"),
-        loadImage("sprite/png/tankV2.png"),
+        loadImage("assets/layers/solV2.png"),
+        loadImage("assets/layers/montagne.png"),
+        loadImage("assets/layers/ciel.png"),
+        loadImage("sprite/png/Plane.png"),
+        loadImage("sprite/png/Plane-left.png"),
+        loadImage("sprite/png/Bipede.png"),
+        loadImage("sprite/png/Helico.png"),
+        loadImage("sprite/png/Tank.png"),
         loadImage("sprite/png/Boss.png"),
-        loadImage("sprite/png/Main7.png"),
-        loadImage("sprite/png/Main6.png"),
+        loadImage("sprite/png/Hand-7.png"),
+        loadImage("sprite/png/Hand-6.png"),
         loadImage("sprite/png/lifeEmpty.png"),
         loadImage("sprite/png/lifeFull.png")
     ]);
@@ -35,12 +36,13 @@ export const loadAssets = async () => {
     TextureMap.set("backgroundM", backgroundM);
     TextureMap.set("backgroundC", backgroundC);
     TextureMap.set("plane", plane);
+    TextureMap.set("plane-left", planeLeft);
     TextureMap.set("bipede", bipede);
     TextureMap.set("heli", heli);
     TextureMap.set("tank", tank);
     TextureMap.set("boss",bossBody);
-    TextureMap.set("bossHandRight",bossBody);
-    TextureMap.set("bossHandLeft",bossBody);
+    TextureMap.set("bossHandRight",bossHandRight);
+    TextureMap.set("bossHandLeft",bossHandLeft);
     TextureMap.set("lifeEmpty", lifeEmpty);
     TextureMap.set("lifeFull", lifeFull);
 };

@@ -7,9 +7,9 @@ export default class PlayerData extends Entity {
     static SPAWN_LOCATION = new Coordinates2D(10, 360);
     static BASE_HEALTH = 3;
     static BASE_DAMAGE = 1;
-    static MAX_PLAYER_SPEED = 14;
+    static MAX_PLAYER_SPEED = gameSpeed / 3;
     static AIR_RESISTANCE = 0.1;
-    static BASE_COOLDOWN = 10;
+    static BASE_COOLDOWN = 3;
 
     id: number;
     health: number;
@@ -26,7 +26,7 @@ export default class PlayerData extends Entity {
 
 
     constructor(id: number) {
-        super({width: 43, height: 80}, PlayerData.SPAWN_LOCATION);
+        super({dimensions: {width: 25, height: 80}, offset:{x: 10, y: 5}}, PlayerData.SPAWN_LOCATION);
         this.id = id;
         this.health = PlayerData.BASE_HEALTH;
         this.look = new Look();
@@ -73,7 +73,7 @@ export default class PlayerData extends Entity {
             this.direction = new Vector(0, 0);
             return;
         }
-        const travelDistance = Math.min(distance / gameSpeed, PlayerData.MAX_PLAYER_SPEED);
+        const travelDistance = Math.min(2 * distance / gameSpeed, PlayerData.MAX_PLAYER_SPEED);
         const moveVector = this.direction.normalize().multiply(travelDistance);
         this.position.applyVector(moveVector, this.dimensions);
         this.relocateHitbox();
@@ -100,9 +100,8 @@ export default class PlayerData extends Entity {
         }
         const inertiaVector = this.lastKeyboardDirection?.reduce(PlayerData.AIR_RESISTANCE) || new Vector(0, 0);
         this.lastKeyboardDirection = new Vector(inertiaVector.x, inertiaVector.y);
-        this.position.applyVector(inertiaVector.multiply(gameSpeed), this.dimensions);
+        this.position.applyVector(inertiaVector.multiply(this.keyBoardSpeed), this.dimensions);
         this.relocateHitbox();
-        this.keyBoardSpeed = 0;
     }
 
     private initKeyboardKeys(): void {
@@ -138,10 +137,7 @@ export default class PlayerData extends Entity {
     takeDamage(dmg: number) {
         this.health -= dmg;
         if (this.health <= 0) {
-            this.isDead = true;
-        }
-        if (this.isDead) {
-            this.position = new Coordinates2D(-1000, -1000);
+            this.destroy();
         }
     }
 

@@ -2,10 +2,6 @@ import {canvasDimensions, floorHeight} from "./constant.ts";
 import type PlayerData from "../server/src/domain/PlayerData.ts";
 import type Projectile from "../server/src/domain/Projectile.ts";
 import type Enemy from "../server/src/domain/Enemy.ts";
-import {Tank} from "../server/src/domain/ennemies/Tank.ts";
-import {Plane} from "../server/src/domain/ennemies/Plane.ts";
-import {Bipede} from "../server/src/domain/ennemies/Bipede.ts";
-import {Helico} from "../server/src/domain/ennemies/Helico.ts";
 
 export interface Coordinates {
     x: number;
@@ -60,6 +56,10 @@ export class Coordinates2D implements Coordinates {
     getDistanceFrom(other: Coordinates2D): number {
         return Math.sqrt(Math.pow(this.x - other.x, 2) + Math.pow(this.y - other.y, 2));
     }
+
+    static distanceBetween(pointA: Coordinates, pointB: Coordinates){
+        return Math.sqrt(Math.pow(pointB.x - pointA.x, 2) + Math.pow(pointB.y - pointA.y, 2));
+    }
 }
 
 export class Vector implements Coordinates {
@@ -69,6 +69,10 @@ export class Vector implements Coordinates {
     constructor(x: number, y: number) {
         this.x = x;
         this.y = y;
+    }
+
+    static fromCoordinates(coordinates: Coordinates): Vector {
+        return new Vector(coordinates.x, coordinates.y);
     }
 
     toString(): string {
@@ -121,6 +125,19 @@ export class Vector implements Coordinates {
         if (this.y > reducingFactor) this.y -= reducingFactor;
 
         return this;
+    }
+
+    static fromLook(look: Look){
+        switch (look.direction) {
+            case "right": return new Vector(1, 0);
+            case "left": return new Vector(-1, 0);
+            case "up": return new Vector(0, 1);
+            case "down": return new Vector(0, -1);
+            case "top-left": return new Vector(-1, -1).normalize();
+            case "top-right": return new Vector(1, -1).normalize();
+            case "bottom-left": return new Vector(-1, 1).normalize();
+            case "bottom-right": return new Vector(1, 1).normalize();
+        }
     }
 }
 
@@ -249,9 +266,6 @@ export class GameEntities {
     }
 }
 
-type EnemyConstructor = new (...args: any[]) => Enemy;
-export const ENEMY_TYPES: EnemyConstructor[] = [Tank, Plane, Bipede, Helico];
-
 export class RNG {
     static randomInt(min: number, max: number): number {
         return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -260,3 +274,5 @@ export class RNG {
         return Math.random() < probability;
     }
 }
+
+export type DimensionsAndOffset = {dimensions: Dimensions, offset: Coordinates};

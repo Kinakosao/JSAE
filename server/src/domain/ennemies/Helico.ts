@@ -1,7 +1,7 @@
 import Enemy from "../Enemy.ts";
-import {Coordinates2D, RNG} from "../../../../common/types.ts";
+import {Coordinates2D} from "../../../../common/types.ts";
 import {canvasDimensions, ENEMY_SPAWN_X, floorHeight} from "../../../../common/constant.ts";
-import Projectile from "../Projectile.ts";
+import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 
 export class Helico extends Enemy {
 
@@ -10,7 +10,7 @@ export class Helico extends Enemy {
     static DAMAGE = 2;
     static TEXTURE = "heli";
     static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
-    static SHOOT_PROBABILITY = 0.03
+    static SHOOT_PROBABILITY = 0.03;
 
     constructor() {
         super(
@@ -18,17 +18,12 @@ export class Helico extends Enemy {
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Helico.SPAWN_HEIGHT)),
             Helico.HP,
             Helico.DAMAGE,
-            Helico.TEXTURE
+            Helico.TEXTURE,
+            [new DefaultBehavior()]
         );
     }
 
-    attemptShoot(): Projectile | null {
-        if (RNG.randomProbability(Helico.SHOOT_PROBABILITY))
-            return new Projectile(
-                this.getHitboxCenter(),
-                1,
-                false
-            );
-        return null;
+    toString(): string {
+        return "Helico";
     }
 }

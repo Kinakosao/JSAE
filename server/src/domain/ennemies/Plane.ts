@@ -1,16 +1,16 @@
 import Enemy from "../Enemy.ts";
-import {Coordinates2D, RNG} from "../../../../common/types.ts";
+import {Coordinates2D} from "../../../../common/types.ts";
 import {canvasDimensions, ENEMY_SPAWN_X, floorHeight} from "../../../../common/constant.ts";
-import Projectile from "../Projectile.ts";
+import PlaneBehavior from "../ai/PlaneBehavior.ts";
 
 export class Plane extends Enemy {
 
-    static DIMENSIONS = {width: 130, height: 67};
+    static DIMENSIONS = {dimensions: {width: 130, height: 30}, offset: {x: 15, y: 30}};
     static HP = 5;
     static DAMAGE = 3;
     static TEXTURE = "plane";
-    static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
-    static SHOOT_PROBABILITY = 0.04;
+    static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 300];
+    isGoingLeft;
 
     constructor() {
         super(
@@ -18,17 +18,23 @@ export class Plane extends Enemy {
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Plane.SPAWN_HEIGHT)),
             Plane.HP,
             Plane.DAMAGE,
-            Plane.TEXTURE
+            Plane.TEXTURE,
+            [new PlaneBehavior()]
         );
+        this.isGoingLeft = true;
     }
 
-    attemptShoot(): Projectile | null {
-        if (RNG.randomProbability(Plane.SHOOT_PROBABILITY))
-            return new Projectile(
-                this.getHitboxCenter(),
-                1,
-                false
-            );
-        return null;
+    toString(): string {
+        return "Plane";
+    }
+
+    goingLeft(): void {
+        this.isGoingLeft = true;
+        this.texture = "plane";
+    }
+
+    goingRight(): void {
+        this.isGoingLeft = false;
+        this.texture = "plane-left";
     }
 }

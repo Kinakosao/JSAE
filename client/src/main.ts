@@ -9,6 +9,9 @@ import type Enemy from "../../server/src/domain/Enemy.ts";
 import {Coordinates2D, GameEntities} from "../../common/types.ts";
 import {initBackground} from "./background.ts";
 import {renderBackground} from "./background.ts";
+import type Hitbox from "../../server/src/domain/Hitbox.ts";
+
+const DEBUG = true;
 
 // region Global variables
 // server connection
@@ -127,8 +130,6 @@ function initMouseListeners() {
 // endregion
 
 // region Helper functions
-
-
 function emitMouseUpdate(event: MouseEvent) {
     const target = getMousePositionInCanvas(event)
     socket.emit("mouse_update", target);
@@ -154,6 +155,30 @@ function draw(gameEntities: GameEntities) {
     drawEnnemies(gameEntities.getEnemies());
     drawBullets(gameEntities.getBullets());
     drawLife(gameEntities);
+    if (DEBUG){
+        drawHitBox(gameEntities)
+    }
+}
+
+function drawHitBox(gameEntities: GameEntities){
+    context.fillStyle = "rgba(0, 255, 0, 0.5)";
+    gameEntities.getPlayers().forEach((p: PlayerData) => {
+        const hitbox: Hitbox = p.hitbox;
+        context.fillRect(hitbox.position.x, hitbox.position.y, hitbox.dimensions.width, hitbox.dimensions.height);
+        console.log(Coordinates2D.fromCoordinates(hitbox.position).toString() + " : " + Coordinates2D.fromCoordinates(p.position).toString());
+    })
+
+    context.fillStyle = "rgba(255, 0, 0, 0.5)";
+    gameEntities.getEnemies().forEach((e: Enemy) => {
+        const hitbox: Hitbox = e.hitbox;
+        context.fillRect(hitbox.position.x, hitbox.position.y, hitbox.dimensions.width, hitbox.dimensions.height);
+    })
+
+    context.fillStyle = "rgba(0, 0, 255, 0.5)";
+    gameEntities.getBullets().forEach((b: Projectile) => {
+        const hitbox: Hitbox = b.hitbox;
+        context.fillRect(hitbox.position.x, hitbox.position.y, hitbox.dimensions.width, hitbox.dimensions.height);
+    })
 }
 
 function drawPlayers(players: PlayerData[]) {
@@ -185,17 +210,15 @@ function drawRoomCode() {
 function drawLife(gameEntities: GameEntities) {
     const lifeFullTexture = TextureMap.get("lifeFull")!;
     const lifeEmptyTexture = TextureMap.get("lifeEmpty")!;
-    let j = 0;
-    gameEntities.getPlayers().forEach((p: PlayerData) => {
+    gameEntities.getPlayers().forEach((p: PlayerData, index: number) => {
         for (let i = 0; i < PlayerData.BASE_HEALTH; i++) {
 
-            if(i < p.health) {
-                context.drawImage(lifeFullTexture, 200*(j+1)  - (PlayerData.BASE_HEALTH - i) * 50, 10);  
+            if (i < p.health) {
+                context.drawImage(lifeFullTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 10);
             } else {
-                context.drawImage(lifeEmptyTexture, 200*(j+1) - (PlayerData.BASE_HEALTH - i) * 50, 10);
+                context.drawImage(lifeEmptyTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 10);
             }
         }
-            j++;
     });
 
 }
@@ -214,9 +237,9 @@ function startGame() {
     context = canvas.getContext("2d")!
     initBackground(context, TextureMap);
     const code = Router.getRoomCode();
-    if(code){
+    if (code) {
         socket.emit("join_room", code);
-    }else{
+    } else {
         Router.navigate("logout");
     }
 

@@ -1,4 +1,10 @@
-import {type Coordinates, Coordinates2D, type Dimensions, Vector} from "../../../common/types.ts";
+import {
+    type Coordinates,
+    Coordinates2D,
+    type Dimensions,
+    type DimensionsAndOffset,
+    Vector
+} from "../../../common/types.ts";
 import Hitbox from "./Hitbox.ts";
 
 interface EntityInterface {
@@ -17,17 +23,27 @@ export default abstract class Entity implements EntityInterface {
     hitbox: Hitbox;
     isDead: boolean;
 
-    protected constructor(dimensions: Dimensions, coordinates: Coordinates, vectors?: Vector) {
-        this.dimensions = dimensions;
+    protected constructor(
+        dimensionsInfo: DimensionsAndOffset | Dimensions,
+        coordinates: Coordinates,
+        vectors?: Vector
+    ) {
         this.position = new Coordinates2D(coordinates.x, coordinates.y);
         this.direction = vectors || new Vector(0, 0);
-        this.hitbox = new Hitbox(this.position, dimensions);
+
+        if ("offset" in dimensionsInfo) {
+            this.dimensions = dimensionsInfo.dimensions;
+            this.hitbox = new Hitbox(this.position, dimensionsInfo.dimensions, dimensionsInfo.offset);
+        } else {
+            this.dimensions = dimensionsInfo;
+            this.hitbox = new Hitbox(this.position, dimensionsInfo);
+        }
+
         this.isDead = false;
     }
 
-
     setCoordinates({x, y}: { x: number, y: number }) {
-        this.position = Coordinates2D.fromCoordinates({x,y})
+        this.position = Coordinates2D.fromCoordinates({x, y})
     }
 
     setVectors(vector: Vector) {
@@ -39,6 +55,7 @@ export default abstract class Entity implements EntityInterface {
             this.direction = vector;
         }
         this.position.applyVector(this.direction, this.dimensions);
+        this.relocateHitbox();
     }
 
     isColliding(other: Entity): boolean {
@@ -53,7 +70,14 @@ export default abstract class Entity implements EntityInterface {
         return this.hitbox.getCenter();
     }
 
-    relocateHitbox(){
-        this.hitbox.origin = this.position;
+    relocateHitbox() {
+        this.hitbox.relocate(this.position);
+    }
+
+    destroy(): void {
+        this.isDead = true;
+        this.position.x = -1000;
+        this.position.y = -1000;
+        this.direction = new Vector(0, 0);
     }
 }

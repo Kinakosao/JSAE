@@ -1,7 +1,7 @@
 import Enemy from "../Enemy.ts";
-import {Coordinates2D, RNG} from "../../../../common/types.ts";
+import {Coordinates2D} from "../../../../common/types.ts";
 import {canvasDimensions, ENEMY_SPAWN_X, floorHeight} from "../../../../common/constant.ts";
-import Projectile from "../Projectile.ts";
+import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 
 export class Tank extends Enemy {
 
@@ -18,17 +18,12 @@ export class Tank extends Enemy {
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Tank.SPAWN_HEIGHT)),
             Tank.HP,
             Tank.DAMAGE,
-            Tank.TEXTURE
+            Tank.TEXTURE,
+            [new DefaultBehavior()]
         );
     }
 
-    attemptShoot(): Projectile | null {
-        if (RNG.randomProbability(Tank.SHOOT_PROBABILITY))
-            return new Projectile(
-                this.getHitboxCenter(),
-                1,
-                false
-            );
-        return null;
+    toString(): string {
+        return "Tank";
     }
 }

@@ -1,8 +1,8 @@
-import type {Dimensions} from "./types.ts";
+import {type Dimensions} from "./types.ts";
 
 export const canvasDimensions = {width: 1280, height: 720}
 export const floorHeight = 60;
-export const gameSpeed = 10;
+export const gameSpeed = 50;
 export const MaxPlayerAllowed = 2;
 export const serverPort = 6767;
 export const serverHost = "http://localhost";
@@ -17,3 +17,4 @@ enemySizes.set("tank", {height: 45, width: 90});
 export const BASE_ENEMY_HEALTH = 100;
 export const BASE_ENEMY_DAMAGE = 1;
 export const ENEMY_SPAWN_X = canvasDimensions.width + 100;
+export const SCROLL_SPEED = 3;

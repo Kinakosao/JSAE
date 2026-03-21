@@ -1,7 +1,7 @@
 import Enemy from "../Enemy.ts";
-import {Coordinates2D, RNG} from "../../../../common/types.ts";
+import {Coordinates2D} from "../../../../common/types.ts";
 import {canvasDimensions, ENEMY_SPAWN_X, floorHeight} from "../../../../common/constant.ts";
-import Projectile from "../Projectile.ts";
+import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 
 export class Bipede extends Enemy {
 
@@ -9,7 +9,7 @@ export class Bipede extends Enemy {
     static HP = 20;
     static DAMAGE = 1;
     static TEXTURE = "bipede";
-    static SPAWN_HEIGHT = [canvasDimensions.height - floorHeight - Bipede.DIMENSIONS.height+10, canvasDimensions.height - floorHeight - Bipede.DIMENSIONS.height-10];
+    static SPAWN_HEIGHT = [canvasDimensions.height - floorHeight - Bipede.DIMENSIONS.height + 10, canvasDimensions.height - floorHeight - Bipede.DIMENSIONS.height - 10];
     static SHOOT_PROBABILITY = 0.05;
 
     constructor() {
@@ -18,17 +18,12 @@ export class Bipede extends Enemy {
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Bipede.SPAWN_HEIGHT)),
             Bipede.HP,
             Bipede.DAMAGE,
-            Bipede.TEXTURE
+            Bipede.TEXTURE,
+            [new DefaultBehavior()]
         );
     }
 
-    attemptShoot(): Projectile | null {
-        if (RNG.randomProbability(Bipede.SHOOT_PROBABILITY))
-            return new Projectile(
-                this.getHitboxCenter(),
-                1,
-                false
-            );
-        return null;
+    toString(): string {
+        return "Bipede";
     }
 }

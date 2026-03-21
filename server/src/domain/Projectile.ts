@@ -3,22 +3,15 @@ import Entity from "./Entity.ts";
 
 export default class Projectile extends Entity {
     static DIMENSIONS = {width: 20, height: 12};
+    static SPEED = 20;
 
     damage: number;
     isFriendly: boolean;
 
-    constructor(coordinates: Coordinates, damage: number, isFriendly: boolean) {
-        super(Projectile.DIMENSIONS, coordinates, new Vector(20, 0));
+    constructor(position: Coordinates, direction: Vector, damage: number, isFriendly: boolean) {
+        super(Projectile.DIMENSIONS, position, direction);
         this.damage = damage;
-        this.isFriendly = isFriendly;
-        if (!isFriendly)
-            this.direction.x *= -1;
-    }
-
-    destroy(): void {
-        this.isDead = true;
-        this.position.x = -1000;
-        this.position.y = -1000;
+        this.isFriendly = isFriendly
     }
 
     applyDamage(_damage: number) {
@@ -27,5 +20,14 @@ export default class Projectile extends Entity {
 
     recoil(other: Entity): void {
         other.applyDamage(this.damage);
+    }
+
+    static copyOf(projectile: Projectile): Projectile {
+        return new Projectile(projectile.position, projectile.direction, projectile.damage, projectile.isFriendly);
+    }
+
+    applyVector(): void {
+        this.direction = this.direction.normalize().multiply(Projectile.SPEED);
+        this.position.applyVector(this.direction, this.dimensions);
     }
 }

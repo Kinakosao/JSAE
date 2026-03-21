@@ -1,17 +1,21 @@
-import {Coordinates2D, type Coordinates, type Dimensions} from "../../../common/types.ts";
+import {type Coordinates, Coordinates2D, type Dimensions} from "../../../common/types.ts";
 
 interface HitboxInterface {
-    origin: Coordinates;
+    position: Coordinates;
     dimensions: Dimensions;
+    offset?: Coordinates;
 }
 
 export default class Hitbox implements HitboxInterface{
-    origin: Coordinates2D;
+    position: Coordinates2D;
     dimensions: Dimensions;
+    offset?: Coordinates;
 
-    constructor(origin: Coordinates2D, dimensions: Dimensions) {
-        this.origin = origin;
+    constructor(origin: Coordinates2D, dimensions: Dimensions, offset?: Coordinates) {
+        this.position = origin;
         this.dimensions = dimensions;
+        this.offset = offset;
+        this.applyOffset();
     }
 
     isColliding(other: Hitbox): boolean {
@@ -42,22 +46,33 @@ export default class Hitbox implements HitboxInterface{
     }
 
     getCenter(): Coordinates2D {
-        return new Coordinates2D(this.origin.x + this.dimensions.width / 2, this.origin.y + this.dimensions.height / 2);
+        return new Coordinates2D(this.position.x + this.dimensions.width / 2, this.position.y + this.dimensions.height / 2);
     }
 
     getTopLeft(): Coordinates2D {
-        return this.origin;
+        return this.position;
     }
 
     getTopRight(): Coordinates2D {
-        return new Coordinates2D(this.origin.x + this.dimensions.width, this.origin.y);
+        return new Coordinates2D(this.position.x + this.dimensions.width, this.position.y);
     }
 
     getBottomLeft(): Coordinates2D {
-        return new Coordinates2D(this.origin.x, this.origin.y + this.dimensions.height);
+        return new Coordinates2D(this.position.x, this.position.y + this.dimensions.height);
     }
 
     getBottomRight(): Coordinates2D {
-        return new Coordinates2D(this.origin.x + this.dimensions.width, this.origin.y + this.dimensions.height);
+        return new Coordinates2D(this.position.x + this.dimensions.width, this.position.y + this.dimensions.height);
+    }
+
+    relocate(newOrigin: Coordinates): void {
+        this.position = Coordinates2D.fromCoordinates(newOrigin);
+        this.applyOffset();
+    }
+
+    private applyOffset(): void {
+        if (!this.offset) return;
+        this.position.x = this.position.x + this.offset!.x;
+        this.position.y = this.position.y + this.offset!.y;
     }
 }

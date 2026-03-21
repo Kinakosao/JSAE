@@ -2,9 +2,10 @@ import type PlayerData from "./domain/PlayerData.ts";
 import Enemy from "./domain/Enemy.ts";
 import Projectile from "./domain/Projectile.ts";
 import {GameLoop} from "./domain/GameLoop.ts";
-import {canvasDimensions} from "../../common/constant.ts";
-import {type Coordinates, Coordinates2D, ENEMY_TYPES, GameEntities, Vector} from "../../common/types.ts";
+import {canvasDimensions, floorHeight, gameSpeed} from "../../common/constant.ts";
+import {type Coordinates, Coordinates2D, GameEntities, Vector} from "../../common/types.ts";
 import type Entity from "./domain/Entity.ts";
+import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
 
 const MAX_PLAYERS = 2;
 
@@ -48,10 +49,6 @@ export default class Room {
         this.gameEntities.removePlayer(pID);
     }
 
-    isEmpty() {
-        return this.gameEntities.hasNoPlayer();
-    }
-
     static generateCode() {
         return Math.random().toString(36).substring(2, 6).toUpperCase();
     }
@@ -82,7 +79,7 @@ export default class Room {
     }
 
     gameUpdate(): void {
-        if (this.allPlayerDead()) {
+        if (this.areAllPlayersDead()) {
             this.gameStop();
             this.sendUpdate(this.gameEntities, this.code, true);
             return;
@@ -96,9 +93,10 @@ export default class Room {
 
     spawnEnemies() {
         const index: number = this.getRandomInt(ENEMY_TYPES.length);
-
         const enemies = this.gameEntities.getEnemies();
-        enemies.push(new ENEMY_TYPES[index]());
+        const enemy = new ENEMY_TYPES[index]();
+        enemies.push(enemy);
+        console.log(`A new ${enemy.toString()} has been spawned in the room ${this.code}`);
     }
 
     // endregion
@@ -114,9 +112,8 @@ export default class Room {
 
     private handleBulletNewState(bullet: Projectile) {
         bullet.applyVector();
-        if (bullet.position.x + bullet.dimensions.width >= canvasDimensions.width ||
-            bullet.position.x <= 0) {
-            bullet.isDead = true;
+        if (this.isTouchingABorder(bullet.position)) {
+            bullet.destroy();
         }
     }
 
@@ -144,7 +141,7 @@ export default class Room {
             }
             if (p.shoots) {
                 if (p.cooldownIsOver()) {
-                    this.gameEntities.addBullet(new Projectile(p.getGunPosition(), p.baseDamage, true));
+                    this.gameEntities.addBullet(new Projectile(p.getGunPosition(), Vector.fromLook(p.look), p.baseDamage, true));
                     p.resetCooldown();
                 } else {
                     p.decreaseCooldown();
@@ -165,18 +162,19 @@ export default class Room {
         const enemies = this.gameEntities.getEnemies();
 
         enemies.forEach((e: Enemy) => {
-            // move left
-            e.applyVector(new Vector(-3, 0));
             // check if is dead
             if (e.position.x <= 0) {
-                e.setCoordinates({x: -1000, y: -1000});
-                e.isDead = true;
+                e.destroy();
+                return;
             }
+
+            e.applyBehavior(0, this.gameEntities.getPlayers());
             this.checkCollisions(e);
-            const bullet: Projectile | null = e.attemptShoot();
-            if (bullet != null) {
-                this.gameEntities.addBullet(bullet);
-            }
+
+            const bullets = this.gameEntities.getBullets();
+            e.projectiles.forEach((bullet: Projectile) => {
+                bullets.push(bullet);
+            });
         });
         return;
     }
@@ -184,6 +182,14 @@ export default class Room {
     // endregion
 
     // region Helper functions
+    private isTouchingABorder(position: Coordinates) {
+        const tolerance = gameSpeed;
+        return position.x <= tolerance ||
+            position.x >= canvasDimensions.width - tolerance
+            || position.y <= -canvasDimensions.height + floorHeight + tolerance
+            || position.y >= canvasDimensions.height - tolerance;
+    }
+
     getPlayerById(id: number): PlayerData | undefined {
         return this.gameEntities.getPlayerById(id);
     }
@@ -242,9 +248,10 @@ export default class Room {
         return distance;
     }
 
-    allPlayerDead(): boolean {
+    areAllPlayersDead(): boolean {
         const players = this.gameEntities.getPlayers();
-        const allPlayersDead: boolean = players.length > 0 && this.gameEntities.players.every(p => p.isDead); // vérification on regarde si il y a des joueur danss la partie et si il sont tous mort
+        // check if there is at least one living player left
+        const allPlayersDead: boolean = players.length > 0 && this.gameEntities.players.every(p => p.isDead);
         const allPlayerLeft: boolean = players.length === 0;
         return (allPlayerLeft || allPlayersDead);
     }
