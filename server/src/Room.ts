@@ -7,9 +7,12 @@ import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} 
 import type Entity from "./domain/Entity.ts";
 import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
 import Boss from "./domain/ennemies/boss/Boss.ts";
+import Difficulty from "./domain/Difficulty.ts";
+import type { DifficultyLevel } from "./domain/Difficulty.ts";
+import { spawn } from "node:child_process";
 
 const MAX_PLAYERS = 2;
-
+const BASE_SPAWN_TIME=2000;
 export default class Room {
     static ID = 1;
     id: number;
@@ -19,6 +22,7 @@ export default class Room {
     gameLoops: Map<string, GameLoop>;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void;
     hasBossSpawn: boolean;
+    difficulty:Difficulty | undefined;
 
     constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void) {
         this.id = Room.ID++;
@@ -28,6 +32,7 @@ export default class Room {
         this.join(player);
         this.gameLoops = new Map();
         this.initGameLoops();
+        this.setDifficulty("HARDCORE");
         this.gameStart();
         this.sendUpdate = sendUpdate;
         this.hasBossSpawn=false;
@@ -78,7 +83,7 @@ export default class Room {
 
     private initGameLoops() {
         this.gameLoops.set("main", new GameLoop(1000 / 30, this.gameUpdate.bind(this)));
-        this.gameLoops.set("spawn", new GameLoop(2000, this.spawnEnemies.bind(this)));
+        this.gameLoops.set("spawn", new GameLoop(this.difficulty?.spawnRate!, this.spawnEnemies.bind(this)));
     }
 
     gameUpdate(): void {     
@@ -270,6 +275,18 @@ export default class Room {
         const allPlayerLeft: boolean = players.length === 0;
         return (allPlayerLeft || allPlayersDead);
     }
+    setDifficulty(level: DifficultyLevel) {
+        this.difficulty = new Difficulty(level);
+        const spawnLoop = this.gameLoops.get("spawn");
+        if (spawnLoop) {
+            spawnLoop.interval = (BASE_SPAWN_TIME/this.difficulty.spawnRate);
+            console.log(BASE_SPAWN_TIME/this.difficulty.spawnRate);
+            spawnLoop.disable();
+            spawnLoop.enable();
+        }
+    }
+    
+    
 
     // endregion
 
