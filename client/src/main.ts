@@ -155,6 +155,7 @@ function draw(gameEntities: GameEntities) {
     drawEnnemies(gameEntities.getEnemies());
     drawBullets(gameEntities.getBullets());
     drawLife(gameEntities);
+    drawScrore(2);
     if (DEBUG){
         drawHitBox(gameEntities)
     }
@@ -220,6 +221,11 @@ function drawLife(gameEntities: GameEntities) {
             }
         }
     });
+}
+function drawScrore(score: number) {
+    context.fillStyle = "white";
+    context.font = "20px Arial";
+        context.fillText(`Score: ${score}`, 600, 50);
 
 }
 

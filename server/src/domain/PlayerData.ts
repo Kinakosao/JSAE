@@ -17,6 +17,7 @@ export default class PlayerData extends Entity {
     shoots: boolean;
     baseDamage: number;
     cooldown: number;
+    pseudo: string;
 
     mouseTarget: Coordinates;
     keyboardKeys = new Map<string, boolean>();
@@ -39,6 +40,7 @@ export default class PlayerData extends Entity {
         this.lastMovementWasKeyboard = false;
         this.lastKeyboardDirection = new Vector(0, 0);
         this.keyBoardSpeed = 0;
+        this.pseudo = sessionStorage.getItem("pseudo") || "P" + id;
     }
 
     override applyVector(vector: Vector): void {

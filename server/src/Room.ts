@@ -6,6 +6,8 @@ import {canvasDimensions, floorHeight} from "../../common/constant.ts";
 import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
 import type Entity from "./domain/Entity.ts";
 import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
+import fs, { ReadStream } from 'fs';
+
 
 const MAX_PLAYERS = 2;
 
@@ -15,6 +17,7 @@ export default class Room {
     code: string;
     gameEntities: GameEntities;
     maxPlayers: number;
+    score: number;
     gameLoops: Map<string, GameLoop>;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void;
 
@@ -28,6 +31,7 @@ export default class Room {
         this.initGameLoops();
         this.gameStart();
         this.sendUpdate = sendUpdate;
+        this.score = 0;
     }
 
     // region Room management
@@ -81,6 +85,8 @@ export default class Room {
     gameUpdate(): void {
         if (this.areAllPlayersDead()) {
             this.gameStop();
+            this.saveCSV();
+            this.clearCSV();
             this.sendUpdate(this.gameEntities, this.code, true);
             return;
         }
@@ -88,6 +94,7 @@ export default class Room {
         this.handleBullets();
         this.handleEnnemies();
         this.gameEntities.clearDead();
+        this.addScore(1);
         this.sendUpdate(this.gameEntities, this.code, false);
     }
 
@@ -255,7 +262,77 @@ export default class Room {
         const allPlayerLeft: boolean = players.length === 0;
         return (allPlayerLeft || allPlayersDead);
     }
+    addScore(points: number) {
+        this.score += points;
+    }
 
+
+
+saveCSV() {
+    const filePath = "./client/public/highscores.csv";
+
+    const players = this.gameEntities
+        .getPlayers()
+        .map(p => p.pseudo) 
+        .join("|");
+
+    const date = new Date().toISOString().split("T")[0];
+
+    const line = `${this.score},${players},${date}\n`;
+
+    try {
+        if (!fs.existsSync(filePath)) {
+            const header = "score,players,date\n";
+            fs.writeFileSync(filePath, header);
+        }
+
+        fs.appendFileSync(filePath, line);
+
+        console.log("Ligne ajoutée au CSV !");
+    } catch (err) {
+        console.error("Erreur écriture CSV:", err);
+    }
+}
+clearCSV() {
+    const filePath = "./client/public/highscores.csv";
+
+    try {
+        if (!fs.existsSync(filePath)) return;
+
+        const data = fs.readFileSync(filePath, "utf-8");
+
+        const lines = data.split("\n").filter(line => line.trim() !== "");
+
+        if (lines.length <= 1) return; 
+
+        const header = lines[0];
+        const rows = lines.slice(1);
+
+        const parsed = rows.map(line => {
+            const [score, players, date] = line.split(",");
+            return {
+                score: parseInt(score, 10),
+                players,
+                date
+            };
+        });
+
+        parsed.sort((a, b) => b.score - a.score);
+
+        const top10 = parsed.slice(0, 10);
+
+        const newContent = [
+            header,
+            ...top10.map(r => `${r.score},${r.players},${r.date}`)
+        ].join("\n");
+
+        fs.writeFileSync(filePath, newContent);
+
+        console.log("CSV nettoyé (top 10 gardé)");
+    } catch (err) {
+        console.error("Erreur traitement CSV:", err);
+    }
+}
     // endregion
 
 }
