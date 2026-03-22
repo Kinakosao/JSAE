@@ -6,6 +6,7 @@ import {canvasDimensions, floorHeight} from "../../common/constant.ts";
 import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
 import type Entity from "./domain/Entity.ts";
 import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
+import Boss from "./domain/ennemies/boss/Boss.ts";
 
 const MAX_PLAYERS = 2;
 
@@ -17,6 +18,7 @@ export default class Room {
     maxPlayers: number;
     gameLoops: Map<string, GameLoop>;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void;
+    hasBossSpawn: boolean;
 
     constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void) {
         this.id = Room.ID++;
@@ -28,6 +30,7 @@ export default class Room {
         this.initGameLoops();
         this.gameStart();
         this.sendUpdate = sendUpdate;
+        this.hasBossSpawn=false;
     }
 
     // region Room management
@@ -78,7 +81,10 @@ export default class Room {
         this.gameLoops.set("spawn", new GameLoop(2000, this.spawnEnemies.bind(this)));
     }
 
-    gameUpdate(): void {
+    gameUpdate(): void {     
+        if(this.hasBossSpawn && this.gameEntities.enemies.length === 0){
+            this.gameLoops.get("spawn")?.enable();
+        }
         if (this.areAllPlayersDead()) {
             this.gameStop();
             this.sendUpdate(this.gameEntities, this.code, true);
@@ -97,6 +103,15 @@ export default class Room {
         const enemy = new ENEMY_TYPES[index]();
         enemies.push(enemy);
     }
+        spawnBoss(){
+            this.gameLoops.get("spawn")?.disable();
+            this.hasBossSpawn=true;
+            const boss=new Boss();
+            this.gameEntities.resetAllEnemie();
+            boss.getParts().forEach(part => {
+            this.gameEntities.addEnemy(part);
+            });
+        }
 
     // endregion
 

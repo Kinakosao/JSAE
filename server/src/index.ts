@@ -124,6 +124,16 @@ io.on('connection', socket => {
         rooms.get(clientToPlayer.get(socket.id)!)?.reset();
     });
     // endregion
+
+    //force spawn boss all room with the string "boss" in the server console
+    process.stdin.on('data', (data) => {
+        const input = data.toString().trim();
+        if (input === 'boss') {
+            console.log("⚠️ ALERTE : Apparition du Boss !");
+            rooms.forEach(room => room.spawnBoss());
+        }
+    });
+    
 });
 // endregion
 
