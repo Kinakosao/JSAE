@@ -134,6 +134,11 @@ io.on('connection', socket => {
             rooms.forEach(room => room.spawnBoss());
         }
     });
+
+    socket.on('username', (username: string) => {
+        const player = getPlayerFromRooms(socket.id);
+        player.username = username;
+    })
     
 });
 // endregion

@@ -17,6 +17,7 @@ export default class PlayerData extends Entity {
     shoots: boolean;
     baseDamage: number;
     cooldown: number;
+    username: string;
 
     mouseTarget: Coordinates;
     keyboardKeys = new Map<string, boolean>();
@@ -33,6 +34,7 @@ export default class PlayerData extends Entity {
         this.shoots = false;
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.cooldown = 0;
+        this.username = "Player" + id;
 
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();

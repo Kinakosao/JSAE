@@ -54,6 +54,10 @@ socket.on("game_update", (gameEntities: GameEntities) => {
 socket.on("GameOver", () => {
     stopGame();
 });
+
+function sendUsername(username: string) {
+    socket.emit("username", username);
+}
 // endregion
 
 // region keyboard listeners / handlers
@@ -261,7 +265,7 @@ document.querySelector("#game")!
     .addEventListener("click", () => Router.navigate("game"))
 
 document.querySelector("#login")!
-    .addEventListener("click", () => Router.navigate("login"))
+    .addEventListener("click", () => Router.navigate("login", sendUsername))
 
 document.querySelector("#highscore")!
     .addEventListener("click", () => Router.navigate("highscore"))
