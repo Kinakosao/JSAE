@@ -114,6 +114,10 @@ export default class Room {
         bonusList.forEach(b=>{
             b.move(this.gameEntities.getPlayers(),0);
             b.checkCollision(this.gameEntities.getPlayers());
+            if (b.position.x <= 0) {
+                b.destroy();
+                return;
+            }
         });  
     }
 

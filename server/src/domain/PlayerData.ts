@@ -165,6 +165,7 @@ export default class PlayerData extends Entity {
         this.health = PlayerData.BASE_HEALTH;
         this.isDead = false;
         this.shoots = false;
+        this.activeBonus=[];
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
