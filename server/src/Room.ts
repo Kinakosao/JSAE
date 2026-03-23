@@ -9,11 +9,11 @@ import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
 import Boss from "./domain/ennemies/boss/Boss.ts";
 import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
-import fs, { ReadStream } from 'fs';
+import fs from 'fs';
 
 
 const MAX_PLAYERS = 1000;
-const BASE_SPAWN_TIME=2000;
+const BASE_SPAWN_TIME = 2000;
 export default class Room {
     static ID = 1;
     id: number;
@@ -24,7 +24,7 @@ export default class Room {
     gameLoops: Map<string, GameLoop>;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void;
     hasBossSpawn: boolean;
-    difficulty:Difficulty | undefined;
+    difficulty: Difficulty | undefined;
 
     constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void) {
         this.id = Room.ID++;
@@ -37,7 +37,7 @@ export default class Room {
         this.setDifficulty("HARDCORE");
         this.gameStart();
         this.sendUpdate = sendUpdate;
-        this.hasBossSpawn=false;
+        this.hasBossSpawn = false;
         this.score = 0;
     }
 
@@ -90,8 +90,8 @@ export default class Room {
         this.gameLoops.set("spawn", new GameLoop(this.difficulty?.spawnRate!, this.spawnEnemies.bind(this)));
     }
 
-    gameUpdate(): void {     
-        if(this.hasBossSpawn && this.gameEntities.enemies.length === 0){
+    gameUpdate(): void {
+        if (this.hasBossSpawn && this.gameEntities.enemies.length === 0) {
             this.gameLoops.get("spawn")?.enable();
         }
         if (this.areAllPlayersDead()) {
@@ -115,15 +115,16 @@ export default class Room {
         const enemy = new ENEMY_TYPES[index]();
         enemies.push(enemy);
     }
-        spawnBoss(){
-            this.gameLoops.get("spawn")?.disable();
-            this.hasBossSpawn=true;
-            const boss=new Boss();
-            this.gameEntities.resetAllEnemie();
-            boss.getParts().forEach(part => {
+
+    spawnBoss() {
+        this.gameLoops.get("spawn")?.disable();
+        this.hasBossSpawn = true;
+        const boss = new Boss();
+        this.gameEntities.resetAllEnemie();
+        boss.getParts().forEach(part => {
             this.gameEntities.addEnemy(part);
-            });
-        }
+        });
+    }
 
     // endregion
 
@@ -282,75 +283,77 @@ export default class Room {
         const allPlayerLeft: boolean = players.length === 0;
         return (allPlayerLeft || allPlayersDead);
     }
+
     setDifficulty(level: DifficultyLevel) {
         this.difficulty = new Difficulty(level);
         const spawnLoop = this.gameLoops.get("spawn");
         if (spawnLoop) {
-            spawnLoop.interval = (BASE_SPAWN_TIME/this.difficulty.spawnRate);
-            console.log(BASE_SPAWN_TIME/this.difficulty.spawnRate);
+            spawnLoop.interval = (BASE_SPAWN_TIME / this.difficulty.spawnRate);
+            console.log(BASE_SPAWN_TIME / this.difficulty.spawnRate);
             spawnLoop.disable();
             spawnLoop.enable();
         }
     }
-    
-    
+
+
     addScore(points: number) {
         this.score += points;
     }
 
 
+    saveJSON() {
+        const filePath = "./client/public/highscores.json";
 
-saveJSON() {
-    const filePath = "./client/public/highscores.json";
+        const players = this.gameEntities
+            .getPlayers()
+            .map(p => p.username)
+            .join("|");
 
-    const players = this.gameEntities
-        .getPlayers()
-        .map(p => p.username)
-        .join("|");
+        const newEntry = {
+            score: this.score,
+            players: players,
+            date: new Date().toISOString().split("T")[0]
+        };
 
-    const newEntry = {
-        score: this.score,
-        players: players,
-        date: new Date().toISOString().split("T")[0]
-    };
+        try {
+            let data: any[] = [];
 
-    try {
-        let data: any[] = [];
+            if (fs.existsSync(filePath)) {
+                const fileContent = fs.readFileSync(filePath, "utf-8");
+                data = fileContent ? JSON.parse(fileContent) : [];
+            }
 
-        if (fs.existsSync(filePath)) {
-            const fileContent = fs.readFileSync(filePath, "utf-8");
-            data = fileContent ? JSON.parse(fileContent) : [];
+            data.push(newEntry);
+
+            fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+
+            console.log("Score ajouté au JSON !");
+        } catch (err) {
+            console.error("Erreur écriture JSON:", err);
         }
-
-        data.push(newEntry);
-
-        fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
-
-        console.log("Score ajouté au JSON !");
-    } catch (err) {
-        console.error("Erreur écriture JSON:", err);
     }
-}
-clearJSON() {
-    const filePath = "./client/public/highscores.json";
 
-    try {
-        if (!fs.existsSync(filePath)) return;
+    clearJSON() {
+        const filePath = "./client/public/highscores.json";
 
-        const fileContent = fs.readFileSync(filePath, "utf-8");
-        let data: any[] = fileContent ? JSON.parse(fileContent) : [];
+        try {
+            if (!fs.existsSync(filePath)) return;
 
-        data.sort((a, b) => b.score - a.score);
+            const fileContent = fs.readFileSync(filePath, "utf-8");
+            let data: any[] = fileContent ? JSON.parse(fileContent) : [];
 
-        const top10 = data.slice(0, 10);
+            data.sort((a, b) => b.score - a.score);
 
-        fs.writeFileSync(filePath, JSON.stringify(top10, null, 2));
+            const top10 = data.slice(0, 10);
 
-        console.log("JSON nettoyé (top 10 gardé)");
-    } catch (err) {
-        console.error("Erreur traitement JSON:", err);
+            fs.writeFileSync(filePath, JSON.stringify(top10, null, 2));
+
+            console.log("JSON nettoyé (top 10 gardé)");
+        } catch (err) {
+            console.error("Erreur traitement JSON:", err);
+        }
     }
-}
+
     // endregion
 
 }

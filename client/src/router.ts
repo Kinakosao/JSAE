@@ -1,5 +1,5 @@
-import { send } from "process";
-import { readHighscores } from "./readJSON";
+import {readHighscores} from "./readJSON";
+
 export default class Router {
 
     static routes: Record<string, any>
