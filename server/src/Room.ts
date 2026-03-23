@@ -7,9 +7,8 @@ import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} 
 import type Entity from "./domain/Entity.ts";
 import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
 import Boss from "./domain/ennemies/boss/Boss.ts";
+import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
-import type { DifficultyLevel } from "./domain/Difficulty.ts";
-import { spawn } from "node:child_process";
 
 const MAX_PLAYERS = 2;
 const BASE_SPAWN_TIME=2000;
@@ -43,6 +42,7 @@ export default class Room {
         this.gameStop();
         this.gameEntities.reset();
         this.gameStart();
+        this.resetPlayers();
     }
 
     join(player: PlayerData) {

@@ -39,6 +39,7 @@ export default class PlayerData extends Entity {
         this.lastMovementWasKeyboard = false;
         this.lastKeyboardDirection = new Vector(0, 0);
         this.keyBoardSpeed = 0;
+        this.relocateHitbox();
     }
 
     override applyVector(vector: Vector): void {
@@ -160,6 +161,7 @@ export default class PlayerData extends Entity {
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
+        this.relocateHitbox();
     }
 
     resetCooldown() {
