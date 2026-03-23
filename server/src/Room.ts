@@ -10,7 +10,7 @@ import Boss from "./domain/ennemies/boss/Boss.ts";
 import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
 
-const MAX_PLAYERS = 2;
+const MAX_PLAYERS = 1000;
 const BASE_SPAWN_TIME=2000;
 export default class Room {
     static ID = 1;
