@@ -85,8 +85,8 @@ export default class Room {
     gameUpdate(): void {
         if (this.areAllPlayersDead()) {
             this.gameStop();
-            this.saveCSV();
-            this.clearCSV();
+            this.saveJSON();
+            this.clearJSON();
             this.sendUpdate(this.gameEntities, this.code, true);
             return;
         }
@@ -268,69 +268,55 @@ export default class Room {
 
 
 
-saveCSV() {
-    const filePath = "./client/public/highscores.csv";
+saveJSON() {
+    const filePath = "./client/public/highscores.json";
 
     const players = this.gameEntities
         .getPlayers()
-        .map(p => p.pseudo) 
+        .map(p => p.pseudo)
         .join("|");
 
-    const date = new Date().toISOString().split("T")[0];
-
-    const line = `${this.score},${players},${date}\n`;
+    const newEntry = {
+        score: this.score,
+        players: players,
+        date: new Date().toISOString().split("T")[0]
+    };
 
     try {
-        if (!fs.existsSync(filePath)) {
-            const header = "score,players,date\n";
-            fs.writeFileSync(filePath, header);
+        let data: any[] = [];
+
+        if (fs.existsSync(filePath)) {
+            const fileContent = fs.readFileSync(filePath, "utf-8");
+            data = fileContent ? JSON.parse(fileContent) : [];
         }
 
-        fs.appendFileSync(filePath, line);
+        data.push(newEntry);
 
-        console.log("Ligne ajoutée au CSV !");
+        fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+
+        console.log("Score ajouté au JSON !");
     } catch (err) {
-        console.error("Erreur écriture CSV:", err);
+        console.error("Erreur écriture JSON:", err);
     }
 }
-clearCSV() {
-    const filePath = "./client/public/highscores.csv";
+clearJSON() {
+    const filePath = "./client/public/highscores.json";
 
     try {
         if (!fs.existsSync(filePath)) return;
 
-        const data = fs.readFileSync(filePath, "utf-8");
+        const fileContent = fs.readFileSync(filePath, "utf-8");
+        let data: any[] = fileContent ? JSON.parse(fileContent) : [];
 
-        const lines = data.split("\n").filter(line => line.trim() !== "");
+        data.sort((a, b) => b.score - a.score);
 
-        if (lines.length <= 1) return; 
+        const top10 = data.slice(0, 10);
 
-        const header = lines[0];
-        const rows = lines.slice(1);
+        fs.writeFileSync(filePath, JSON.stringify(top10, null, 2));
 
-        const parsed = rows.map(line => {
-            const [score, players, date] = line.split(",");
-            return {
-                score: parseInt(score, 10),
-                players,
-                date
-            };
-        });
-
-        parsed.sort((a, b) => b.score - a.score);
-
-        const top10 = parsed.slice(0, 10);
-
-        const newContent = [
-            header,
-            ...top10.map(r => `${r.score},${r.players},${r.date}`)
-        ].join("\n");
-
-        fs.writeFileSync(filePath, newContent);
-
-        console.log("CSV nettoyé (top 10 gardé)");
+        console.log("JSON nettoyé (top 10 gardé)");
     } catch (err) {
-        console.error("Erreur traitement CSV:", err);
+        console.error("Erreur traitement JSON:", err);
     }
 }
     // endregion

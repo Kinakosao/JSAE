@@ -1,3 +1,4 @@
+import { readHighscores } from "./readJSON";
 export default class Router {
 
     static routes: Record<string, any>
@@ -34,11 +35,18 @@ export default class Router {
         } else {
             fetch(route)
                 .then(res => res.text())
-                .then(html => {
+                .then(async html => {
                     this.mainElement.innerHTML = html
 
                     if (path === "login") {
                         this.initLogin()
+                    }
+                     if (path === "highscore") {
+                    const tbody = document.querySelector("#highscore-body") as HTMLElement
+
+                    if (tbody) {
+                        tbody.innerHTML = await readHighscores()
+                    }
                     }
                 })
         }
