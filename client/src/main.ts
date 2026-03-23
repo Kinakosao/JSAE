@@ -43,11 +43,11 @@ socket.on("connection_status", (event) => {
     drawRoomCode();
 });
 
-socket.on("game_update", (gameEntities: GameEntities) => {
+socket.on("game_update", ({gameEntities, score}: {gameEntities: GameEntities, score: number}) => {
     if (!context) return;
 
     const entities = new GameEntities(gameEntities);
-    draw(entities);
+    draw(entities,score);
     updatePlayerPosition(entities.getPlayers());
 });
 
@@ -153,13 +153,13 @@ function updatePlayerPosition(players: PlayerData[]) {
     player.position = new Coordinates2D(playerData.position.x, playerData.position.y);
 }
 
-function draw(gameEntities: GameEntities) {
+function draw(gameEntities: GameEntities, score: number) {
     renderBackground(context, canvas);
     drawPlayers(gameEntities.getPlayers());
     drawEnnemies(gameEntities.getEnemies());
     drawBullets(gameEntities.getBullets());
     drawLife(gameEntities);
-    drawScrore(2);
+    drawScore(score);
     if (DEBUG){
         drawHitBox(gameEntities)
     }
@@ -226,7 +226,7 @@ function drawLife(gameEntities: GameEntities) {
         }
     });
 }
-function drawScrore(score: number) {
+function drawScore(score: number) {
     context.fillStyle = "white";
     context.font = "20px Arial";
         context.fillText(`Score: ${score}`, 600, 50);

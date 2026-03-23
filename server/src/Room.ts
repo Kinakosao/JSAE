@@ -300,6 +300,10 @@ export default class Room {
         this.score += points;
     }
 
+    resetScore() {
+        this.score =0;
+    }
+
 
     saveJSON() {
         const filePath = "./client/public/highscores.json";
