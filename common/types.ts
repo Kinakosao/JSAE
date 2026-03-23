@@ -2,6 +2,7 @@ import {canvasDimensions, floorHeight} from "./constant.ts";
 import type PlayerData from "../server/src/domain/PlayerData.ts";
 import type Projectile from "../server/src/domain/Projectile.ts";
 import type Enemy from "../server/src/domain/Enemy.ts";
+import type Bonus from "../server/src/domain/bonus/Bonus.ts";
 
 export interface Coordinates {
     x: number;
@@ -195,16 +196,19 @@ export class GameEntities {
     players: PlayerData[];
     enemies: Enemy[];
     bullets: Projectile[];
+    bonus: Bonus[] ;
 
     constructor(gameEntities?: GameEntities) {
         if (gameEntities) {
             this.players = gameEntities.players;
             this.enemies = gameEntities.enemies;
             this.bullets = gameEntities.bullets;
+            this.bonus = gameEntities.bonus;
         } else {
             this.players = [];
             this.enemies = [];
             this.bullets = [];
+            this.bonus = [];
         }
     }
 
@@ -219,6 +223,9 @@ export class GameEntities {
     getBullets() {
         return this.bullets;
     }
+    getBonus(){
+        return this.bonus;
+    }
 
     addPlayer(player: PlayerData) {
         this.players.push(player);
@@ -231,9 +238,15 @@ export class GameEntities {
     addEnemy(enemy: Enemy) {
         this.enemies.push(enemy);
     }
+    addBonus(bonus:Bonus){
+        this.bonus.push(bonus)
+    }
 
     removePlayer(pID: number) {
         this.players = this.players.filter(p => p.id !== pID);
+    }
+    removeBonus(bonus:Bonus){
+        this.bonus = this.bonus.filter(b => b != bonus);
     }
 
     getPlayerById(id: number) {
@@ -246,6 +259,7 @@ export class GameEntities {
         this.players.forEach((p) => {
             p.reset();
         });
+        this.bonus = [];
     }
 
     getPlayerCount() {
@@ -259,6 +273,7 @@ export class GameEntities {
     clearDead() {
         this.bullets = this.bullets.filter(bullet => !bullet.isDead);
         this.enemies = this.enemies.filter(enemy => !enemy.isDead);
+        this.bonus=this.bonus.filter(b=> !b.isDead);
     }
 
     resetPlayers() {

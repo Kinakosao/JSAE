@@ -10,6 +10,7 @@ import {Coordinates2D, GameEntities} from "../../common/types.ts";
 import {initBackground} from "./background.ts";
 import {renderBackground} from "./background.ts";
 import type Hitbox from "../../server/src/domain/Hitbox.ts";
+import type Bonus from "../../server/src/domain/bonus/Bonus.ts";
 
 const DEBUG = true;
 
@@ -160,9 +161,17 @@ function draw(gameEntities: GameEntities, score: number) {
     drawBullets(gameEntities.getBullets());
     drawLife(gameEntities);
     drawScore(score);
+    drawBonus(gameEntities.getBonus());
     if (DEBUG){
         drawHitBox(gameEntities)
     }
+}
+
+
+function drawBonus(bonusList:Bonus[]) {
+    bonusList.forEach(b=>{
+        context.fillRect(b.position.x,b.position.y,b.dimensions.width,b.dimensions.height);
+    });
 }
 
 function drawHitBox(gameEntities: GameEntities){
@@ -304,5 +313,6 @@ function stopGame() {
         });
     }
 }
+
 
 // endregion

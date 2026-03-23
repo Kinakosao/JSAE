@@ -1,9 +1,11 @@
-import {Coordinates2D, type Dimensions, type DimensionsAndOffset} from "../../../common/types.ts";
+import {Coordinates2D, RNG, type Dimensions, type DimensionsAndOffset} from "../../../common/types.ts";
 import Entity from "./Entity.ts";
 import Projectile from "./Projectile.ts";
 import {BehaviorManager} from "./ai/BehaviorManager.ts";
 import type PlayerData from "./PlayerData.ts";
 import type {AIBehavior} from "./ai/AIBehavior.ts";
+import type Bonus from "./bonus/Bonus.ts";
+import { BONUS_TYPE } from "../../../common/BonusConstructor.ts";
 
 export default abstract class Enemy extends Entity {
 
@@ -58,4 +60,12 @@ export default abstract class Enemy extends Entity {
     applyBehavior(delta: number, players: PlayerData[]) {
         this.behaviorManager.update(this, delta, players);
     }
+    spawnBonus():Bonus | null {
+        const bonus:Bonus = new BONUS_TYPE[RNG.randomInt(0,BONUS_TYPE.length-1)](this.getHitboxCenter());
+        if(RNG.randomProbability(bonus.spawnRate)){
+            return bonus;
+        }
+        return null;
+    }
+
 }

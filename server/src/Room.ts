@@ -11,7 +11,6 @@ import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
 import fs from 'fs';
 
-
 const MAX_PLAYERS = 1000;
 const BASE_SPAWN_TIME = 2000;
 export default class Room {
@@ -104,9 +103,18 @@ export default class Room {
         this.handlePlayers();
         this.handleBullets();
         this.handleEnnemies();
+        this.handleBonus();
         this.gameEntities.clearDead();
         this.addScore(1);
         this.sendUpdate(this.gameEntities, this.code, false);
+    }
+
+    handleBonus() {
+        const bonusList=this.gameEntities.bonus;
+        bonusList.forEach(b=>{
+            b.move(this.gameEntities.getPlayers(),0);
+            b.checkCollision(this.gameEntities.getPlayers());
+        });  
     }
 
     spawnEnemies() {
@@ -182,6 +190,8 @@ export default class Room {
                     bullet.destroy();
                 }
             })
+            p.verrifyDuration();
+            p.removeBonusUnactive();
         });
     }
 
@@ -237,6 +247,12 @@ export default class Room {
         entities.forEach((entity: Entity) => {
             if (enemy.isColliding(entity)) {
                 enemy.applyCollision(entity);
+                if(enemy.isDead){
+                    const bonus = enemy.spawnBonus();
+                    if(bonus){
+                        this.gameEntities.addBonus(bonus);
+                    }
+                }
             }
         });
 

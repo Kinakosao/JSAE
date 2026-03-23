@@ -2,12 +2,12 @@ import {type Coordinates, Coordinates2D, Look, Vector} from "../../../common/typ
 import Entity from "./Entity.ts";
 import {gameSpeed} from "../../../common/constant.ts";
 import {KEYS} from "../../../common/constant.ts";
+import type Bonus from "./bonus/Bonus.ts";
 
 export default class PlayerData extends Entity {
     static SPAWN_LOCATION = new Coordinates2D(10, 360);
     static BASE_HEALTH = 3;
     static BASE_DAMAGE = 1;
-    static MAX_PLAYER_SPEED = gameSpeed / 3;
     static AIR_RESISTANCE = 0.1;
     static BASE_COOLDOWN = 3;
 
@@ -18,6 +18,9 @@ export default class PlayerData extends Entity {
     baseDamage: number;
     cooldown: number;
     username: string;
+    cooldownDuration:number;
+    max_Player_Speed = gameSpeed / 3;
+    activeBonus:Array<Bonus>;
 
     mouseTarget: Coordinates;
     keyboardKeys = new Map<string, boolean>();
@@ -35,6 +38,7 @@ export default class PlayerData extends Entity {
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.cooldown = 0;
         this.username = "Player" + id;
+        this.cooldownDuration=PlayerData.BASE_COOLDOWN
 
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
@@ -42,6 +46,7 @@ export default class PlayerData extends Entity {
         this.lastKeyboardDirection = new Vector(0, 0);
         this.keyBoardSpeed = 0;
         this.relocateHitbox();
+        this.activeBonus=new Array<Bonus>();
     }
 
     override applyVector(vector: Vector): void {
@@ -76,7 +81,7 @@ export default class PlayerData extends Entity {
             this.direction = new Vector(0, 0);
             return;
         }
-        const travelDistance = Math.min(2 * distance / gameSpeed, PlayerData.MAX_PLAYER_SPEED);
+        const travelDistance = Math.min(2 * distance / gameSpeed, this.max_Player_Speed);
         const moveVector = this.direction.normalize().multiply(travelDistance);
         this.position.applyVector(moveVector, this.dimensions);
         this.relocateHitbox();
@@ -87,7 +92,7 @@ export default class PlayerData extends Entity {
 
     move(): void {
         this.keyBoardSpeed += gameSpeed * PlayerData.AIR_RESISTANCE;
-        this.keyBoardSpeed = Math.min(this.keyBoardSpeed, PlayerData.MAX_PLAYER_SPEED);
+        this.keyBoardSpeed = Math.min(this.keyBoardSpeed, this.max_Player_Speed);
 
         const moveVector = this.getKeyVector().multiply(this.keyBoardSpeed);
         this.position.applyVector(moveVector, this.dimensions);
@@ -167,7 +172,7 @@ export default class PlayerData extends Entity {
     }
 
     resetCooldown() {
-        this.cooldown = PlayerData.BASE_COOLDOWN;
+        this.cooldown = this.cooldownDuration;
     }
 
     decreaseCooldown() {
@@ -195,5 +200,19 @@ export default class PlayerData extends Entity {
 
     resetKeyboardKeys(){
         this.keyboardKeys.forEach((_value, key, map) => {map.set(key, false);});
+    }
+
+    addBonus(bonus:Bonus){  
+        this.activeBonus.push(bonus)
+    }
+    verrifyDuration(){
+        this.activeBonus.forEach(bonus =>{
+            if(bonus.duration==0){
+                bonus.clearEffect(this);
+            }
+        });
+    }
+    removeBonusUnactive(){
+        this.activeBonus = this.activeBonus.filter(bonus => bonus.duration>0);
     }
 }
