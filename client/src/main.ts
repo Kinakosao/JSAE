@@ -250,6 +250,7 @@ function startGame() {
     if (code) {
         socket.emit("join_room", code);
     } else {
+        console.log("Erreur, passage dans le else");
         Router.navigate("logout");
     }
 
@@ -283,7 +284,7 @@ document.querySelector("#logout")!
     .addEventListener("click", () => Router.logout())
 
 loadAssets().then(() => {
-    Router.init();
+    Router.init(sendUsername);
 });
 
 function stopGame() {

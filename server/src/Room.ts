@@ -305,7 +305,7 @@ saveJSON() {
 
     const players = this.gameEntities
         .getPlayers()
-        .map(p => p.pseudo)
+        .map(p => p.username)
         .join("|");
 
     const newEntry = {

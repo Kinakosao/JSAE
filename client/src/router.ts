@@ -1,3 +1,4 @@
+import { send } from "process";
 import { readHighscores } from "./readJSON";
 export default class Router {
 
@@ -52,14 +53,14 @@ export default class Router {
         }
     }
 
-    static init() {
+    static init(sendUsername: (pseudo: string) => void) {
         const path = location.pathname.replace("/", "") || "login"
         this.updateHeader()
-        this.navigate(path)
+        this.navigate(path, sendUsername);
 
         window.addEventListener("popstate", () => {
             const path = location.pathname.replace("/", "")
-            this.navigate(path)
+            this.navigate(path, sendUsername)
         })
     }
 
