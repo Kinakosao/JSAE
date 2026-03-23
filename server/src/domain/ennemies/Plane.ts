@@ -12,11 +12,11 @@ export class Plane extends Enemy {
     static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 300];
     isGoingLeft;
 
-    constructor() {
+    constructor(hpMultiplicator:number) {
         super(
             Plane.DIMENSIONS,
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Plane.SPAWN_HEIGHT)),
-            Plane.HP,
+            Math.floor(Plane.HP*hpMultiplicator),
             Plane.DAMAGE,
             Plane.TEXTURE,
             [new PlaneBehavior()]

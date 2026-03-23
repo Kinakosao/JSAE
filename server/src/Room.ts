@@ -124,7 +124,7 @@ export default class Room {
     spawnEnemies() {
         const index: number = this.getRandomInt(ENEMY_TYPES.length);
         const enemies = this.gameEntities.getEnemies();
-        const enemy = new ENEMY_TYPES[index]();
+        const enemy = new ENEMY_TYPES[index](this.difficulty?.hpMultiplicator);
         enemies.push(enemy);
     }
 
@@ -317,7 +317,7 @@ export default class Room {
 
 
     addScore(points: number) {
-        this.score += points;
+        this.score += (points*this.difficulty?.scoreMultiplicator!);
     }
 
     resetScore() {

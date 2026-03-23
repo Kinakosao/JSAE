@@ -15,11 +15,11 @@ export class Bipede extends Enemy {
     ];
     static SHOOT_PROBABILITY = 0.05;
 
-    constructor() {
+    constructor(hpMultiplicator:number) {
         super(
             Bipede.INFO,
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Bipede.SPAWN_HEIGHT)),
-            Bipede.HP,
+            Math.floor(Bipede.HP*hpMultiplicator),
             Bipede.DAMAGE,
             Bipede.TEXTURE,
             [new DefaultBehavior()]
