@@ -12,7 +12,7 @@ export default class Router {
         return sessionStorage.getItem("code")
     }
 
-    static navigate(path: string) {
+    static navigate(path: string, sendUsername?: (pseudo: string) => void) {
 
         const isTest = location.pathname.includes("test")
 
@@ -26,10 +26,10 @@ export default class Router {
 
         history.pushState({}, "", "/" + path)
 
-        this.loadRoute(route, path)
+        this.loadRoute(route, path, sendUsername)
     }
 
-    static loadRoute(route: any, path?: string) {
+    static loadRoute(route: any, path?: string, sendUsername?: (pseudo: string) => void) {
         if (typeof route === "function") {
             route()
         } else {
@@ -38,8 +38,8 @@ export default class Router {
                 .then(async html => {
                     this.mainElement.innerHTML = html
 
-                    if (path === "login") {
-                        this.initLogin()
+                    if (path === "login" && sendUsername) {
+                        this.initLogin(sendUsername)
                     }
                      if (path === "highscore") {
                     const tbody = document.querySelector("#highscore-body") as HTMLElement
@@ -63,7 +63,7 @@ export default class Router {
         })
     }
 
-static initLogin() {
+static initLogin(sendUsername: (pseudo: string) => void) {
     const form = document.querySelector("form") as HTMLFormElement
     const input = document.querySelector("input[name='pseudo']") as HTMLInputElement
 
@@ -81,6 +81,7 @@ static initLogin() {
 
         sessionStorage.setItem("pseudo", pseudo)
         this.updateHeader()
+        sendUsername(pseudo);
         this.navigate("game")
     })
 

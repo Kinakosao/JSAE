@@ -6,11 +6,14 @@ import {canvasDimensions, floorHeight} from "../../common/constant.ts";
 import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
 import type Entity from "./domain/Entity.ts";
 import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
+import Boss from "./domain/ennemies/boss/Boss.ts";
+import type {DifficultyLevel} from "./domain/Difficulty.ts";
+import Difficulty from "./domain/Difficulty.ts";
 import fs, { ReadStream } from 'fs';
 
 
-const MAX_PLAYERS = 2;
-
+const MAX_PLAYERS = 1000;
+const BASE_SPAWN_TIME=2000;
 export default class Room {
     static ID = 1;
     id: number;
@@ -20,6 +23,8 @@ export default class Room {
     score: number;
     gameLoops: Map<string, GameLoop>;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void;
+    hasBossSpawn: boolean;
+    difficulty:Difficulty | undefined;
 
     constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void) {
         this.id = Room.ID++;
@@ -29,8 +34,10 @@ export default class Room {
         this.join(player);
         this.gameLoops = new Map();
         this.initGameLoops();
+        this.setDifficulty("HARDCORE");
         this.gameStart();
         this.sendUpdate = sendUpdate;
+        this.hasBossSpawn=false;
         this.score = 0;
     }
 
@@ -39,6 +46,7 @@ export default class Room {
         this.gameStop();
         this.gameEntities.reset();
         this.gameStart();
+        this.resetPlayers();
     }
 
     join(player: PlayerData) {
@@ -79,10 +87,13 @@ export default class Room {
 
     private initGameLoops() {
         this.gameLoops.set("main", new GameLoop(1000 / 30, this.gameUpdate.bind(this)));
-        this.gameLoops.set("spawn", new GameLoop(2000, this.spawnEnemies.bind(this)));
+        this.gameLoops.set("spawn", new GameLoop(this.difficulty?.spawnRate!, this.spawnEnemies.bind(this)));
     }
 
-    gameUpdate(): void {
+    gameUpdate(): void {     
+        if(this.hasBossSpawn && this.gameEntities.enemies.length === 0){
+            this.gameLoops.get("spawn")?.enable();
+        }
         if (this.areAllPlayersDead()) {
             this.gameStop();
             this.saveJSON();
@@ -104,6 +115,15 @@ export default class Room {
         const enemy = new ENEMY_TYPES[index]();
         enemies.push(enemy);
     }
+        spawnBoss(){
+            this.gameLoops.get("spawn")?.disable();
+            this.hasBossSpawn=true;
+            const boss=new Boss();
+            this.gameEntities.resetAllEnemie();
+            boss.getParts().forEach(part => {
+            this.gameEntities.addEnemy(part);
+            });
+        }
 
     // endregion
 
@@ -262,6 +282,18 @@ export default class Room {
         const allPlayerLeft: boolean = players.length === 0;
         return (allPlayerLeft || allPlayersDead);
     }
+    setDifficulty(level: DifficultyLevel) {
+        this.difficulty = new Difficulty(level);
+        const spawnLoop = this.gameLoops.get("spawn");
+        if (spawnLoop) {
+            spawnLoop.interval = (BASE_SPAWN_TIME/this.difficulty.spawnRate);
+            console.log(BASE_SPAWN_TIME/this.difficulty.spawnRate);
+            spawnLoop.disable();
+            spawnLoop.enable();
+        }
+    }
+    
+    
     addScore(points: number) {
         this.score += points;
     }

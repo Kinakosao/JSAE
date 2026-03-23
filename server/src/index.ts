@@ -54,6 +54,7 @@ io.on('connection', socket => {
     socket.on('join_room', (roomCode: string) => {
 
         const p = getPlayerFromRooms(socket.id);
+        if (!p) return;
 
         // leaves the old room
         const oldRoom = rooms.get(p.id);
@@ -89,7 +90,7 @@ io.on('connection', socket => {
     // region Player update when a key is pressed
     socket.on('key_update', ({key, value}: { key: string, value: boolean }) => {
         const p = getPlayerFromRooms(socket.id);
-        if (p) {
+        if (p && !p.isDead) {
             if (p.keyboardKeys.get(key) === value)
                 return;
             else if (p.keyboardKeys.get(key) !== value) {
@@ -100,7 +101,7 @@ io.on('connection', socket => {
 
     socket.on('shoot_update', (isShooting) => {
         const p = getPlayerFromRooms(socket.id);
-        if (p) {
+        if (p && !p.isDead) {
             p.shoots = isShooting;
         }
     })
@@ -109,7 +110,7 @@ io.on('connection', socket => {
     // region Player update when the mouse is moved
     socket.on('mouse_update', (target?: Coordinates) => {
         const p = getPlayerFromRooms(socket.id);
-        if (p) {
+        if (p && !p.isDead) {
             if (target) {
                 p.mouseTarget = target!;
             } else {
@@ -124,6 +125,21 @@ io.on('connection', socket => {
         rooms.get(clientToPlayer.get(socket.id)!)?.reset();
     });
     // endregion
+
+    //force spawn boss all room with the string "boss" in the server console
+    process.stdin.on('data', (data) => {
+        const input = data.toString().trim();
+        if (input === 'boss') {
+            console.log("⚠️ ALERTE : Apparition du Boss !");
+            rooms.forEach(room => room.spawnBoss());
+        }
+    });
+
+    socket.on('username', (username: string) => {
+        const player = getPlayerFromRooms(socket.id);
+        player.username = username;
+    })
+    
 });
 // endregion
 
@@ -142,7 +158,6 @@ function initPlayerAndRoom(socketId: string): number {
     }
 
     const room = new Room(player, (gameEntities: GameEntities, roomName: string, isGameOver: boolean): void => sendUpdate(gameEntities, roomName, isGameOver));
-    rooms.set(player.id, room);
     rooms.set(player.id, room);
     const location = rooms.get(player.id)?.code;
     console.log(`Nouvelle connexion du client ${socketId} dans la salle ${location}`);

@@ -264,6 +264,9 @@ export class GameEntities {
     resetPlayers() {
         this.players.forEach(player => player.reset());
     }
+    resetAllEnemie(){
+        this.enemies=[];
+    }
 }
 
 export class RNG {

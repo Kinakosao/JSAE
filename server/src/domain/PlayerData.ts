@@ -17,7 +17,7 @@ export default class PlayerData extends Entity {
     shoots: boolean;
     baseDamage: number;
     cooldown: number;
-    pseudo: string;
+    username: string;
 
     mouseTarget: Coordinates;
     keyboardKeys = new Map<string, boolean>();
@@ -34,13 +34,14 @@ export default class PlayerData extends Entity {
         this.shoots = false;
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.cooldown = 0;
+        this.username = "Player" + id;
 
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
         this.lastMovementWasKeyboard = false;
         this.lastKeyboardDirection = new Vector(0, 0);
         this.keyBoardSpeed = 0;
-        this.pseudo = sessionStorage.getItem("pseudo") || "P" + id;
+        this.relocateHitbox();
     }
 
     override applyVector(vector: Vector): void {
@@ -162,6 +163,7 @@ export default class PlayerData extends Entity {
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
+        this.relocateHitbox();
     }
 
     resetCooldown() {
@@ -178,5 +180,19 @@ export default class PlayerData extends Entity {
 
     disableCooldown() {
         this.cooldown = 0;
+    }
+
+    destroy(){
+        this.health = 0;
+        this.isDead = true;
+        this.keyBoardSpeed = 0;
+        this.mouseTarget = {x: -1000, y: -1000};
+        this.resetKeyboardKeys();
+        this.direction = new Vector(0,0);
+        this.position = new Coordinates2D(-1000, -1000);
+    }
+
+    resetKeyboardKeys(){
+        this.keyboardKeys.forEach((_value, key, map) => {map.set(key, false);});
     }
 }
