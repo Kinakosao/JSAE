@@ -116,11 +116,11 @@ static initLogin(sendUsername: (pseudo: string) => void) {
     })
 }
 
-    static logout() {
+    static logout(sendUsername: (pseudo: string) => void) {
         sessionStorage.removeItem("pseudo")
         sessionStorage.removeItem("code")
         this.updateHeader()
-        this.navigate("login")
+        this.navigate("login", sendUsername);
     }
 
 

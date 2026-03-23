@@ -244,7 +244,7 @@ function startGame() {
     if (code) {
         socket.emit("join_room", code);
     } else {
-        Router.navigate("logout");
+        Router.navigate("logout", sendUsername);
     }
 
 }
@@ -274,7 +274,7 @@ document.querySelector("#credits")!
     .addEventListener("click", () => Router.navigate("credits"))
 
 document.querySelector("#logout")!
-    .addEventListener("click", () => Router.logout())
+    .addEventListener("click", () => Router.logout(sendUsername))
 
 loadAssets().then(() => {
     Router.init();
