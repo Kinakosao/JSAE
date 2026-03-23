@@ -213,21 +213,28 @@ function drawRoomCode() {
 }
 
 function drawLife(gameEntities: GameEntities) {
+    context.fillStyle = "white";
+    context.font = "24px Arial";
     const lifeFullTexture = TextureMap.get("lifeFull")!;
     const lifeEmptyTexture = TextureMap.get("lifeEmpty")!;
     gameEntities.getPlayers().forEach((p: PlayerData, index: number) => {
+        context.fillText(`${p.username}`, 100 + index * 250, 20);
         for (let i = 0; i < PlayerData.BASE_HEALTH; i++) {
-
             if (i < p.health) {
-                context.drawImage(lifeFullTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 10);
+                context.drawImage(lifeFullTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
             } else {
-                context.drawImage(lifeEmptyTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 10);
+                context.drawImage(lifeEmptyTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
             }
         }
     });
 
 }
 
+function drawScore(score: number) {
+    context.fillStyle = "white";
+    context.font = "24px Arial";
+    context.fillText(`Score : ${score}`,10, canvas.height - 20);
+}
 
 // endregion
 

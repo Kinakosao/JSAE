@@ -190,6 +190,7 @@ export default class PlayerData extends Entity {
         this.resetKeyboardKeys();
         this.direction = new Vector(0,0);
         this.position = new Coordinates2D(-1000, -1000);
+        this.relocateHitbox();
     }
 
     resetKeyboardKeys(){
