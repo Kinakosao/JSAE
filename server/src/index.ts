@@ -152,8 +152,9 @@ function initPlayerAndRoom(socketId: string): number {
     function sendUpdate(gameEntities: GameEntities, roomName: string, isGameOver: boolean = false) {
         if (isGameOver) {
             io.to(roomName).emit('GameOver', {theEnd: true})
+            room.resetScore();
         } else {
-            io.to(roomName).emit('game_update', gameEntities);
+            io.to(roomName).emit('game_update', { gameEntities, score: getScoreFromRooms(socketId) });
         }
     }
 
@@ -169,5 +170,9 @@ function getPlayerFromRooms(socketID: string): PlayerData {
     return rooms.get(pID)?.getPlayerById(pID)!;
 }
 
+function getScoreFromRooms(socketID: string): number {
+    const pID: number = clientToPlayer.get(socketID)!;
+    return rooms.get(pID)?.score!;
+}
 // endregion
 

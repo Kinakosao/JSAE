@@ -1,3 +1,5 @@
+import {readHighscores} from "./readJSON";
+
 export default class Router {
 
     static routes: Record<string, any>
@@ -34,24 +36,31 @@ export default class Router {
         } else {
             fetch(route)
                 .then(res => res.text())
-                .then(html => {
+                .then(async html => {
                     this.mainElement.innerHTML = html
 
                     if (path === "login" && sendUsername) {
                         this.initLogin(sendUsername)
                     }
+                     if (path === "highscore") {
+                    const tbody = document.querySelector("#highscore-body") as HTMLElement
+
+                    if (tbody) {
+                        tbody.innerHTML = await readHighscores()
+                    }
+                    }
                 })
         }
     }
 
-    static init() {
+    static init(sendUsername: (pseudo: string) => void) {
         const path = location.pathname.replace("/", "") || "login"
         this.updateHeader()
-        this.navigate(path)
+        this.navigate(path, sendUsername);
 
         window.addEventListener("popstate", () => {
             const path = location.pathname.replace("/", "")
-            this.navigate(path)
+            this.navigate(path, sendUsername)
         })
     }
 

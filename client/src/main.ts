@@ -43,11 +43,11 @@ socket.on("connection_status", (event) => {
     drawRoomCode();
 });
 
-socket.on("game_update", (gameEntities: GameEntities) => {
+socket.on("game_update", ({gameEntities, score}: {gameEntities: GameEntities, score: number}) => {
     if (!context) return;
 
     const entities = new GameEntities(gameEntities);
-    draw(entities);
+    draw(entities,score);
     updatePlayerPosition(entities.getPlayers());
 });
 
@@ -153,12 +153,13 @@ function updatePlayerPosition(players: PlayerData[]) {
     player.position = new Coordinates2D(playerData.position.x, playerData.position.y);
 }
 
-function draw(gameEntities: GameEntities) {
+function draw(gameEntities: GameEntities, score: number) {
     renderBackground(context, canvas);
     drawPlayers(gameEntities.getPlayers());
     drawEnnemies(gameEntities.getEnemies());
     drawBullets(gameEntities.getBullets());
     drawLife(gameEntities);
+    drawScore(score);
     if (DEBUG){
         drawHitBox(gameEntities)
     }
@@ -244,7 +245,7 @@ function startGame() {
     if (code) {
         socket.emit("join_room", code);
     } else {
-        Router.navigate("logout", sendUsername);
+        Router.navigate("logout");
     }
 
 }
@@ -277,7 +278,7 @@ document.querySelector("#logout")!
     .addEventListener("click", () => Router.logout(sendUsername))
 
 loadAssets().then(() => {
-    Router.init();
+    Router.init(sendUsername);
 });
 
 function stopGame() {
