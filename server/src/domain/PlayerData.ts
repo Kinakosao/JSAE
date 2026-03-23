@@ -177,4 +177,18 @@ export default class PlayerData extends Entity {
     disableCooldown() {
         this.cooldown = 0;
     }
+
+    destroy(){
+        this.health = 0;
+        this.isDead = true;
+        this.keyBoardSpeed = 0;
+        this.mouseTarget = {x: -1000, y: -1000};
+        this.resetKeyboardKeys();
+        this.direction = new Vector(0,0);
+        this.position = new Coordinates2D(-1000, -1000);
+    }
+
+    resetKeyboardKeys(){
+        this.keyboardKeys.forEach((_value, key, map) => {map.set(key, false);});
+    }
 }

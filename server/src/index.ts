@@ -54,6 +54,7 @@ io.on('connection', socket => {
     socket.on('join_room', (roomCode: string) => {
 
         const p = getPlayerFromRooms(socket.id);
+        if (!p) return;
 
         // leaves the old room
         const oldRoom = rooms.get(p.id);
@@ -89,7 +90,7 @@ io.on('connection', socket => {
     // region Player update when a key is pressed
     socket.on('key_update', ({key, value}: { key: string, value: boolean }) => {
         const p = getPlayerFromRooms(socket.id);
-        if (p) {
+        if (p && !p.isDead) {
             if (p.keyboardKeys.get(key) === value)
                 return;
             else if (p.keyboardKeys.get(key) !== value) {
@@ -100,7 +101,7 @@ io.on('connection', socket => {
 
     socket.on('shoot_update', (isShooting) => {
         const p = getPlayerFromRooms(socket.id);
-        if (p) {
+        if (p && !p.isDead) {
             p.shoots = isShooting;
         }
     })
@@ -109,7 +110,7 @@ io.on('connection', socket => {
     // region Player update when the mouse is moved
     socket.on('mouse_update', (target?: Coordinates) => {
         const p = getPlayerFromRooms(socket.id);
-        if (p) {
+        if (p && !p.isDead) {
             if (target) {
                 p.mouseTarget = target!;
             } else {

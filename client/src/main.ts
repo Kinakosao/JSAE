@@ -11,7 +11,7 @@ import {initBackground} from "./background.ts";
 import {renderBackground} from "./background.ts";
 import type Hitbox from "../../server/src/domain/Hitbox.ts";
 
-const DEBUG = true;
+const DEBUG = false;
 
 // region Global variables
 // server connection
