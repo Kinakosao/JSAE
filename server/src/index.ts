@@ -149,15 +149,15 @@ function initPlayerAndRoom(socketId: string): number {
     clientToPlayer.set(socketId, playersId);
     playersId++;
 
-    function sendUpdate(gameEntities: GameEntities, roomName: string, isGameOver: boolean = false) {
+    function sendUpdate(gameEntities: GameEntities, roomName: string, isGameOver: boolean = false,deltaTime:number) {
         if (isGameOver) {
-            io.to(roomName).emit('GameOver', {theEnd: true})
+            io.to(roomName).emit('GameOver', {theEnd: true,deltaTime})
         } else {
-            io.to(roomName).emit('game_update', { gameEntities, score: getScoreFromRooms(socketId) });
+            io.to(roomName).emit('game_update', { gameEntities, score: getScoreFromRooms(socketId),deltaTime });
         }
     }
 
-    const room = new Room(player, (gameEntities: GameEntities, roomName: string, isGameOver: boolean): void => sendUpdate(gameEntities, roomName, isGameOver));
+    const room = new Room(player, (gameEntities: GameEntities, roomName: string, isGameOver: boolean,deltaTime:number): void => sendUpdate(gameEntities, roomName, isGameOver,deltaTime));
     rooms.set(player.id, room);
     const location = rooms.get(player.id)?.code;
     console.log(`Nouvelle connexion du client ${socketId} dans la salle ${location}`);

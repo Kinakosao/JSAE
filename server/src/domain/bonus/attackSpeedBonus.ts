@@ -4,7 +4,7 @@ import PlayerData from "../PlayerData.ts";
 import Bonus from "./Bonus.ts";
 
 export default class attackSpeedBonus extends Bonus {
-
+    static BASE_SPAWNRATE=15;
     applyDamage(_damage: number): void {
         this.destroy();
     }
@@ -12,6 +12,8 @@ export default class attackSpeedBonus extends Bonus {
     recoil(_other: Entity): void {
     }
 
+
+  
     efficiency: number;
     duration: number;
     spawnRate: number;

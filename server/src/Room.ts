@@ -13,6 +13,7 @@ import fs from 'fs';
 
 const MAX_PLAYERS = 1000;
 const BASE_SPAWN_TIME = 2000;
+const INTERVAL=1000 / 30;
 export default class Room {
     static ID = 1;
     id: number;
@@ -21,11 +22,12 @@ export default class Room {
     maxPlayers: number;
     score: number;
     gameLoops: Map<string, GameLoop>;
-    sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void;
+    sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean,deltaTime:number) => void;
     hasBossSpawn: boolean;
     difficulty: Difficulty | undefined;
+    deltaTime:number;
 
-    constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean) => void) {
+    constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean,deltaTime:number) => void) {
         this.id = Room.ID++;
         this.code = Room.generateCode();
         this.maxPlayers = MAX_PLAYERS;
@@ -38,6 +40,7 @@ export default class Room {
         this.sendUpdate = sendUpdate;
         this.hasBossSpawn = false;
         this.score = 0;
+        this.deltaTime=0;
     }
 
     // region Room management
@@ -47,6 +50,7 @@ export default class Room {
         this.gameStart();
         this.resetPlayers();
         this.resetScore();
+        this.deltaTime=0;
     }
 
     join(player: PlayerData) {
@@ -85,11 +89,13 @@ export default class Room {
     }
 
     private initGameLoops() {
-        this.gameLoops.set("main", new GameLoop(1000 / 30, this.gameUpdate.bind(this)));
+        this.gameLoops.set("main", new GameLoop(INTERVAL, this.gameUpdate.bind(this)));
         this.gameLoops.set("spawn", new GameLoop(this.difficulty?.spawnRate!, this.spawnEnemies.bind(this)));
     }
 
     gameUpdate(): void {
+        this.deltaTime+=(INTERVAL/1000);
+        console.log(Math.floor(this.deltaTime));
         if (this.hasBossSpawn && this.gameEntities.enemies.length === 0) {
             this.gameLoops.get("spawn")?.enable();
         }
@@ -97,7 +103,7 @@ export default class Room {
             this.gameStop();
             this.saveJSON();
             this.clearJSON();
-            this.sendUpdate(this.gameEntities, this.code, true);
+            this.sendUpdate(this.gameEntities, this.code, true,this.deltaTime);
             return;
         }
         this.handlePlayers();
@@ -106,7 +112,7 @@ export default class Room {
         this.handleBonus();
         this.gameEntities.clearDead();
         this.addScore(1);
-        this.sendUpdate(this.gameEntities, this.code, false);
+        this.sendUpdate(this.gameEntities, this.code, false,this.deltaTime);
     }
 
     handleBonus() {
