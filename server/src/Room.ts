@@ -100,7 +100,7 @@ export default class Room {
         this.gameLoops.set("changeRate", new GameLoop(10000, this.changeSpawnRateLoop.bind(this)));
     }
     private changeSpawnRateLoop():void{
-        if(this.actualInterval>=(700/this.multSpawnRate) && this.actualInterval-100>=(700/this.multSpawnRate)){
+        if(this.actualInterval>=(700/this.multSpawnRate) && this.actualInterval-100>=(700/this.multSpawnRate) && !this.hasBossSpawn){
             this.actualInterval-=100/this.multSpawnRate;
             this.gameLoops.get("spawn")?.setInterval(this.actualInterval);
         }
@@ -110,6 +110,12 @@ export default class Room {
     gameUpdate(): void {
         this.deltaTime+=(INTERVAL/1000);
         this.counter+=(INTERVAL/1000);
+        if(this.deltaTime>=60 && this.deltaTime<61){
+            this.gameLoops.get("spawn")?.disable();
+        }
+        if(this.deltaTime>=90 && !this.hasBossSpawn){
+            this.spawnBoss();
+        }
         if (this.hasBossSpawn && this.gameEntities.enemies.length === 0) {
             this.gameLoops.get("spawn")?.enable();
         }
