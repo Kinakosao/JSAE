@@ -152,7 +152,6 @@ function initPlayerAndRoom(socketId: string): number {
     function sendUpdate(gameEntities: GameEntities, roomName: string, isGameOver: boolean = false) {
         if (isGameOver) {
             io.to(roomName).emit('GameOver', {theEnd: true})
-            room.resetScore();
         } else {
             io.to(roomName).emit('game_update', { gameEntities, score: getScoreFromRooms(socketId) });
         }

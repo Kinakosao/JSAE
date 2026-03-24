@@ -46,6 +46,7 @@ export default class Room {
         this.gameEntities.reset();
         this.gameStart();
         this.resetPlayers();
+        this.resetScore();
     }
 
     join(player: PlayerData) {

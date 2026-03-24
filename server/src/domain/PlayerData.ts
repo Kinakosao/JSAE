@@ -109,7 +109,17 @@ export default class PlayerData extends Entity {
         const inertiaVector = this.lastKeyboardDirection?.reduce(PlayerData.AIR_RESISTANCE) || new Vector(0, 0);
         this.lastKeyboardDirection = new Vector(inertiaVector.x, inertiaVector.y);
         this.position.applyVector(inertiaVector.multiply(this.keyBoardSpeed), this.dimensions, true);
+        this.ensurePositionIsNotNull();
         this.relocateHitbox();
+    }
+
+    private ensurePositionIsNotNull(): void {
+        if (this.position.x === null) {
+            this.position.x = 0;
+        }
+        if (this.position.y === null) {
+            this.position.y = 0;
+        }
     }
 
     private initKeyboardKeys(): void {
@@ -139,7 +149,7 @@ export default class PlayerData extends Entity {
         if (this.keyboardKeys.get(KEYS[3])) {
             vector.x += 1;
         }
-        return vector.normalize();
+        return vector;
     }
 
     takeDamage(dmg: number) {

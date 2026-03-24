@@ -12,7 +12,7 @@ import {renderBackground} from "./background.ts";
 import type Hitbox from "../../server/src/domain/Hitbox.ts";
 import type Bonus from "../../server/src/domain/bonus/Bonus.ts";
 
-const DEBUG = false;
+const DEBUG = true;
 
 // region Global variables
 // server connection

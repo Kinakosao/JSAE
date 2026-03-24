@@ -38,8 +38,8 @@ export class Coordinates2D implements Coordinates {
 
     applyVectorHorizontally(vector: Vector, imageSize: Dimensions, isClamped: boolean): void {
         if (isClamped) {
-            if (this.x + vector.x < 0) {
-                this.x = 1  ;
+            if (this.x + vector.x <= 0) {
+                this.x = 1;
             } else if (this.x + vector.x > canvasDimensions.width - imageSize.width) {
                 this.x = canvasDimensions.width - imageSize.width;
             } else {
@@ -93,8 +93,10 @@ export class Vector implements Coordinates {
 
     normalize(): Vector {
         const norm = Math.sqrt(this.x * this.x + this.y * this.y);
-        this.x /= norm;
-        this.y /= norm;
+        if (norm !== 0) {
+            this.x /= norm;
+            this.y /= norm;
+        }
         return this;
     }
 
