@@ -48,10 +48,10 @@ export default class PlaneBehavior extends AIBehavior {
     }
 
     private isToCloseToRightEdge(owner: any): boolean {
-        return owner.position.x >= canvasDimensions.width - owner.dimensions.width - 30;
+        return owner.position.x >= canvasDimensions.width - owner.dimensions.width;
     }
 
     private isTooCloseToLeftEdge(owner: any): boolean {
-        return owner.position.x <= 30;
+        return owner.position.x <= 0;
     }
 }

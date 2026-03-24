@@ -135,24 +135,28 @@ export class Vector implements Coordinates {
         return this;
     }
 
-    static fromLook(look: Look) {
+    static fromLook(look: Look): Vector {
         switch (look.direction) {
             case "right":
                 return new Vector(1, 0);
             case "left":
                 return new Vector(-1, 0);
-            case "up":
-                return new Vector(0, 1);
-            case "down":
-                return new Vector(0, -1);
-            case "top-left":
-                return new Vector(-1, -1).normalize();
-            case "top-right":
-                return new Vector(1, -1).normalize();
-            case "bottom-left":
-                return new Vector(-1, 1).normalize();
-            case "bottom-right":
-                return new Vector(1, 1).normalize();
+            case "up-left":
+                return new Vector(-0.1, -1);
+            case "up-right":
+                return new Vector(0.1, -1);
+            case "down-left":
+                return new Vector(-0.1, 1);
+            case "down-right":
+                return new Vector(0.1, 1);
+            case "corner-top-left":
+                return new Vector(-1, -1);
+            case "corner-top-right":
+                return new Vector(1, -1);
+            case "corner-bottom-left":
+                return new Vector(-1, 1);
+            case "corner-bottom-right":
+                return new Vector(1, 1);
         }
     }
 }
@@ -165,45 +169,52 @@ export type Dimensions = {
 export type LookDirection =
     "right"
     | "left"
-    | "up"
-    | "down"
-    | "top-left"
-    | "top-right"
-    | "bottom-left"
-    | "bottom-right";
+    | "up-left"
+    | "up-right"
+    | "down-left"
+    | "down-right"
+    | "corner-top-left"
+    | "corner-top-right"
+    | "corner-bottom-left"
+    | "corner-bottom-right";
 
 export class Look {
+    static directionArray: LookDirection[] = [
+        "right",               // 0 to 30 deg
+        "corner-top-right",    // 30 to 60 deg
+        "up-right",            // 60 to 90 deg
+        "up-left",             // 90 to 120 deg
+        "corner-top-left",     // 120 to 150 deg
+        "left",                // 150 to 180 deg
+        "left",                // 180 to 210 deg
+        "corner-bottom-left",  // 210 to 240 deg
+        "down-left",           // 240 to 270 deg
+        "down-right",          // 270 to 300 deg
+        "corner-bottom-right", // 300 to 330 deg
+        "right"                // 330 to 360 deg
+    ];
+
     direction: LookDirection;
 
     constructor() {
         this.direction = "right";
     }
 
-    applyVector(vector: Vector): void {
-        // right - up / down
-        if (vector.x > 0) {
-            if (vector.y > 0) {
-                this.direction = "top-right";
-            } else if (vector.y < 0) {
-                this.direction = "bottom-right";
-            } else
-                this.direction = "right";
-            // left - up / down
-        } else if (vector.x < 0) {
-            if (vector.y > 0) {
-                this.direction = "top-left";
-            } else if (vector.y < 0) {
-                this.direction = "bottom-left";
-            } else
-                this.direction = "left";
-            // up / down
-        } else {
-            if (vector.y > 0) {
-                this.direction = "up";
-            } else if (vector.y < 0) {
-                this.direction = "down";
-            }
-        }
+    static fromDirection(direction: LookDirection): Look {
+        const look = new Look();
+        look.direction = direction;
+        return look;
+    }
+
+    static fromVector(vector: Vector): Look {
+        const look = new Look();
+        // Compute the angle in radians between 0 and 2 PI
+        const angle = Math.atan2(vector.y, vector.x) + Math.PI;
+        // Map the angle to an index from 0 to 11 (30-degree increments)
+        const index = Math.floor(angle / (Math.PI / 6)) % 12;
+
+        look.direction = Look.directionArray[index];
+        return look;
     }
 }
 
