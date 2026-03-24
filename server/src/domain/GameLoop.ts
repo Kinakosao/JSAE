@@ -30,4 +30,9 @@ export class GameLoop {
         this.disable();
         this.enable();
     }
+    setInterval(ms:number){
+        this.interval=ms;
+        this.reset();   
+    }
+    
 }
