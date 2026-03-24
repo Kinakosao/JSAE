@@ -113,13 +113,17 @@ export default class Room {
         bonusList.forEach(b=>{
             b.move(this.gameEntities.getPlayers(),0);
             b.checkCollision(this.gameEntities.getPlayers());
+            if (b.position.x <= 0) {
+                b.destroy();
+                return;
+            }
         });  
     }
 
     spawnEnemies() {
         const index: number = this.getRandomInt(ENEMY_TYPES.length);
         const enemies = this.gameEntities.getEnemies();
-        const enemy = new ENEMY_TYPES[index]();
+        const enemy = new ENEMY_TYPES[index](this.difficulty?.hpMultiplicator);
         enemies.push(enemy);
     }
 
@@ -309,7 +313,7 @@ export default class Room {
 
 
     addScore(points: number) {
-        this.score += points;
+        this.score += (points*this.difficulty?.scoreMultiplicator!);
     }
 
     resetScore() {

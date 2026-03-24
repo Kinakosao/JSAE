@@ -15,11 +15,11 @@ export class Tank extends Enemy {
     ];
     static SHOOT_PROBABILITY = 0.02;
 
-    constructor() {
+    constructor(hpMultiplicator:number) {
         super(
             Tank.INFO,
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Tank.SPAWN_HEIGHT)),
-            Tank.HP,
+            Math.floor(Tank.HP*hpMultiplicator),
             Tank.DAMAGE,
             Tank.TEXTURE,
             [new DefaultBehavior()]

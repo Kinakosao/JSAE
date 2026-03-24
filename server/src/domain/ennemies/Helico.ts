@@ -12,11 +12,11 @@ export class Helico extends Enemy {
     static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
     static SHOOT_PROBABILITY = 0.03;
 
-    constructor() {
+    constructor(hpMultiplicator:number) {
         super(
             Helico.INFO,
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Helico.SPAWN_HEIGHT)),
-            Helico.HP,
+            Math.floor(Helico.HP*hpMultiplicator),
             Helico.DAMAGE,
             Helico.TEXTURE,
             [new DefaultBehavior()]
