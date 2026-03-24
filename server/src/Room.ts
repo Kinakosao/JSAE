@@ -26,6 +26,9 @@ export default class Room {
     hasBossSpawn: boolean;
     difficulty: Difficulty | undefined;
     deltaTime:number;
+    counter:number;
+    actualInterval:number;
+    multSpawnRate:number;
 
     constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean,deltaTime:number) => void) {
         this.id = Room.ID++;
@@ -35,12 +38,15 @@ export default class Room {
         this.join(player);
         this.gameLoops = new Map();
         this.initGameLoops();
-        this.setDifficulty("HARDCORE");
+        this.setDifficulty("NORMAL");
         this.gameStart();
         this.sendUpdate = sendUpdate;
         this.hasBossSpawn = false;
         this.score = 0;
         this.deltaTime=0;
+        this.counter=0;
+        this.actualInterval=BASE_SPAWN_TIME/this.difficulty?.spawnRate!;
+        this.multSpawnRate=this.difficulty?.spawnRate!;
     }
 
     // region Room management
@@ -90,12 +96,20 @@ export default class Room {
 
     private initGameLoops() {
         this.gameLoops.set("main", new GameLoop(INTERVAL, this.gameUpdate.bind(this)));
-        this.gameLoops.set("spawn", new GameLoop(this.difficulty?.spawnRate!, this.spawnEnemies.bind(this)));
+        this.gameLoops.set("spawn", new GameLoop(this.actualInterval, this.spawnEnemies.bind(this)));   
+        this.gameLoops.set("changeRate", new GameLoop(10000, this.changeSpawnRateLoop.bind(this)));
+    }
+    private changeSpawnRateLoop():void{
+        if(this.actualInterval>=(700/this.multSpawnRate) && this.actualInterval-100>=(700/this.multSpawnRate)){
+            this.actualInterval-=100/this.multSpawnRate;
+            this.gameLoops.get("spawn")?.setInterval(this.actualInterval);
+        }
+        
     }
 
     gameUpdate(): void {
         this.deltaTime+=(INTERVAL/1000);
-        console.log(Math.floor(this.deltaTime));
+        this.counter+=(INTERVAL/1000);
         if (this.hasBossSpawn && this.gameEntities.enemies.length === 0) {
             this.gameLoops.get("spawn")?.enable();
         }
