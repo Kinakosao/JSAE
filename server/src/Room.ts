@@ -38,7 +38,7 @@ export default class Room {
         this.join(player);
         this.gameLoops = new Map();
         this.initGameLoops();
-        this.setDifficulty("NORMAL");
+        this.setDifficulty("HARDCORE");
         this.gameStart();
         this.sendUpdate = sendUpdate;
         this.hasBossSpawn = false;
@@ -269,6 +269,7 @@ export default class Room {
             if (enemy.isColliding(entity)) {
                 enemy.applyCollision(entity);
                 if(enemy.isDead){
+                    this.addScore(250);
                     const bonus = enemy.spawnBonus();
                     if(bonus){
                         this.gameEntities.addBonus(bonus);
