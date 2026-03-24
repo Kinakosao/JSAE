@@ -12,7 +12,7 @@ import {renderBackground} from "./background.ts";
 import type Hitbox from "../../server/src/domain/Hitbox.ts";
 import type Bonus from "../../server/src/domain/bonus/Bonus.ts";
 
-const DEBUG = true;
+const DEBUG = false;
 
 // region Global variables
 // server connection
@@ -131,7 +131,6 @@ function initMouseListeners() {
         event.preventDefault();
     });
 }
-
 // endregion
 
 // region Helper functions
@@ -154,12 +153,13 @@ function updatePlayerPosition(players: PlayerData[]) {
     player.position = new Coordinates2D(playerData.position.x, playerData.position.y);
 }
 
+// region Drawing functions
 function draw(gameEntities: GameEntities, score: number) {
     renderBackground(context, canvas);
     drawPlayers(gameEntities.getPlayers());
     drawEnnemies(gameEntities.getEnemies());
     drawBullets(gameEntities.getBullets());
-    drawLife(gameEntities);
+    drawPlayerUI(gameEntities);
     drawScore(score);
     drawBonus(gameEntities.getBonus());
     if (DEBUG){
@@ -167,8 +167,8 @@ function draw(gameEntities: GameEntities, score: number) {
     }
 }
 
-
 function drawBonus(bonusList:Bonus[]) {
+    context.fillStyle = "rgba(255, 255, 0, 0.5)";
     bonusList.forEach(b=>{
         context.fillRect(b.position.x,b.position.y,b.dimensions.width,b.dimensions.height);
     });
@@ -221,7 +221,7 @@ function drawRoomCode() {
     code.innerHTML = `<p>Salle : ${roomCode}</p>`
 }
 
-function drawLife(gameEntities: GameEntities) {
+function drawPlayerUI(gameEntities: GameEntities) {
     context.fillStyle = "white";
     context.font = "24px Arial";
     const lifeFullTexture = TextureMap.get("lifeFull")!;
@@ -244,7 +244,7 @@ function drawScore(score: number) {
     context.font = "24px Arial";
     context.fillText(`Score : ${score}`,10, canvas.height - 20);
 }
-
+// endregion
 // endregion
 
 // region Test display
@@ -252,20 +252,19 @@ function startGame() {
     Router.mainElement.innerHTML = `<canvas class="gameCanvas" 
         width=${canvasDimensions.width} 
         height=${canvasDimensions.height}></canvas>`
+
     canvas = document.querySelector(".gameCanvas")!
     context = canvas.getContext("2d")!
-    initMouseListeners()
-    context = canvas.getContext("2d")!
+    initMouseListeners();
     initBackground(context, TextureMap);
     const code = Router.getRoomCode();
+
     if (code) {
         socket.emit("join_room", code);
     } else {
         Router.navigate("logout");
     }
-
 }
-
 // endregion
 
 // region Router
@@ -313,6 +312,4 @@ function stopGame() {
         });
     }
 }
-
-
 // endregion

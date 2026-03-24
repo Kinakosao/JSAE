@@ -31,18 +31,23 @@ export class Coordinates2D implements Coordinates {
         return `(${this.x}, ${this.y})`;
     }
 
-    applyVector(vector: Vector, imageSize: Dimensions): void {
-        this.applyVectorHorizontally(vector, imageSize);
+    applyVector(vector: Vector, imageSize: Dimensions, isClamped = false): void {
+        this.applyVectorHorizontally(vector, imageSize, isClamped);
         this.applyVectorVertically(vector, imageSize);
     }
 
-    applyVectorHorizontally(vector: Vector, imageSize: Dimensions): void {
-        // right
-        if (vector.x > 0 && this.x < canvasDimensions.width - imageSize.width)
+    applyVectorHorizontally(vector: Vector, imageSize: Dimensions, isClamped: boolean): void {
+        if (isClamped) {
+            if (this.x + vector.x < 0) {
+                this.x = 1  ;
+            } else if (this.x + vector.x > canvasDimensions.width - imageSize.width) {
+                this.x = canvasDimensions.width - imageSize.width;
+            } else {
+                this.x += vector.x;
+            }
+        } else {
             this.x += vector.x;
-        // left
-        else if (vector.x < 0 && this.x > 0)
-            this.x += vector.x;
+        }
     }
 
     applyVectorVertically(vector: Vector, imageSize: Dimensions): void {
@@ -58,7 +63,7 @@ export class Coordinates2D implements Coordinates {
         return Math.sqrt(Math.pow(this.x - other.x, 2) + Math.pow(this.y - other.y, 2));
     }
 
-    static distanceBetween(pointA: Coordinates, pointB: Coordinates){
+    static distanceBetween(pointA: Coordinates, pointB: Coordinates) {
         return Math.sqrt(Math.pow(pointB.x - pointA.x, 2) + Math.pow(pointB.y - pointA.y, 2));
     }
 }
@@ -109,7 +114,7 @@ export class Vector implements Coordinates {
         return this;
     }
 
-    reduce(reducingFactor: number): Vector{
+    reduce(reducingFactor: number): Vector {
         if (this.x === 0 && this.y === 0) return this;
 
         if (Math.abs(this.x) < reducingFactor) {
@@ -128,16 +133,24 @@ export class Vector implements Coordinates {
         return this;
     }
 
-    static fromLook(look: Look){
+    static fromLook(look: Look) {
         switch (look.direction) {
-            case "right": return new Vector(1, 0);
-            case "left": return new Vector(-1, 0);
-            case "up": return new Vector(0, 1);
-            case "down": return new Vector(0, -1);
-            case "top-left": return new Vector(-1, -1).normalize();
-            case "top-right": return new Vector(1, -1).normalize();
-            case "bottom-left": return new Vector(-1, 1).normalize();
-            case "bottom-right": return new Vector(1, 1).normalize();
+            case "right":
+                return new Vector(1, 0);
+            case "left":
+                return new Vector(-1, 0);
+            case "up":
+                return new Vector(0, 1);
+            case "down":
+                return new Vector(0, -1);
+            case "top-left":
+                return new Vector(-1, -1).normalize();
+            case "top-right":
+                return new Vector(1, -1).normalize();
+            case "bottom-left":
+                return new Vector(-1, 1).normalize();
+            case "bottom-right":
+                return new Vector(1, 1).normalize();
         }
     }
 }
@@ -196,7 +209,7 @@ export class GameEntities {
     players: PlayerData[];
     enemies: Enemy[];
     bullets: Projectile[];
-    bonus: Bonus[] ;
+    bonus: Bonus[];
 
     constructor(gameEntities?: GameEntities) {
         if (gameEntities) {
@@ -223,7 +236,8 @@ export class GameEntities {
     getBullets() {
         return this.bullets;
     }
-    getBonus(){
+
+    getBonus() {
         return this.bonus;
     }
 
@@ -238,14 +252,16 @@ export class GameEntities {
     addEnemy(enemy: Enemy) {
         this.enemies.push(enemy);
     }
-    addBonus(bonus:Bonus){
+
+    addBonus(bonus: Bonus) {
         this.bonus.push(bonus)
     }
 
     removePlayer(pID: number) {
         this.players = this.players.filter(p => p.id !== pID);
     }
-    removeBonus(bonus:Bonus){
+
+    removeBonus(bonus: Bonus) {
         this.bonus = this.bonus.filter(b => b != bonus);
     }
 
@@ -273,14 +289,15 @@ export class GameEntities {
     clearDead() {
         this.bullets = this.bullets.filter(bullet => !bullet.isDead);
         this.enemies = this.enemies.filter(enemy => !enemy.isDead);
-        this.bonus=this.bonus.filter(b=> !b.isDead);
+        this.bonus = this.bonus.filter(b => !b.isDead);
     }
 
     resetPlayers() {
         this.players.forEach(player => player.reset());
     }
-    resetAllEnemie(){
-        this.enemies=[];
+
+    resetAllEnemie() {
+        this.enemies = [];
     }
 }
 
@@ -288,9 +305,10 @@ export class RNG {
     static randomInt(min: number, max: number): number {
         return Math.floor(Math.random() * (max - min + 1)) + min;
     }
+
     static randomProbability(probability: number) {
         return Math.random() < probability;
     }
 }
 
-export type DimensionsAndOffset = {dimensions: Dimensions, offset: Coordinates};
+export type DimensionsAndOffset = { dimensions: Dimensions, offset: Coordinates };

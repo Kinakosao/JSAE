@@ -67,7 +67,6 @@ export default class Room {
     private resetPlayers() {
         this.gameEntities.resetPlayers();
     }
-
     // endregion
 
     // region Game loop
@@ -189,9 +188,7 @@ export default class Room {
                     p.applyDamage(bullet.damage);
                     bullet.destroy();
                 }
-            })
-            p.verrifyDuration();
-            p.removeBonusUnactive();
+            });
         });
     }
 
@@ -199,8 +196,8 @@ export default class Room {
         const enemies = this.gameEntities.getEnemies();
 
         enemies.forEach((e: Enemy) => {
-            // check if is dead
-            if (e.position.x <= 0) {
+            // if an enemy is not visible anymore, destroy it
+            if (e.position.x <= -e.dimensions.width * 2) {
                 e.destroy();
                 return;
             }
@@ -216,7 +213,6 @@ export default class Room {
         });
         return;
     }
-
     // endregion
 
     // region Helper functions

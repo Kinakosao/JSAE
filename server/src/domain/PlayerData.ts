@@ -83,7 +83,7 @@ export default class PlayerData extends Entity {
         }
         const travelDistance = Math.min(2 * distance / gameSpeed, this.max_Player_Speed);
         const moveVector = this.direction.normalize().multiply(travelDistance);
-        this.position.applyVector(moveVector, this.dimensions);
+        this.position.applyVector(moveVector, this.dimensions, true);
         this.relocateHitbox();
 
         this.lastMovementWasKeyboard = false;
@@ -95,7 +95,7 @@ export default class PlayerData extends Entity {
         this.keyBoardSpeed = Math.min(this.keyBoardSpeed, this.max_Player_Speed);
 
         const moveVector = this.getKeyVector().multiply(this.keyBoardSpeed);
-        this.position.applyVector(moveVector, this.dimensions);
+        this.position.applyVector(moveVector, this.dimensions, true);
         this.relocateHitbox();
 
         this.lastMovementWasKeyboard = true;
@@ -108,7 +108,7 @@ export default class PlayerData extends Entity {
         }
         const inertiaVector = this.lastKeyboardDirection?.reduce(PlayerData.AIR_RESISTANCE) || new Vector(0, 0);
         this.lastKeyboardDirection = new Vector(inertiaVector.x, inertiaVector.y);
-        this.position.applyVector(inertiaVector.multiply(this.keyBoardSpeed), this.dimensions);
+        this.position.applyVector(inertiaVector.multiply(this.keyBoardSpeed), this.dimensions, true);
         this.relocateHitbox();
     }
 
