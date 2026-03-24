@@ -10,8 +10,8 @@ export default class Difficulty {
     private static CONFIGS: Record<DifficultyLevel, DifficultyConfig> = {
         EASY: { spawnRate: 0.75, hpMultiplicator: 0.5, scoreMultiplicator: 0.5 },
         NORMAL: { spawnRate: 1, hpMultiplicator: 1, scoreMultiplicator: 1 },
-        HARD: { spawnRate: 1.5, hpMultiplicator: 2, scoreMultiplicator: 2 },
-        HARDCORE: { spawnRate: 3, hpMultiplicator: 5, scoreMultiplicator: 10 }
+        HARD: { spawnRate: 1.5, hpMultiplicator: 1.5, scoreMultiplicator: 3 },
+        HARDCORE: { spawnRate: 2, hpMultiplicator: 3, scoreMultiplicator: 10 }
     };
 
     public spawnRate: number;
