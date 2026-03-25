@@ -1,7 +1,11 @@
-import { canvasDimensions, ENEMY_SPAWN_X, floorHeight } from "../../../../../common/constant.ts";
-import { Coordinates2D } from "../../../../../common/types.ts";
-import { DefaultBehavior } from "../../ai/DefaultBehavior.ts";
-import Enemy from "../../Enemy.ts";
+import {
+	canvasDimensions,
+	ENEMY_SPAWN_X,
+	floorHeight,
+} from '../../../../../common/constant.ts';
+import { Coordinates2D } from '../../../../../common/types.ts';
+import { DefaultBehavior } from '../../ai/DefaultBehavior.ts';
+import Enemy from '../../Enemy.ts';
 
 export default class leftHandBoss extends Enemy{
     static INFO = {dimensions: {width: 160, height: 220}, offset: {x: 20, y: 15}};
@@ -12,16 +16,17 @@ export default class leftHandBoss extends Enemy{
     static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
     static SHOOT_PROBABILITY = 0.01;
 
-    constructor(){
-        super(
-            leftHandBoss.INFO,
-            new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(leftHandBoss.SPAWN_HEIGHT)-10),
-            leftHandBoss.HP,
-            leftHandBoss.DAMAGE,
-            leftHandBoss.ASSET,
-            leftHandBoss.DEFAULT_TEXTURE,
-            [new DefaultBehavior()]
-            );
-    }
-    
+	constructor() {
+		super(
+			leftHandBoss.INFO,
+			new Coordinates2D(
+				canvasDimensions.width - leftHandBoss.INFO.dimensions.width - 250,
+				Enemy.getASpawnHeight(leftHandBoss.SPAWN_HEIGHT) - 10
+			),
+			leftHandBoss.HP,
+			leftHandBoss.DAMAGE,
+			leftHandBoss.TEXTURE,
+			[new DefaultBehavior()]
+		);
+	}
 }
