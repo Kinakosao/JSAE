@@ -88,15 +88,37 @@ header section:hover {
 }
 
 #main {
-    background-color: var(--secondary-bg);
-    padding: 2rem 1.5rem;
+    position: relative;
+    width: 1200px; /* taille totale du conteneur */
+    height: 700px; /* plus grand que le canvas de jeu */
     margin: 2rem auto;
+    background-color: var(--secondary-bg);
     border-radius: 1rem;
-    width: 90rem;
-    display: flex;
+    display: flex;  
     justify-content: center;
     align-items: center;
     box-shadow: 0 0.4rem 2rem var(--secondary-bg);
+}
+
+.gameCanvas {
+    position: absolute;
+    z-index: 1;
+    width: 1000px;   /* légèrement plus petit que main */
+    height: 500px;
+    /* centré avec top/left en calcul automatique */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.gameUICanvas {
+    position: absolute;
+    z-index: 2;
+    width: 100%;  /* toute la taille du main */
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none; /* souris passe au canvas de jeu */
 }
 
 #main p {
@@ -119,4 +141,8 @@ header section:hover {
 
 form button:active {
     transform: scale(0.98);
+}
+
+.game-over-container {
+
 }

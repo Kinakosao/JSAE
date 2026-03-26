@@ -32,6 +32,9 @@ let isMousePressed = false;
 let canvas: HTMLCanvasElement;
 let context: CanvasRenderingContext2D;
 
+let canvasUI: HTMLCanvasElement;
+let contextUI: CanvasRenderingContext2D;
+
 // endregion
 
 // region Websocket
@@ -159,8 +162,7 @@ function draw(gameEntities: GameEntities, score: number) {
     drawPlayers(gameEntities.getPlayers());
     drawEnnemies(gameEntities.getEnemies());
     drawBullets(gameEntities.getBullets());
-    drawPlayerUI(gameEntities);
-    drawScore(score);
+    drawUI(gameEntities, score);
     drawBonus(gameEntities.getBonus());
     if (DEBUG){
         drawHitBox(gameEntities)
@@ -221,18 +223,26 @@ function drawRoomCode() {
     code.innerHTML = `<p>Salle : ${roomCode}</p>`
 }
 
+
+function drawUI(gameEntities: GameEntities, score: number) {
+    contextUI.clearRect(0, 0, canvasUI.width, canvasUI.height);
+
+    drawPlayerUI(gameEntities);
+    drawScore(score);
+}
+
 function drawPlayerUI(gameEntities: GameEntities) {
-    context.fillStyle = "white";
-    context.font = "24px Arial";
+    contextUI.fillStyle = "white";
+    contextUI.font = "24px 'starJedi'";
     const lifeFullTexture = TextureMap.get("lifeFull")!;
     const lifeEmptyTexture = TextureMap.get("lifeEmpty")!;
     gameEntities.getPlayers().forEach((p: PlayerData, index: number) => {
-        context.fillText(`${p.username}`, 100 + index * 250, 20);
+        contextUI.fillText(`${p.username}`, 100 + index * 250, 20);
         for (let i = 0; i < PlayerData.BASE_HEALTH; i++) {
             if (i < p.health) {
-                context.drawImage(lifeFullTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
+                contextUI.drawImage(lifeFullTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
             } else {
-                context.drawImage(lifeEmptyTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
+                contextUI.drawImage(lifeEmptyTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
             }
         }
     });
@@ -240,25 +250,36 @@ function drawPlayerUI(gameEntities: GameEntities) {
 }
 
 function drawScore(score: number) {
-    context.fillStyle = "white";
-    context.font = "24px Arial";
-    context.fillText(`Score : ${score}`,10, canvas.height - 20);
+    contextUI.fillStyle = "white";
+    contextUI.font = "24px 'starJedi'";
+    contextUI.fillText(`Score : ${score}`,10, canvas.height - 20);
 }
 // endregion
 // endregion
 
 // region Test display
 function startGame() {
-    Router.mainElement.innerHTML = `<canvas class="gameCanvas" 
-        width=${canvasDimensions.width} 
-        height=${canvasDimensions.height}></canvas>`
+    Router.mainElement.innerHTML = `
+        <canvas class="gameCanvas" 
+            width=${canvasDimensions.width} 
+            height=${canvasDimensions.height}></canvas>
+        <canvas class="gameUICanvas" 
+            width=${canvasDimensions.width} 
+            height=${canvasDimensions.height}></canvas>
+    `;
 
-    canvas = document.querySelector(".gameCanvas")!
-    context = canvas.getContext("2d")!
+    canvas = document.querySelector(".gameCanvas")!;
+    context = canvas.getContext("2d")!;
+    canvasUI = document.querySelector(".gameUICanvas")!;
+    contextUI = canvasUI.getContext("2d")!;
+
+    canvas.tabIndex = 0;  // permet focus clavier
+    canvas.focus();
+
     initMouseListeners();
     initBackground(context, TextureMap);
-    const code = Router.getRoomCode();
 
+    const code = Router.getRoomCode();
     if (code) {
         socket.emit("join_room", code);
     } else {
