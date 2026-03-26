@@ -7,7 +7,8 @@ export default class bodyBoss extends Enemy{
     static INFO = {dimensions: {width: 160, height: 220}, offset: {x: 20, y: 15}};
     static HP = 500;
     static DAMAGE = 10;
-    static TEXTURE = "boss";
+    static ASSET = "boss";
+    static DEFAULT_TEXTURE = "body";
     static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
     static SHOOT_PROBABILITY = 0.01;
 
@@ -17,7 +18,8 @@ export default class bodyBoss extends Enemy{
                 new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(bodyBoss.SPAWN_HEIGHT)),
                 bodyBoss.HP,
                 bodyBoss.DAMAGE,
-                bodyBoss.TEXTURE,
+                bodyBoss.ASSET,
+                bodyBoss.DEFAULT_TEXTURE,
                 [new DefaultBehavior()]
             );
     }

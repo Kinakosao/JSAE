@@ -8,7 +8,8 @@ export class Bipede extends Enemy {
     static INFO = {dimensions: {width: 50, height: 150}, offset: {x: 20, y: 30}};
     static HP = 20;
     static DAMAGE = 1;
-    static TEXTURE = "bipede";
+    static ASSET = "bipede";
+    static DEFAULT_TEXTURE = "idle";
     static SPAWN_HEIGHT = [
         canvasDimensions.height - floorHeight - Bipede.INFO.dimensions.height - Bipede.INFO.offset.y * 2,
         canvasDimensions.height - floorHeight - Bipede.INFO.dimensions.height - Bipede.INFO.offset.y * 1.5
@@ -21,7 +22,8 @@ export class Bipede extends Enemy {
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Bipede.SPAWN_HEIGHT)),
             Math.floor(Bipede.HP*hpMultiplicator),
             Bipede.DAMAGE,
-            Bipede.TEXTURE,
+            Bipede.ASSET,
+            Bipede.DEFAULT_TEXTURE,
             [new DefaultBehavior()]
         );
     }

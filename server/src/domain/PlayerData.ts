@@ -18,9 +18,9 @@ export default class PlayerData extends Entity {
     baseDamage: number;
     cooldown: number;
     username: string;
-    cooldownDuration:number;
+    cooldownDuration: number;
     max_Player_Speed = gameSpeed / 3;
-    activeBonus:Array<Bonus>;
+    activeBonus: Array<Bonus>;
 
     mouseTarget: Coordinates;
     keyboardKeys = new Map<string, boolean>();
@@ -30,7 +30,7 @@ export default class PlayerData extends Entity {
 
 
     constructor(id: number) {
-        super({dimensions: {width: 25, height: 80}, offset:{x: 10, y: 5}}, PlayerData.SPAWN_LOCATION);
+        super({dimensions: {width: 25, height: 80}, offset: {x: 10, y: 5}}, PlayerData.SPAWN_LOCATION);
         this.id = id;
         this.health = PlayerData.BASE_HEALTH;
         this.look = new Look();
@@ -38,7 +38,7 @@ export default class PlayerData extends Entity {
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.cooldown = 0;
         this.username = "Player" + id;
-        this.cooldownDuration=PlayerData.BASE_COOLDOWN
+        this.cooldownDuration = PlayerData.BASE_COOLDOWN
 
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
@@ -46,12 +46,7 @@ export default class PlayerData extends Entity {
         this.lastKeyboardDirection = new Vector(0, 0);
         this.keyBoardSpeed = 0;
         this.relocateHitbox();
-        this.activeBonus=new Array<Bonus>();
-    }
-
-    override applyVector(vector: Vector): void {
-        super.applyVector();
-        this.look.applyVector(vector);
+        this.activeBonus = new Array<Bonus>();
     }
 
     getGunPosition(): Coordinates {
@@ -85,6 +80,7 @@ export default class PlayerData extends Entity {
         const moveVector = this.direction.normalize().multiply(travelDistance);
         this.position.applyVector(moveVector, this.dimensions, true);
         this.relocateHitbox();
+        this.look = Look.fromVector(moveVector);
 
         this.lastMovementWasKeyboard = false;
         this.keyBoardSpeed = 0;
@@ -97,6 +93,7 @@ export default class PlayerData extends Entity {
         const moveVector = this.getKeyVector().multiply(this.keyBoardSpeed);
         this.position.applyVector(moveVector, this.dimensions, true);
         this.relocateHitbox();
+        this.look = Look.fromVector(moveVector);
 
         this.lastMovementWasKeyboard = true;
         this.lastKeyboardDirection = this.getKeyVector();
@@ -164,7 +161,7 @@ export default class PlayerData extends Entity {
     }
 
     recoil(other: Entity): void {
-        other.isDead=true;
+        other.isDead = true;
         return;
     }
 
@@ -175,7 +172,7 @@ export default class PlayerData extends Entity {
         this.health = PlayerData.BASE_HEALTH;
         this.isDead = false;
         this.shoots = false;
-        this.activeBonus=[];
+        this.activeBonus = [];
         this.baseDamage = PlayerData.BASE_DAMAGE;
         this.mouseTarget = this.getCenter();
         this.initKeyboardKeys();
@@ -198,32 +195,36 @@ export default class PlayerData extends Entity {
         this.cooldown = 0;
     }
 
-    destroy(){
+    destroy() {
         this.health = 0;
         this.isDead = true;
         this.keyBoardSpeed = 0;
         this.mouseTarget = {x: -1000, y: -1000};
         this.resetKeyboardKeys();
-        this.direction = new Vector(0,0);
+        this.direction = new Vector(0, 0);
         this.position = new Coordinates2D(-1000, -1000);
         this.relocateHitbox();
     }
 
-    resetKeyboardKeys(){
-        this.keyboardKeys.forEach((_value, key, map) => {map.set(key, false);});
+    resetKeyboardKeys() {
+        this.keyboardKeys.forEach((_value, key, map) => {
+            map.set(key, false);
+        });
     }
 
-    addBonus(bonus:Bonus){  
+    addBonus(bonus: Bonus) {
         this.activeBonus.push(bonus)
     }
-    verrifyDuration(){
-        this.activeBonus.forEach(bonus =>{
-            if(bonus.duration==0){
+
+    verrifyDuration() {
+        this.activeBonus.forEach(bonus => {
+            if (bonus.duration == 0) {
                 bonus.clearEffect(this);
             }
         });
     }
-    removeBonusUnactive(){
-        this.activeBonus = this.activeBonus.filter(bonus => bonus.duration>0);
+
+    removeBonusUnactive() {
+        this.activeBonus = this.activeBonus.filter(bonus => bonus.duration > 0);
     }
 }

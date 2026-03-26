@@ -1,29 +1,28 @@
+import type {Asset} from "./Texture.ts";
+import {SCROLL_SPEED} from "../../common/constant.ts";
 
-    let backgroundPatternS: CanvasPattern | null = null;
-let backgroundPatternM: CanvasPattern | null = null;
-let backgroundPatternC: CanvasPattern | null = null;
-export function initBackground(context: CanvasRenderingContext2D, TextureMap: Map<string, CanvasImageSource>) {
-    const backgroundS = TextureMap.get("backgroundS")!;
-    const backgroundM = TextureMap.get("backgroundM")!;
-    const backgroundC = TextureMap.get("backgroundC")!;
-    if (backgroundS) {
-        backgroundPatternS = context.createPattern(backgroundS, "repeat-x");
-    }
-    if (backgroundM) {
-        backgroundPatternM = context.createPattern(backgroundM, "repeat-x");
-    }
-    if (backgroundC) {
-        backgroundPatternC = context.createPattern(backgroundC, "repeat-x");
-    }
+let groundPattern: CanvasPattern | null = null;
+let mountainPattern: CanvasPattern | null = null;
+let cloudPattern: CanvasPattern | null = null;
+
+export function initBackground(context: CanvasRenderingContext2D, TextureMap: Map<string, Asset>) {
+    const ground = TextureMap.get("background")?.getTexture("ground")?.image;
+    const mountain = TextureMap.get("background")?.getTexture("mountain")?.image;
+    const cloud = TextureMap.get("background")?.getTexture("cloud")?.image;
+    if (ground)
+        groundPattern = context.createPattern(ground, "repeat-x");
+    if (mountain)
+        mountainPattern = context.createPattern(mountain, "repeat-x");
+    if (cloud)
+        cloudPattern = context.createPattern(cloud, "repeat-x");
 }
 
 let backgroundOffset = 0;
-const scrollSpeed = 3;
 
 export function renderBackground(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
     context.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (backgroundPatternS && backgroundPatternM && backgroundPatternC) {
+    if (groundPattern && mountainPattern && cloudPattern) {
         context.save();
 
         const offsetS = backgroundOffset % 1500;
@@ -31,14 +30,14 @@ export function renderBackground(context: CanvasRenderingContext2D, canvas: HTML
         const offsetC = (backgroundOffset * 0.2) % 1500;
 
         context.translate(-offsetC, 0);
-        context.fillStyle = backgroundPatternC;
+        context.fillStyle = cloudPattern;
         context.fillRect(0, 0, 1500 + canvas.width, canvas.height);
 
         context.restore();
         context.save();
 
         context.translate(-offsetM, 0);
-        context.fillStyle = backgroundPatternM;
+        context.fillStyle = mountainPattern;
         context.fillRect(0, 0, 1500 + canvas.width, canvas.height);
 
         context.restore();
@@ -46,11 +45,11 @@ export function renderBackground(context: CanvasRenderingContext2D, canvas: HTML
         context.save();
 
         context.translate(-offsetS, 0);
-        context.fillStyle = backgroundPatternS;
+        context.fillStyle = groundPattern;
         context.fillRect(0, 0, 1500 + canvas.width, canvas.height);
 
         context.restore();
 
-        backgroundOffset += scrollSpeed;
+        backgroundOffset += SCROLL_SPEED;
     }
 }
