@@ -246,15 +246,15 @@ function drawUI(gameEntities: GameEntities, score: number) {
 function drawPlayerUI(gameEntities: GameEntities) {
     contextUI.fillStyle = "white";
     contextUI.font = "24px 'starJedi'";
-    const lifeFullTexture = TextureMap.get("lifeFull")!;
-    const lifeEmptyTexture = TextureMap.get("lifeEmpty")!;
+    const lifeFullImage = TextureMap.get("life_full")!.getDefault().image;
+    const lifeEmptyImage = TextureMap.get("life_empty")!.getDefault().image;
     gameEntities.getPlayers().forEach((p: PlayerData, index: number) => {
         contextUI.fillText(`${p.username}`, 100 + index * 250, 20);
         for (let i = 0; i < PlayerData.BASE_HEALTH; i++) {
             if (i < p.health) {
-                context.drawImage(lifeFullImage, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
+                contextUI.drawImage(lifeFullImage, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
             } else {
-                context.drawImage(lifeEmptyImage, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
+                contextUI.drawImage(lifeEmptyImage, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
             }
         }
     });
