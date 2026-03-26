@@ -12,7 +12,7 @@ import {renderBackground} from "./background.ts";
 import type Hitbox from "../../server/src/domain/Hitbox.ts";
 import type Bonus from "../../server/src/domain/bonus/Bonus.ts";
 
-const DEBUG = true;
+const DEBUG = false;
 
 // region Global variables
 // server connection
@@ -197,22 +197,34 @@ function drawHitBox(gameEntities: GameEntities){
 
 function drawPlayers(players: PlayerData[]) {
     players.forEach((p: PlayerData) => {
-        const texture = TextureMap.get("player")!;
-        context.drawImage(texture, p.position.x, p.position.y);
+        const asset = TextureMap.get("player")!;
+        context.drawImage(asset.getTexture(p.look.direction)!.image, p.position.x, p.position.y);
     });
 }
 
 function drawEnnemies(enemies: Enemy[]) {
     enemies.forEach((e: Enemy) => {
-        const texture = TextureMap.get(e.texture)!;
-        context.drawImage(texture, e.position.x, e.position.y)
+        const asset = TextureMap.get(e.assetName);
+
+        if (!asset) {
+            console.error(`Missing Asset: "${e.assetName}"`);
+            return;
+        }
+
+        const texture = asset.getTexture(e.texture) || asset.getDefault();
+
+        if (texture) {
+            context.drawImage(texture.image, e.position.x, e.position.y);
+        } else {
+            console.error(`Asset "${e.assetName}" has no textures at all.`);
+        }
     });
 }
 
 function drawBullets(bullets: Projectile[]) {
     bullets.forEach((b: Projectile) => {
-        const texture = TextureMap.get("bullet")!;
-        context.drawImage(texture, b.position.x, b.position.y);
+        const asset = TextureMap.get("bullet")!;
+        context.drawImage(asset.getDefault().image, b.position.x, b.position.y);
     });
 }
 
@@ -224,15 +236,15 @@ function drawRoomCode() {
 function drawPlayerUI(gameEntities: GameEntities) {
     context.fillStyle = "white";
     context.font = "24px Arial";
-    const lifeFullTexture = TextureMap.get("lifeFull")!;
-    const lifeEmptyTexture = TextureMap.get("lifeEmpty")!;
+    const lifeFullImage = TextureMap.get("life_full")!.getDefault().image;
+    const lifeEmptyImage = TextureMap.get("life_empty")!.getDefault().image;
     gameEntities.getPlayers().forEach((p: PlayerData, index: number) => {
         context.fillText(`${p.username}`, 100 + index * 250, 20);
         for (let i = 0; i < PlayerData.BASE_HEALTH; i++) {
             if (i < p.health) {
-                context.drawImage(lifeFullTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
+                context.drawImage(lifeFullImage, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
             } else {
-                context.drawImage(lifeEmptyTexture, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
+                context.drawImage(lifeEmptyImage, 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65, 30);
             }
         }
     });

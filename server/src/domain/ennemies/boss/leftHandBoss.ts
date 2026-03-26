@@ -7,7 +7,8 @@ export default class leftHandBoss extends Enemy{
     static INFO = {dimensions: {width: 160, height: 220}, offset: {x: 20, y: 15}};
     static HP = 200;
     static DAMAGE = 3;
-    static TEXTURE = "bossHandLeft";
+    static ASSET = "boss_left_hand";
+    static DEFAULT_TEXTURE = "idle";
     static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
     static SHOOT_PROBABILITY = 0.01;
 
@@ -17,7 +18,8 @@ export default class leftHandBoss extends Enemy{
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(leftHandBoss.SPAWN_HEIGHT)-10),
             leftHandBoss.HP,
             leftHandBoss.DAMAGE,
-            leftHandBoss.TEXTURE,
+            leftHandBoss.ASSET,
+            leftHandBoss.DEFAULT_TEXTURE,
             [new DefaultBehavior()]
             );
     }

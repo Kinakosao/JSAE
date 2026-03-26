@@ -7,8 +7,9 @@ export class Plane extends Enemy {
 
     static DIMENSIONS = {dimensions: {width: 130, height: 30}, offset: {x: 15, y: 30}};
     static HP = 5;
-    static DAMAGE = 3;
-    static TEXTURE = "plane";
+    static DAMAGE = 1;
+    static ASSET = "plane";
+    static DEFAULT_TEXTURE = "plane-right";
     static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 300];
     isGoingLeft;
 
@@ -18,7 +19,8 @@ export class Plane extends Enemy {
             new Coordinates2D(ENEMY_SPAWN_X, Enemy.getASpawnHeight(Plane.SPAWN_HEIGHT)),
             Math.floor(Plane.HP*hpMultiplicator),
             Plane.DAMAGE,
-            Plane.TEXTURE,
+            Plane.ASSET,
+            Plane.DEFAULT_TEXTURE,
             [new PlaneBehavior()]
         );
         this.isGoingLeft = true;
@@ -30,11 +32,11 @@ export class Plane extends Enemy {
 
     goingLeft(): void {
         this.isGoingLeft = true;
-        this.texture = "plane";
+        this.texture = "left";
     }
 
     goingRight(): void {
         this.isGoingLeft = false;
-        this.texture = "plane-left";
+        this.texture = "right";
     }
 }

@@ -11,15 +11,17 @@ export default abstract class Enemy extends Entity {
 
     hp: number
     damage: number;
+    assetName: string;
     texture: string;
     projectiles: Projectile[];
     behaviorManager: BehaviorManager;
 
-    protected constructor(dimensionsInfo: Dimensions | DimensionsAndOffset, coordinates: Coordinates2D, hp: number, damage: number, texture: string, behaviors: AIBehavior[]) {
+    protected constructor(dimensionsInfo: Dimensions | DimensionsAndOffset, coordinates: Coordinates2D, hp: number, damage: number, assetName: string, defaultTexture: string, behaviors: AIBehavior[]) {
         super(dimensionsInfo, coordinates);
         this.hp = hp;
         this.damage = damage;
-        this.texture = texture;
+        this.assetName = assetName.toLowerCase();
+        this.texture = defaultTexture;
         this.projectiles = [];
         this.behaviorManager = new BehaviorManager(behaviors);
     }
