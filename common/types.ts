@@ -209,7 +209,7 @@ export class Look {
     static fromVector(vector: Vector): Look {
         const look = new Look();
         // Compute the angle in radians between 0 and 2 PI
-        const angle = Math.atan2(vector.y, vector.x) + Math.PI;
+        const angle = Math.atan2(vector.y, -vector.x) + Math.PI;
         // Map the angle to an index from 0 to 11 (30-degree increments)
         const index = Math.floor(angle / (Math.PI / 6)) % 12;
 
