@@ -299,9 +299,9 @@ loadAssets().then(() => {
 function stopGame() {
     Router.mainElement.innerHTML = `
         <div class="game-over-container">
-        <h1>PARTIE TERMINÉE</h1>
+        <h1>partie terminée</h1>
         <p>Veux-tu recommencer ?</p>
-        <button id="restart-btn" class="restart-button">RECOMMENCER</button>
+        <button id="restart-btn" class="restart-button">recommencer</button>
         </div>
         `;
     const restartBtn = document.querySelector("#restart-btn");

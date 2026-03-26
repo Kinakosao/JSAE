@@ -13,14 +13,12 @@ form label {
 }
 
 form label span {
-    font-size: 1.1rem;
     color: var(--accent);
     letter-spacing: 1px;
 }
 
 form label input {
     padding: 0.6rem 1rem;
-    font-size: 1rem;
     border-radius: 8px;
     border: 1px solid transparent;
     background: rgba(255, 255, 255, 0.08);
@@ -37,7 +35,6 @@ form label input:focus {
 
 form button {
     padding: 0.6rem 1.5rem;
-    font-size: 1rem;
     color: var(--text);
     background: var(--primary-bg);
     border: 1px solid var(--accent);
@@ -88,7 +85,6 @@ form button:active {
 }
 .popup-content button {
     padding: 0.6rem 1.5rem;
-    font-size: 1rem;
     color: var(--text);
     background: var(--primary-bg);
     border: 1px solid var(--accent);

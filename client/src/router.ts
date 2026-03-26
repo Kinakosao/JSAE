@@ -77,7 +77,7 @@ static initLogin(sendUsername: (pseudo: string) => void) {
     form.addEventListener("submit", (e) => {
         e.preventDefault()
 
-        const pseudo = input.value.trim()
+        const pseudo = input.value.trim().toLowerCase();
         if (!pseudo) return
 
         sessionStorage.setItem("pseudo", pseudo)
@@ -106,7 +106,7 @@ static initLogin(sendUsername: (pseudo: string) => void) {
     })
 
     confirmBtn.addEventListener("click", () => {
-        const code = codeInput.value.trim()
+        const code = codeInput.value.trim().toLowerCase();
 
         if (!code) {
             alert("Veuillez entrer un code de partie")
