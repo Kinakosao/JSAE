@@ -55,11 +55,14 @@ export default class Room {
     reset() {
         this.gameStop();
         this.gameEntities.reset();
-        this.gameStart();
         this.resetPlayers();
-        this.resetScore();
+
+        this.score = 0;
         this.deltaTime = 0;
+        this.hasBossSpawn = false;
         this.boss = new Boss();
+
+        this.gameStart();
     }
 
     join(player: PlayerData) {

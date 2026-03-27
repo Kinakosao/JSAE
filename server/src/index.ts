@@ -50,37 +50,31 @@ io.on('connection', socket => {
 
     // region Join
     socket.on('join_room', (roomCode: string) => {
+        const pID = clientToPlayer.get(socket.id);
+        if (pID === undefined) return;
+        const player = rooms.get(pID)?.getPlayerById(pID);
+        if (!player) return;
 
-        const p = getPlayerFromRooms(socket.id);
-        if (!p) return;
-
-        // leaves the old room
-        const oldRoom = rooms.get(p.id);
-        oldRoom?.leave(p.id);
-        rooms.delete(p.id);
-
-        // search for the new room
-        let newRoom: Room | undefined;
+        let targetRoom: Room | undefined;
         for (const room of rooms.values()) {
             if (room.code === roomCode) {
-                newRoom = room;
+                targetRoom = room;
                 break;
             }
         }
 
-        if (!newRoom) return socket.emit(
-            'connection_status',
-            {status: 'room_not_found', roomCode: roomCode}
-        );
+        if (!targetRoom) {
+            return socket.emit('connection_status', {status: 'room_not_found', roomCode});
+        }
 
-        newRoom.join(p);
-        rooms.set(p.id, newRoom);
+        if (rooms.get(pID) === targetRoom) return;
+
+        rooms.get(pID)?.leave(pID);
+        targetRoom.join(player);
+        rooms.set(pID, targetRoom);
 
         socket.join(roomCode);
-        socket.emit('connection_status', {
-            status: 'joined_room',
-            playerId: p.id.toString()
-        });
+        socket.emit('connection_status', { status: 'joined_room', playerId: pID.toString() });
     });
     // endregion
 

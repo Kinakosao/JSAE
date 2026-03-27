@@ -66,9 +66,7 @@ export default class Router {
     restartGame() {
         this.currentPath = "game";
         this.injector.displayCanvas();
-        this.injector.updateHeader(true); // Header stays in "logged in" state
-        // Note: Do NOT call navigate("game") here if navigate()
-        // triggers a check that might redirect to login.
+        this.injector.updateHeader(true);
     }
 
     gameOver(restartGame: () => void) {
@@ -112,9 +110,12 @@ export default class Router {
     loadPage(route: Route) {
         switch (route.path) {
             case 'game':
-                route.callAction();
                 this.resetGame();
-                this.injector.updateHeader(true);
+                this.restartGame();
+                requestAnimationFrame(() => {
+                    route.callAction();
+                    this.injector.updateHeader(true);
+                });
                 break;
             case 'login':
                 this.injector.updateHeader(false);

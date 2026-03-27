@@ -89,8 +89,14 @@ function initMouseListeners() {
 // region Game management
 function startGame() {
     canvasManager.refreshContexts();
-    socketManager.canvasManager = canvasManager;
 
+    if (!canvasManager.gameCanvas) {
+        console.error("Canvas not found! Retrying...");
+        setTimeout(startGame, 50);
+        return;
+    }
+
+    socketManager.canvasManager = canvasManager;
     initMouseListeners();
     initBackground(canvasManager.gameContext, TextureMap);
 

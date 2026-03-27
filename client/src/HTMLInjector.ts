@@ -22,7 +22,7 @@ export class HTMLInjector {
     }
 
     displayGameOver(): Promise<string> {
-        return fetch('/sub-html/game-over')
+        return fetch('/sub-html/game-over.html')
             .then(res => res.text());
     }
 
@@ -43,7 +43,7 @@ export class HTMLInjector {
         }
     }
     displayCredits() {
-        fetch('/sub-html/credits')
+        fetch('/sub-html/credits.html')
             .then(res => res.text())
             .then(html => {
                 this.injectIntoMain(html);
@@ -51,7 +51,7 @@ export class HTMLInjector {
     }
 
     displayLogin(storage: SessionStorage, router: Router, sendUsername: (username: string) => void) {
-        fetch('/sub-html/login')
+        fetch('/sub-html/login.html')
             .then(res => res.text())
             .then(html => {
                 this.injectIntoMain(html);
