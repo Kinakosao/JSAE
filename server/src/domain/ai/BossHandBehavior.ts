@@ -2,6 +2,7 @@ import { AIBehavior } from './AIBehavior.ts';
 import type { AIContext } from './AIContext.ts';
 import { Vector, Coordinates2D } from '../../../../common/types.ts';
 import Enemy from '../Enemy.ts';
+import PlayerData from '../PlayerData.ts';
 
 const HandState = {
 	IDLE: 0,
@@ -19,11 +20,11 @@ export default class BossHandBehavior extends AIBehavior {
 
 	chargeSpeed: number = 15;
 	returnSpeed: number = 8;
-	enragedSpeed: number = 12;
+	enragedSpeed: number = PlayerData.BASE_SPEED * 0.67;
 
 	idleTimer = 0;
 	chargeDelay = 100;
-	otherHand: Enemy | null = null;
+	otherHandDead: boolean;
 	constructor(initialPosition: Coordinates2D) {
 		super();
 		this.initialPosition = new Coordinates2D(
@@ -31,19 +32,16 @@ export default class BossHandBehavior extends AIBehavior {
 			initialPosition.y
 		);
 		this.idleTimer = Math.floor(Math.random() * 60);
+		this.otherHandDead = false;
 	}
 
-	setOtherHand(hand: Enemy) {
-		this.otherHand = hand;
+	deadOtherEnd() {
+		this.otherHandDead = true;
 	}
 
 	update(context: AIContext): void {
 		const owner = context.owner as Enemy;
-		if (
-			this.state !== HandState.ENRAGED &&
-			this.otherHand &&
-			this.otherHand.isDead
-		) {
+		if (this.state !== HandState.ENRAGED && this.otherHandDead) {
 			this.state = HandState.ENRAGED;
 		}
 

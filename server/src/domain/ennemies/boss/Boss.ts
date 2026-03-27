@@ -9,20 +9,18 @@ export default class Boss {
 	body: bodyBoss;
 	rightHand: rightHandBoss;
 	leftHand: leftHandBoss;
-
+	leftBehavior: BossHandBehavior;
+	rightBehavior: BossHandBehavior;
 	constructor() {
 		this.body = new bodyBoss();
 		this.leftHand = new leftHandBoss();
 		this.rightHand = new rightHandBoss();
 
-		const leftBehavior = new BossHandBehavior(this.leftHand.position);
-		const rightBehavior = new BossHandBehavior(this.rightHand.position);
+		this.leftBehavior = new BossHandBehavior(this.leftHand.position);
+		this.rightBehavior = new BossHandBehavior(this.rightHand.position);
 
-		leftBehavior.setOtherHand(this.rightHand);
-		rightBehavior.setOtherHand(this.leftHand);
-
-		this.leftHand.behaviorManager.setBehaviors([leftBehavior]);
-		this.rightHand.behaviorManager.setBehaviors([rightBehavior]);
+		this.leftHand.behaviorManager.setBehaviors([this.leftBehavior]);
+		this.rightHand.behaviorManager.setBehaviors([this.rightBehavior]);
 		this.body.behaviorManager.setBehaviors([
 			new BossBodyBehavior([this.leftHand, this.rightHand]),
 		]);
@@ -30,5 +28,22 @@ export default class Boss {
 
 	getParts(): Enemy[] {
 		return [this.body, this.leftHand, this.rightHand];
+	}
+
+	statusBossPart() {
+		if (
+			this.leftHand.isDead &&
+			!this.rightBehavior.otherHandDead &&
+			!this.rightHand.isDead
+		) {
+			this.rightBehavior.deadOtherEnd();
+		}
+		if (
+			this.rightHand.isDead &&
+			!this.leftBehavior.otherHandDead &&
+			!this.leftHand.isDead
+		) {
+			this.leftBehavior.deadOtherEnd();
+		}
 	}
 }
