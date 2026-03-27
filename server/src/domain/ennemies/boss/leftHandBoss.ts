@@ -7,14 +7,17 @@ import { Coordinates2D } from '../../../../../common/types.ts';
 import { DefaultBehavior } from '../../ai/DefaultBehavior.ts';
 import Enemy from '../../Enemy.ts';
 
-export default class leftHandBoss extends Enemy{
-    static INFO = {dimensions: {width: 160, height: 220}, offset: {x: 20, y: 15}};
-    static HP = 200;
-    static DAMAGE = 3;
-    static ASSET = "boss_left_hand";
-    static DEFAULT_TEXTURE = "idle";
-    static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
-    static SHOOT_PROBABILITY = 0.01;
+export default class leftHandBoss extends Enemy {
+	static INFO = {
+		dimensions: { width: 160, height: 220 },
+		offset: { x: 20, y: 15 },
+	};
+	static HP = 200;
+	static DAMAGE = 3;
+	static ASSET = 'boss_left_hand';
+	static DEFAULT_TEXTURE = 'idle';
+	static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
+	static SHOOT_PROBABILITY = 0.01;
 
 	constructor() {
 		super(
@@ -25,7 +28,8 @@ export default class leftHandBoss extends Enemy{
 			),
 			leftHandBoss.HP,
 			leftHandBoss.DAMAGE,
-			leftHandBoss.TEXTURE,
+			leftHandBoss.ASSET,
+			leftHandBoss.DEFAULT_TEXTURE,
 			[new DefaultBehavior()]
 		);
 	}

@@ -27,7 +27,8 @@ export default class rightHandBoss extends Enemy {
 			),
 			rightHandBoss.HP,
 			rightHandBoss.DAMAGE,
-			rightHandBoss.TEXTURE,
+			rightHandBoss.ASSET,
+			rightHandBoss.DEFAULT_TEXTURE,
 			[new DefaultBehavior()]
 		);
 	}
