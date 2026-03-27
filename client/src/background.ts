@@ -25,28 +25,27 @@ export function renderBackground(context: CanvasRenderingContext2D, canvas: HTML
     if (groundPattern && mountainPattern && cloudPattern) {
         context.save();
 
-        const offsetS = backgroundOffset % 1500;
-        const offsetM = (backgroundOffset * 0.5) % 1500;
-        const offsetC = (backgroundOffset * 0.2) % 1500;
+        const offsetS = backgroundOffset % canvas.width;
+        const offsetM = (backgroundOffset * 0.5) % canvas.width;
+        const offsetC = (backgroundOffset * 0.2) % canvas.width;
 
         context.translate(-offsetC, 0);
         context.fillStyle = cloudPattern;
-        context.fillRect(0, 0, 1500 + canvas.width, canvas.height);
+        context.fillRect(0, 0, canvas.width * 2, canvas.height);
 
         context.restore();
         context.save();
 
         context.translate(-offsetM, 0);
         context.fillStyle = mountainPattern;
-        context.fillRect(0, 0, 1500 + canvas.width, canvas.height);
+        context.fillRect(0, 0, canvas.width * 2, canvas.height);
 
         context.restore();
-        25
         context.save();
 
         context.translate(-offsetS, 0);
         context.fillStyle = groundPattern;
-        context.fillRect(0, 0, 1500 + canvas.width, canvas.height);
+        context.fillRect(0, 0, canvas.width * 2, canvas.height);
 
         context.restore();
 

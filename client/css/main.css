@@ -18,6 +18,10 @@
 body {
     margin: 0;
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     font-family: 'starJedi', serif;
     background-color: var(--main-bg);
     color: var(--text);
@@ -51,9 +55,14 @@ body button:active {
 
 
 header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 1rem;
     display: flex;
     flex-direction: row;
     align-items: center;
+    width: 100%;
     gap: 50px;
     background-color: var(--primary-bg);
     border-bottom: 3px solid var(--accent);

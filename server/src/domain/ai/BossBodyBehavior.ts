@@ -1,8 +1,8 @@
-import { AIBehavior } from './AIBehavior.ts';
-import type { AIContext } from './AIContext.ts';
-import { Vector, Coordinates2D, Look } from '../../../../common/types.ts';
+import {AIBehavior} from './AIBehavior.ts';
+import type {AIContext} from './AIContext.ts';
+import {Vector} from '../../../../common/types.ts';
 import Enemy from '../Enemy.ts';
-import { canvasDimensions, floorHeight } from '../../../../common/constant.ts';
+import {floorHeight, gameViewDimensions} from '../../../../common/constant.ts';
 import Projectile from '../Projectile.ts';
 
 export default class BossBodyBehavior extends AIBehavior {
@@ -51,7 +51,7 @@ export default class BossBodyBehavior extends AIBehavior {
 			owner.applyVector(new Vector(0, this.verticalSpeed));
 			if (
 				owner.position.y >=
-				canvasDimensions.height - floorHeight - owner.dimensions.height - 50
+				gameViewDimensions.height - floorHeight - owner.dimensions.height - 50
 			) {
 				this.goingUp = true;
 			}

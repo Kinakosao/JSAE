@@ -256,6 +256,10 @@ export class GameEntities {
         return this.players;
     }
 
+    getPlayersAlive() {
+        return this.players.filter(player => !player.isDead);
+    }
+
     getEnemies() {
         return this.enemies;
     }

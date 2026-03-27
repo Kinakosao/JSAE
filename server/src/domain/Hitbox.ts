@@ -6,16 +6,28 @@ interface HitboxInterface {
     offset?: Coordinates;
 }
 
-export default class Hitbox implements HitboxInterface{
+export interface RectInterface {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
+export default class Hitbox implements HitboxInterface {
     position: Coordinates2D;
     dimensions: Dimensions;
     offset?: Coordinates;
 
-    constructor(origin: Coordinates2D, dimensions: Dimensions, offset?: Coordinates) {
+    constructor(origin: Coordinates2D, dimensions: Dimensions, offset?: Coordinates, applyOffset:boolean = true) {
         this.position = origin;
         this.dimensions = dimensions;
         this.offset = offset;
-        this.applyOffset();
+        if (applyOffset)
+            this.applyOffset();
+    }
+
+    static fromObject(hitbox: HitboxInterface): Hitbox {
+        return new Hitbox(Coordinates2D.fromCoordinates(hitbox.position), hitbox.dimensions, hitbox.offset, false);
     }
 
     isColliding(other: Hitbox): boolean {
@@ -23,15 +35,21 @@ export default class Hitbox implements HitboxInterface{
 
         collision = this.isInside(other.getTopLeft()) || other.isInside(this.getTopLeft());
         // early return to preserve performance
-        if (collision) { return true; }
+        if (collision) {
+            return true;
+        }
 
         collision = this.isInside(other.getTopRight()) || other.isInside(this.getTopRight());
         // early return to preserve performance
-        if (collision) { return true; }
+        if (collision) {
+            return true;
+        }
 
         collision = this.isInside(other.getBottomLeft()) || other.isInside(this.getBottomLeft());
         // early return to preserve performance
-        if (collision) { return true; }
+        if (collision) {
+            return true;
+        }
 
         collision = this.isInside(other.getBottomRight()) || other.isInside(this.getBottomRight());
 
@@ -46,7 +64,10 @@ export default class Hitbox implements HitboxInterface{
     }
 
     getCenter(): Coordinates2D {
-        return new Coordinates2D(this.position.x + this.dimensions.width / 2 + (this.offset?.x || 0), this.position.y + this.dimensions.height / 2 + (this.offset?.y || 0));
+        return new Coordinates2D(
+            this.position.x + this.dimensions.width / 2,
+            this.position.y + this.dimensions.height / 2
+        );
     }
 
     getTopLeft(): Coordinates2D {
@@ -68,6 +89,10 @@ export default class Hitbox implements HitboxInterface{
     relocate(newOrigin: Coordinates): void {
         this.position = Coordinates2D.fromCoordinates(newOrigin);
         this.applyOffset();
+    }
+
+    toRect(): RectInterface {
+        return {x: this.position.x, y: this.position.y, w: this.dimensions.width, h: this.dimensions.height}
     }
 
     private applyOffset(): void {

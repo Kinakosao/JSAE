@@ -5,7 +5,7 @@ export const uiDimensions = {width: 1280, height: 1000}
 export const floorHeight = 60;
 export const gameSpeed = 50;
 export const serverPort = 6767;
-export const serverHost = "http://172.18.48.198";
+export const serverHost = "http://localhost";
 export const KEYS = ["z", "s", "q", "d"];
 export const enemySizes: Map<string, Dimensions> = new Map<string, Dimensions>();
 enemySizes.set("avion", {height: 100, width: 100});

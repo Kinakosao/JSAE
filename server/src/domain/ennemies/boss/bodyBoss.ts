@@ -4,7 +4,7 @@ import {DefaultBehavior} from "../../ai/DefaultBehavior.ts";
 import Enemy from "../../Enemy.ts";
 
 export default class bodyBoss extends Enemy{
-    static INFO = {dimensions: {width: 160, height: 220}, offset: {x: 20, y: 15}};
+    static INFO = {dimensions: {width: 120, height: 260}, offset: {x: 30, y: 30}};
     static HP = 500;
     static DAMAGE = 10;
     static ASSET = "boss";
@@ -25,5 +25,6 @@ export default class bodyBoss extends Enemy{
 			bodyBoss.DEFAULT_TEXTURE,
 			[new DefaultBehavior()]
 		);
+		this.relocateHitbox();
 	}
 }

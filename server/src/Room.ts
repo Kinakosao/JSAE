@@ -118,7 +118,7 @@ export default class Room {
         if (this.deltaTime >= 60 && this.deltaTime < 61) {
             this.gameLoops.get('spawn')?.disable();
         }
-        if (this.deltaTime >= 90 && !this.hasBossSpawn) {
+        if (this.deltaTime >= 0 && !this.hasBossSpawn) {
             this.spawnBoss();
         }
         if (this.hasBossSpawn && this.gameEntities.enemies.length === 0) {
