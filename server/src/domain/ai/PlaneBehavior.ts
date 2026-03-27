@@ -1,8 +1,8 @@
 import {AIBehavior} from "./AIBehavior.ts";
-import type { AIContext } from "./AIContext.ts";
+import type {AIContext} from "./AIContext.ts";
 import AIAction from "./AIAction.ts";
 import {Vector} from "../../../../common/types.ts";
-import {canvasDimensions, SCROLL_SPEED} from "../../../../common/constant.ts";
+import {gameViewDimensions, SCROLL_SPEED} from "../../../../common/constant.ts";
 import Projectile from "../Projectile.ts";
 import type {Plane} from "../ennemies/Plane.ts";
 
@@ -48,7 +48,7 @@ export default class PlaneBehavior extends AIBehavior {
     }
 
     private isToCloseToRightEdge(owner: any): boolean {
-        return owner.position.x >= canvasDimensions.width - owner.dimensions.width;
+        return owner.position.x >= gameViewDimensions.width - owner.dimensions.width;
     }
 
     private isTooCloseToLeftEdge(owner: any): boolean {

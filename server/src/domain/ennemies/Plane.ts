@@ -1,6 +1,6 @@
 import Enemy from "../Enemy.ts";
 import {Coordinates2D} from "../../../../common/types.ts";
-import {canvasDimensions, ENEMY_SPAWN_X, floorHeight} from "../../../../common/constant.ts";
+import {ENEMY_SPAWN_X, floorHeight, gameViewDimensions} from "../../../../common/constant.ts";
 import PlaneBehavior from "../ai/PlaneBehavior.ts";
 
 export class Plane extends Enemy {
@@ -10,7 +10,7 @@ export class Plane extends Enemy {
     static DAMAGE = 1;
     static ASSET = "plane";
     static DEFAULT_TEXTURE = "plane-right";
-    static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 300];
+    static SPAWN_HEIGHT = [50, gameViewDimensions.height - floorHeight - 300];
     isGoingLeft;
 
     constructor(hpMultiplicator:number) {

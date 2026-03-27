@@ -1,6 +1,6 @@
 import Enemy from "../Enemy.ts";
 import {Coordinates2D} from "../../../../common/types.ts";
-import {canvasDimensions, ENEMY_SPAWN_X, floorHeight} from "../../../../common/constant.ts";
+import {ENEMY_SPAWN_X, floorHeight, gameViewDimensions} from "../../../../common/constant.ts";
 import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 
 export class Bipede extends Enemy {
@@ -11,8 +11,8 @@ export class Bipede extends Enemy {
     static ASSET = "bipede";
     static DEFAULT_TEXTURE = "idle";
     static SPAWN_HEIGHT = [
-        canvasDimensions.height - floorHeight - Bipede.INFO.dimensions.height - Bipede.INFO.offset.y * 2,
-        canvasDimensions.height - floorHeight - Bipede.INFO.dimensions.height - Bipede.INFO.offset.y * 1.5
+        gameViewDimensions.height - floorHeight - Bipede.INFO.dimensions.height - Bipede.INFO.offset.y * 2,
+        gameViewDimensions.height - floorHeight - Bipede.INFO.dimensions.height - Bipede.INFO.offset.y * 1.5
     ];
     static SHOOT_PROBABILITY = 0.05;
 

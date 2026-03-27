@@ -1,7 +1,7 @@
 import * as http from "node:http";
 import {Server as IOServer} from "socket.io";
 import PlayerData from "./domain/PlayerData.ts";
-import {type Coordinates, GameEntities} from "../../common/types.ts";
+import {GameEntities, Look} from "../../common/types.ts";
 import {serverPort} from "../../common/constant.ts";
 import Room from "./Room.ts";
 
@@ -104,23 +104,24 @@ io.on('connection', socket => {
 
     socket.on('shoot_update', (isShooting) => {
         const p = getPlayerFromRooms(socket.id);
-        if (p && !p.isDead) {
-            p.shoots = isShooting;
-        }
+        if (!p || p.isDead) return;
+        p.shoots = isShooting;
     })
     // endregion
 
     // region Player update when the mouse is moved
-    socket.on('mouse_update', (target?: Coordinates) => {
+    socket.on('mouse_update', ({follow, target} = {}) => {
+
         const p = getPlayerFromRooms(socket.id);
-        if (p && !p.isDead) {
-            if (target) {
-                p.mouseTarget = target!;
-            } else {
-                p.mouseTarget = p.position;
-            }
+        if (!p || p.isDead) return;
+
+        p.mouseTarget = target ?? null;
+        p.look = Look.fromMouse(p.getHitboxCenter(), p.mouseTarget);
+
+        if (follow !== undefined) {
+            p.isMovingToTarget = follow;
         }
-    })
+    });
     // endregion
 
     // region Game state reinitialization

@@ -1,6 +1,6 @@
 import Enemy from "../Enemy.ts";
 import {Coordinates2D} from "../../../../common/types.ts";
-import {canvasDimensions, ENEMY_SPAWN_X, floorHeight} from "../../../../common/constant.ts";
+import {ENEMY_SPAWN_X, floorHeight, gameViewDimensions} from "../../../../common/constant.ts";
 import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 
 export class Heli extends Enemy {
@@ -10,7 +10,7 @@ export class Heli extends Enemy {
     static DAMAGE = 1;
     static ASSET = "heli";
     static DEFAULT_TEXTURE = "idle";
-    static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
+    static SPAWN_HEIGHT = [50, gameViewDimensions.height - floorHeight - 100];
     static SHOOT_PROBABILITY = 0.03;
 
     constructor(hpMultiplicator:number) {

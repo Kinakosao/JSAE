@@ -1,8 +1,9 @@
-import {canvasDimensions, floorHeight} from "./constant.ts";
+import {floorHeight, gameViewDimensions} from "./constant.ts";
 import type PlayerData from "../server/src/domain/PlayerData.ts";
 import type Projectile from "../server/src/domain/Projectile.ts";
 import type Enemy from "../server/src/domain/Enemy.ts";
 import type Bonus from "../server/src/domain/bonus/Bonus.ts";
+import {Cursor} from "../server/src/domain/Cursor.ts";
 
 export interface Coordinates {
     x: number;
@@ -40,8 +41,8 @@ export class Coordinates2D implements Coordinates {
         if (isClamped) {
             if (this.x + vector.x <= 0) {
                 this.x = 1;
-            } else if (this.x + vector.x > canvasDimensions.width - imageSize.width) {
-                this.x = canvasDimensions.width - imageSize.width;
+            } else if (this.x + vector.x > gameViewDimensions.width - imageSize.width) {
+                this.x = gameViewDimensions.width - imageSize.width;
             } else {
                 this.x += vector.x;
             }
@@ -52,7 +53,7 @@ export class Coordinates2D implements Coordinates {
 
     applyVectorVertically(vector: Vector, imageSize: Dimensions): void {
         // down
-        if (vector.y > 0 && this.y < canvasDimensions.height - imageSize.height - floorHeight)
+        if (vector.y > 0 && this.y < gameViewDimensions.height - imageSize.height - floorHeight)
             this.y += vector.y;
         // up
         else if (vector.y < 0 && this.y > 0)
@@ -159,6 +160,10 @@ export class Vector implements Coordinates {
                 return new Vector(1, 1);
         }
     }
+
+    isNull(): boolean {
+        return this.x === 0 && this.y === 0;
+    }
 }
 
 export type Dimensions = {
@@ -216,6 +221,12 @@ export class Look {
         look.direction = Look.directionArray[index];
         return look;
     }
+
+    static fromMouse(origin: Coordinates, target: Coordinates | null) {
+        if (target == null) return new Look();
+        const vector = new Vector(target.x - origin.x, target.y - origin.y);
+        return Look.fromVector(vector);
+    }
 }
 
 export class GameEntities {
@@ -223,6 +234,7 @@ export class GameEntities {
     enemies: Enemy[];
     bullets: Projectile[];
     bonus: Bonus[];
+    cursor: Cursor;
 
     constructor(gameEntities?: GameEntities) {
         if (gameEntities) {
@@ -230,11 +242,13 @@ export class GameEntities {
             this.enemies = gameEntities.enemies;
             this.bullets = gameEntities.bullets;
             this.bonus = gameEntities.bonus;
+            this.cursor = gameEntities.cursor;
         } else {
             this.players = [];
             this.enemies = [];
             this.bullets = [];
             this.bonus = [];
+            this.cursor = new Cursor();
         }
     }
 
@@ -254,6 +268,10 @@ export class GameEntities {
         return this.bonus;
     }
 
+    getCursor(): Cursor {
+        return this.cursor;
+    }
+
     addPlayer(player: PlayerData) {
         this.players.push(player);
     }
@@ -268,6 +286,10 @@ export class GameEntities {
 
     addBonus(bonus: Bonus) {
         this.bonus.push(bonus)
+    }
+
+    setCursor(position: Coordinates) {
+        this.cursor.setCoordinates(position);
     }
 
     removePlayer(pID: number) {
@@ -289,6 +311,7 @@ export class GameEntities {
             p.reset();
         });
         this.bonus = [];
+        this.cursor = new Cursor();
     }
 
     getPlayerCount() {
@@ -309,7 +332,7 @@ export class GameEntities {
         this.players.forEach(player => player.reset());
     }
 
-    resetAllEnemie() {
+    resetEnemies() {
         this.enemies = [];
     }
 }

@@ -1,4 +1,4 @@
-import {Coordinates2D, type Coordinates, type Dimensions} from "../../../../common/types.ts";
+import {type Coordinates, Coordinates2D, type Dimensions} from "../../../../common/types.ts";
 import type {AIBehavior} from "../ai/AIBehavior.ts";
 import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 import Entity from "../Entity.ts";
@@ -29,16 +29,20 @@ export default abstract class Bonus extends Entity {
 
     move(players: PlayerData[], deltaTime: number) {
         if (this.isDead) return;
-        this.behavior.update({owner: this, players, deltaTime});
+        const context = {owner: this, players, deltaTime};
+        this.behavior.update(context);
     }
 
     checkCollision(player: PlayerData[]) {
         player.forEach((p) => {
             if (p.isColliding(this)) {
                 p.addBonus(this);
-                this.applyBonus(p);
                 this.destroy();
             }
         });
+    }
+
+    isOver() {
+        return this.duration <= 0;
     }
 }

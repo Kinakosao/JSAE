@@ -46,7 +46,7 @@ export default class Hitbox implements HitboxInterface{
     }
 
     getCenter(): Coordinates2D {
-        return new Coordinates2D(this.position.x + this.dimensions.width / 2, this.position.y + this.dimensions.height / 2);
+        return new Coordinates2D(this.position.x + this.dimensions.width / 2 + (this.offset?.x || 0), this.position.y + this.dimensions.height / 2 + (this.offset?.y || 0));
     }
 
     getTopLeft(): Coordinates2D {

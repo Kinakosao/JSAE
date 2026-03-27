@@ -1,452 +1,438 @@
-import type PlayerData from './domain/PlayerData.ts';
-import Enemy from './domain/Enemy.ts';
-import Projectile from './domain/Projectile.ts';
-import { GameLoop } from './domain/GameLoop.ts';
-import { canvasDimensions, floorHeight } from '../../common/constant.ts';
-import {
-	type Coordinates,
-	Coordinates2D,
-	type Dimensions,
-	GameEntities,
-	Vector,
-} from '../../common/types.ts';
-import type Entity from './domain/Entity.ts';
-import { ENEMY_TYPES } from '../../common/EnemyConstructor.ts';
-import Boss from './domain/ennemies/boss/Boss.ts';
-import type { DifficultyLevel } from './domain/Difficulty.ts';
-import Difficulty from './domain/Difficulty.ts';
+import type PlayerData from "./domain/PlayerData.ts";
+import Enemy from "./domain/Enemy.ts";
+import Projectile from "./domain/Projectile.ts";
+import {GameLoop} from "./domain/GameLoop.ts";
+import {floorHeight, gameViewDimensions} from "../../common/constant.ts";
+import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
+import type Entity from "./domain/Entity.ts";
+import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
+import Boss from "./domain/ennemies/boss/Boss.ts";
+import type {DifficultyLevel} from "./domain/Difficulty.ts";
+import Difficulty from "./domain/Difficulty.ts";
 import fs from 'fs';
 
 const MAX_PLAYERS = 1000;
 const BASE_SPAWN_TIME = 2000;
 const INTERVAL = 1000 / 30;
 export default class Room {
-	static ID = 1;
-	id: number;
-	code: string;
-	gameEntities: GameEntities;
-	maxPlayers: number;
-	score: number;
-	gameLoops: Map<string, GameLoop>;
-	sendUpdate: (
-		gameEntity: GameEntities,
-		roomName: string,
-		isGameOver: boolean,
-		deltaTime: number
-	) => void;
-	hasBossSpawn: boolean;
-	difficulty: Difficulty | undefined;
-	deltaTime: number;
-	counter: number;
-	actualInterval: number;
-	multSpawnRate: number;
-	boss: Boss;
+    static ID = 1;
+    id: number;
+    code: string;
+    gameEntities: GameEntities;
+    maxPlayers: number;
+    score: number;
+    gameLoops: Map<string, GameLoop>;
+    sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void;
+    hasBossSpawn: boolean;
+    difficulty: Difficulty | undefined;
+    deltaTime: number;
+    counter: number;
+    actualInterval: number;
+    multSpawnRate: number;
+    boss: Boss;
 
-	constructor(
-		player: PlayerData,
-		sendUpdate: (
-			gameEntity: GameEntities,
-			roomName: string,
-			isGameOver: boolean,
-			deltaTime: number
-		) => void
-	) {
-		this.id = Room.ID++;
-		this.code = Room.generateCode();
-		this.maxPlayers = MAX_PLAYERS;
-		this.gameEntities = new GameEntities();
-		this.join(player);
-		this.gameLoops = new Map();
-		this.initGameLoops();
-		this.setDifficulty('HARDCORE');
-		this.gameStart();
-		this.sendUpdate = sendUpdate;
-		this.hasBossSpawn = false;
-		this.score = 0;
-		this.deltaTime = 0;
-		this.counter = 0;
-		this.actualInterval = BASE_SPAWN_TIME / this.difficulty?.spawnRate!;
-		this.multSpawnRate = this.difficulty?.spawnRate!;
-		this.boss = new Boss();
-	}
+    constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void) {
+        this.id = Room.ID++;
+        this.code = Room.generateCode();
+        this.maxPlayers = MAX_PLAYERS;
+        this.gameEntities = new GameEntities();
+        this.join(player);
+        this.gameLoops = new Map();
+        this.initGameLoops();
+        this.setDifficulty("HARDCORE");
+        this.gameStart();
+        this.sendUpdate = sendUpdate;
+        this.hasBossSpawn = false;
+        this.score = 0;
+        this.deltaTime = 0;
+        this.counter = 0;
+        this.actualInterval = BASE_SPAWN_TIME / this.difficulty?.spawnRate!;
+        this.multSpawnRate = this.difficulty?.spawnRate!;
+        this.boss = new Boss();
+    }
 
-	// region Room management
-	reset() {
-		this.gameStop();
-		this.gameEntities.reset();
-		this.gameStart();
-		this.resetPlayers();
-		this.resetScore();
-		this.deltaTime = 0;
-		this.boss=new Boss();
-	}
+    // region Room management
+    reset() {
+        this.gameStop();
+        this.gameEntities.reset();
+        this.gameStart();
+        this.resetPlayers();
+        this.resetScore();
+        this.deltaTime = 0;
+        this.boss = new Boss();
+    }
 
-	join(player: PlayerData) {
-		if (this.gameEntities.getPlayerCount() >= this.maxPlayers) {
-			return false;
-		}
-		this.gameEntities.addPlayer(player);
-		return true;
-	}
+    join(player: PlayerData) {
+        if (this.gameEntities.getPlayerCount() >= this.maxPlayers) {
+            return false;
+        }
+        this.gameEntities.addPlayer(player);
+        return true;
+    }
 
-	leave(pID: number) {
-		this.gameEntities.removePlayer(pID);
-	}
+    leave(pID: number) {
+        this.gameEntities.removePlayer(pID);
+    }
 
     static generateCode() {
         return Math.random().toString(36).substring(2, 6).toLowerCase();
     }
 
-	private resetPlayers() {
-		this.gameEntities.resetPlayers();
-	}
-	// endregion
+    private resetPlayers() {
+        this.gameEntities.resetPlayers();
+    }
 
-	// region Game loop
-	gameStop() {
-		this.gameLoops.forEach(loop => loop.disable());
-	}
+    // endregion
 
-	gameStart() {
-		this.gameLoops.forEach(loop => loop.enable());
-	}
+    // region Game loop
+    gameStop() {
+        this.gameLoops.forEach(loop => loop.disable());
+    }
 
-	gameReset() {
-		this.gameLoops.forEach(loop => loop.reset());
-		this.resetPlayers();
-	}
+    gameStart() {
+        this.gameLoops.forEach(loop => loop.enable());
+    }
 
-	private initGameLoops() {
-		this.gameLoops.set(
-			'main',
-			new GameLoop(INTERVAL, this.gameUpdate.bind(this))
-		);
-		this.gameLoops.set(
-			'spawn',
-			new GameLoop(this.actualInterval, this.spawnEnemies.bind(this))
-		);
-		this.gameLoops.set(
-			'changeRate',
-			new GameLoop(10000, this.changeSpawnRateLoop.bind(this))
-		);
-	}
-	private changeSpawnRateLoop(): void {
-		if (
-			this.actualInterval >= 700 / this.multSpawnRate &&
-			this.actualInterval - 100 >= 700 / this.multSpawnRate &&
-			!this.hasBossSpawn
-		) {
-			this.actualInterval -= 100 / this.multSpawnRate;
-			this.gameLoops.get('spawn')?.setInterval(this.actualInterval);
-		}
-	}
+    gameReset() {
+        this.gameLoops.forEach(loop => loop.reset());
+        this.resetPlayers();
+    }
 
-	gameUpdate(): void {
-		this.deltaTime += INTERVAL / 1000;
-		this.counter += INTERVAL / 1000;
-		if (this.deltaTime >= 60 && this.deltaTime < 61) {
-			this.gameLoops.get('spawn')?.disable();
-		}
-		if (this.deltaTime >= 90 && !this.hasBossSpawn) {
-			this.spawnBoss();
-		}
-		if (this.hasBossSpawn && this.gameEntities.enemies.length === 0) {
-			this.gameLoops.get('spawn')?.enable();
-		}
-		if (this.areAllPlayersDead()) {
-			this.gameStop();
-			this.saveJSON();
-			this.clearJSON();
-			this.sendUpdate(this.gameEntities, this.code, true, this.deltaTime);
-			return;
-		}
-		this.handlePlayers();
-		this.handleBullets();
-		this.handleEnnemies();
-		this.handleBonus();
-		this.gameEntities.clearDead();
-		this.addScore(1);
-		this.boss.statusBossPart();
-		this.sendUpdate(this.gameEntities, this.code, false, this.deltaTime);
-	}
+    private initGameLoops() {
+        this.gameLoops.set("main", new GameLoop(INTERVAL, this.gameUpdate.bind(this)));
+        this.gameLoops.set("spawn", new GameLoop(this.actualInterval, this.spawnEnemies.bind(this)));
+        this.gameLoops.set("changeRate", new GameLoop(10000, this.changeSpawnRateLoop.bind(this)));
+    }
 
-	handleBonus() {
-		const bonusList = this.gameEntities.bonus;
-		bonusList.forEach(b => {
-			b.move(this.gameEntities.getPlayers(), 0);
-			b.checkCollision(this.gameEntities.getPlayers());
-			if (b.position.x <= 0) {
-				b.destroy();
-				return;
-			}
-		});
-	}
+    private changeSpawnRateLoop(): void {
+        if (this.actualInterval >= (700 / this.multSpawnRate) && this.actualInterval - 100 >= (700 / this.multSpawnRate) && !this.hasBossSpawn) {
+            this.actualInterval -= 100 / this.multSpawnRate;
+            this.gameLoops.get("spawn")?.setInterval(this.actualInterval);
+        }
 
-	spawnEnemies() {
-		const index: number = this.getRandomInt(ENEMY_TYPES.length);
-		const enemies = this.gameEntities.getEnemies();
-		const enemy = new ENEMY_TYPES[index](this.difficulty?.hpMultiplicator);
-		enemies.push(enemy);
-	}
+    }
 
-	spawnBoss() {
-		this.gameLoops.get('spawn')?.disable();
-		this.hasBossSpawn = true;
-		this.gameEntities.resetAllEnemie();
-		this.boss.getParts().forEach(part => {
-			console.log(part);
-			this.gameEntities.addEnemy(part);
-		});
-	}
+    gameUpdate(): void {
+        this.deltaTime += INTERVAL / 1000;
+        this.counter += INTERVAL / 1000;
+        if (this.deltaTime >= 60 && this.deltaTime < 61) {
+            this.gameLoops.get('spawn')?.disable();
+        }
+        if (this.deltaTime >= 90 && !this.hasBossSpawn) {
+            this.spawnBoss();
+        }
+        if (this.hasBossSpawn && this.gameEntities.enemies.length === 0) {
+            this.gameLoops.get('spawn')?.enable();
+        }
+        if (this.areAllPlayersDead()) {
+            this.gameStop();
+            this.saveJSON();
+            this.clearJSON();
+            this.sendUpdate(this.gameEntities, this.code, true, this.deltaTime);
+            return;
+        }
+        this.handleCursor();
+        this.handlePlayers();
+        this.handleBullets();
+        this.handleEnnemies();
+        this.handleBonus();
+        this.gameEntities.clearDead();
+        this.addScore(1);
+        this.boss.statusBossPart();
+        this.sendUpdate(this.gameEntities, this.code, false, this.deltaTime);
+    }
 
-	// endregion
 
-	// region Handlers
-	private handleBullets() {
-		const bullets: Projectile[] = this.gameEntities.getBullets();
-		bullets.forEach(bullet => {
-			this.handleBulletNewState(bullet);
-			this.handleBulletCollisions(bullet, bullets);
-		});
-	}
+    spawnEnemies() {
+        const index: number = this.getRandomInt(ENEMY_TYPES.length);
+        const enemies = this.gameEntities.getEnemies();
+        const enemy = new ENEMY_TYPES[index](this.difficulty?.hpMultiplicator);
+        enemies.push(enemy);
+    }
 
-	private handleBulletNewState(bullet: Projectile) {
-		bullet.applyVector();
-		if (this.isTouchingABorder(bullet.position, bullet.dimensions)) {
-			bullet.destroy();
-		}
-	}
+    spawnBoss() {
+        this.gameLoops.get('spawn')?.disable();
+        this.hasBossSpawn = true;
+        this.gameEntities.resetEnemies();
+        this.boss.getParts().forEach(part => {
+            console.log(part);
+            this.gameEntities.addEnemy(part);
+        });
+    }
 
-	private handleBulletCollisions(bullet: Projectile, bullets: Projectile[]) {
-		if (bullet.isFriendly) {
-			bullets.forEach((other: Projectile) => {
-				if (!other.isFriendly && bullet.isColliding(other)) {
-					other.destroy();
-					bullet.destroy();
-				}
-			});
-		}
-	}
+    // endregion
 
-	private handlePlayers() {
-		const players: PlayerData[] = this.gameEntities.getPlayers();
-		players.forEach(p => {
-			if (p.hasMouseTarget()) {
-				p.direction = this.getDirection(p.getCenter(), p.mouseTarget);
-				p.moveToCursor();
-			} else if (p.hasKeyboardDirection()) {
-				p.move();
-			} else {
-				p.inertia();
-			}
-			if (p.shoots) {
-				if (p.cooldownIsOver()) {
-					this.gameEntities.addBullet(
-						new Projectile(
-							p.getGunPosition(),
-							Vector.fromLook(p.look),
-							p.baseDamage,
-							true
-						)
-					);
-					p.resetCooldown();
-				} else {
-					p.decreaseCooldown();
-				}
-			} else {
-				p.disableCooldown();
-			}
-			this.gameEntities.getBullets().forEach((bullet: Projectile) => {
-				if (!bullet.isFriendly && bullet.isColliding(p)) {
-					p.applyDamage(bullet.damage);
-					bullet.destroy();
-				}
-			});
-		});
-	}
+    // region Handlers
+    private handleBullets() {
+        const bullets: Projectile[] = this.gameEntities.getBullets();
+        bullets.forEach(bullet => {
+            this.handleBulletNewState(bullet);
+            this.handleBulletCollisions(bullet, bullets);
+        });
+    }
 
-	private handleEnnemies() {
-		const enemies = this.gameEntities.getEnemies();
+    private handleBulletNewState(bullet: Projectile) {
+        bullet.applyVector();
+        if (this.isTouchingABorder(bullet.position, bullet.dimensions)) {
+            bullet.destroy();
+        }
+    }
 
-		enemies.forEach((e: Enemy) => {
-			// if an enemy is not visible anymore, destroy it
-			if (e.position.x <= -e.dimensions.width * 2) {
-				e.destroy();
-				return;
-			}
+    private handleBulletCollisions(bullet: Projectile, bullets: Projectile[]) {
+        if (bullet.isFriendly) {
+            bullets.forEach((other: Projectile) => {
+                if (!other.isFriendly && bullet.isColliding(other)) {
+                    other.destroy();
+                    bullet.destroy();
+                }
+            });
+        }
+    }
 
-			e.applyBehavior(0, this.gameEntities.getPlayers());
-			this.checkCollisions(e);
+    private handlePlayers() {
+        const players: PlayerData[] = this.gameEntities.getPlayers();
+        players.forEach(p => {
+            if (p.hasMouseTarget())
+                p.direction = this.getDirection(p.getHitboxCenter(), p.mouseTarget!);
 
-			const bullets = this.gameEntities.getBullets();
-			e.projectiles.forEach((bullet: Projectile) => {
-				bullets.push(bullet);
-			});
-			e.clearProjectiles();
-		});
-		return;
-	}
-	// endregion
+            if (p.isMovingToTarget)
+                p.moveToCursor();
+            else if (p.hasKeyboardDirection())
+                p.move();
+            else
+                p.inertia();
 
-	// region Helper functions
-	private isTouchingABorder(position: Coordinates, dimensions: Dimensions) {
-		const tolerance = 10;
-		return (
-			position.x <= tolerance ||
-			position.x >= canvasDimensions.width - dimensions.width - tolerance ||
-			position.y <= tolerance ||
-			position.y >=
-				canvasDimensions.height - floorHeight - dimensions.height - tolerance
-		);
-	}
+            if (p.shoots) {
+                if (p.cooldownIsOver()) {
+                    this.gameEntities.addBullet(
+                        new Projectile(
+                            p.getGunPosition(),
+                            Vector.fromLook(p.look),
+                            p.baseDamage,
+                            true
+                        )
+                    );
+                    p.resetCooldown();
+                } else {
+                    p.decreaseCooldown();
+                }
+            } else {
+                p.disableCooldown();
+            }
+            this.gameEntities.getBullets().forEach((bullet: Projectile) => {
+                if (!bullet.isFriendly && bullet.isColliding(p)) {
+                    p.applyDamage(bullet.damage);
+                    bullet.destroy();
+                }
+            });
+            p.ensurePositionIsNotNull();
+        });
+    }
 
-	getPlayerById(id: number): PlayerData | undefined {
-		return this.gameEntities.getPlayerById(id);
-	}
+    private handleEnnemies() {
+        const enemies = this.gameEntities.getEnemies();
 
-	private getRandomInt(max: number) {
-		return Math.floor(Math.random() * max);
-	}
+        enemies.forEach((e: Enemy) => {
+            // if an enemy is not visible anymore, destroy it
+            if (e.position.x <= -e.dimensions.width * 2) {
+                e.destroy();
+                return;
+            }
 
-	private getDirection(position: Coordinates, target: Coordinates): Vector {
-		const x = target.x - position.x;
-		const y = target.y - position.y;
-		return new Vector(x, y).normalize();
-	}
+            e.applyBehavior(0, this.gameEntities.getPlayers());
+            this.checkCollisions(e);
 
-	private checkCollisions(enemy: Enemy) {
-		const entities: Entity[] = this.retrieveNearestEntities(enemy);
-		entities.forEach((entity: Entity) => {
-			if (enemy.isColliding(entity)) {
-				enemy.applyCollision(entity);
-				if (enemy.isDead) {
-					this.addScore(250);
-					const bonus = enemy.spawnBonus();
-					if (bonus) {
-						this.gameEntities.addBonus(bonus);
-					}
-				}
-			}
-		});
-	}
+            const bullets = this.gameEntities.getBullets();
+            e.projectiles.forEach((bullet: Projectile) => {
+                bullets.push(bullet);
+            });
+            e.clearProjectiles();
+        });
+        return;
+    }
 
-	private retrieveNearestEntities(enemy: Enemy): Entity[] {
-		let nearestEntities: Entity[] = [];
+    private handleBonus() {
+        const bonusList = this.gameEntities.bonus;
+        bonusList.forEach(b => {
+            b.move(this.gameEntities.getPlayers(), 0);
+            b.checkCollision(this.gameEntities.getPlayers());
+            if (b.position.x <= 0) {
+                b.destroy();
+                return;
+            }
+        });
+    }
 
-		const players: PlayerData[] = this.gameEntities.getPlayers();
-		const bullets: Projectile[] = this.gameEntities.getBullets();
-		// always check the players
-		players.forEach((player: PlayerData) => {
-			nearestEntities.push(player);
-		});
+    private handleCursor() {
+        const players: PlayerData[] = this.gameEntities.getPlayers();
+        players.forEach((p) => {
+            if (p.hasMouseTarget()) {
+                this.gameEntities.setCursor(p.mouseTarget!)
+            }
+        });
+    }
 
-		const farthestDistance = this.getFarthestPlayerFrom(enemy);
+    // endregion
 
-		bullets.forEach((bullet: Projectile) => {
-			if (bullet.isDead) return;
-			if (enemy.position.getDistanceFrom(bullet.position) > farthestDistance)
-				return;
-			nearestEntities.push(bullet);
-		});
-		return nearestEntities;
-	}
+    // region Helper functions
+    private isTouchingABorder(position: Coordinates, dimensions: Dimensions) {
+        const tolerance = 10;
+        return (
+            position.x <= tolerance ||
+            position.x >= gameViewDimensions.width - dimensions.width - tolerance ||
+            position.y <= tolerance ||
+            position.y >=
+            gameViewDimensions.height - floorHeight - dimensions.height - tolerance
+        );
+    }
 
-	private getFarthestPlayerFrom(enemy: Enemy) {
-		let distance = 1000;
-		const players: PlayerData[] = this.gameEntities.getPlayers();
+    getPlayerById(id: number): PlayerData | undefined {
+        return this.gameEntities.getPlayerById(id);
+    }
 
-		players.forEach((player: PlayerData) => {
-			const center = player.getCenter();
-			const newDistance = enemy.position.getDistanceFrom(
-				Coordinates2D.fromCoordinates(center)
-			);
-			if (newDistance > distance) {
-				distance = newDistance;
-			}
-		});
-		return distance;
-	}
+    private getRandomInt(max: number) {
+        return Math.floor(Math.random() * max);
+    }
 
-	areAllPlayersDead(): boolean {
-		const players = this.gameEntities.getPlayers();
-		// check if there is at least one living player left
-		const allPlayersDead: boolean =
-			players.length > 0 && this.gameEntities.players.every(p => p.isDead);
-		const allPlayerLeft: boolean = players.length === 0;
-		return allPlayerLeft || allPlayersDead;
-	}
+    private getDirection(position: Coordinates, target: Coordinates): Vector {
+        const x = target.x - position.x;
+        const y = target.y - position.y;
+        return new Vector(x, y).normalize();
+    }
 
-	setDifficulty(level: DifficultyLevel) {
-		this.difficulty = new Difficulty(level);
-		const spawnLoop = this.gameLoops.get('spawn');
-		if (spawnLoop) {
-			spawnLoop.interval = BASE_SPAWN_TIME / this.difficulty.spawnRate;
-			console.log(BASE_SPAWN_TIME / this.difficulty.spawnRate);
-			spawnLoop.disable();
-			spawnLoop.enable();
-		}
-	}
+    private checkCollisions(enemy: Enemy) {
+        const entities: Entity[] = this.retrieveNearestEntities(enemy);
+        entities.forEach((entity: Entity) => {
+            if (enemy.isColliding(entity)) {
+                enemy.applyCollision(entity);
+                if (enemy.isDead) {
+                    this.addScore(250);
+                    const bonus = enemy.spawnBonus();
+                    if (bonus) {
+                        this.gameEntities.addBonus(bonus);
+                    }
+                }
+            }
+        });
+    }
 
-	addScore(points: number) {
-		this.score += points * this.difficulty?.scoreMultiplicator!;
-	}
+    private retrieveNearestEntities(enemy: Enemy): Entity[] {
+        let nearestEntities: Entity[] = [];
 
-	resetScore() {
-		this.score = 0;
-	}
+        const players: PlayerData[] = this.gameEntities.getPlayers();
+        const bullets: Projectile[] = this.gameEntities.getBullets();
+        // always check the players
+        players.forEach((player: PlayerData) => {
+            nearestEntities.push(player);
+        });
 
-	saveJSON() {
-		const filePath = './client/public/highscores.json';
+        const farthestDistance = this.getFarthestPlayerFrom(enemy);
 
-		const players = this.gameEntities
-			.getPlayers()
-			.map(p => p.username)
-			.join('|');
+        bullets.forEach((bullet: Projectile) => {
+            if (bullet.isDead) return;
+            if (enemy.position.getDistanceFrom(bullet.position) > farthestDistance)
+                return;
+            nearestEntities.push(bullet);
+        });
+        return nearestEntities;
+    }
 
-		const newEntry = {
-			score: this.score,
-			players: players,
-			date: new Date().toISOString().split('T')[0],
-		};
+    private getFarthestPlayerFrom(enemy: Enemy) {
+        let distance = 1000;
+        const players: PlayerData[] = this.gameEntities.getPlayers();
 
-		try {
-			let data: any[] = [];
+        players.forEach((player: PlayerData) => {
+            const center = player.getHitboxCenter();
+            const newDistance = enemy.position.getDistanceFrom(
+                Coordinates2D.fromCoordinates(center)
+            );
+            if (newDistance > distance) {
+                distance = newDistance;
+            }
+        });
+        return distance;
+    }
 
-			if (fs.existsSync(filePath)) {
-				const fileContent = fs.readFileSync(filePath, 'utf-8');
-				data = fileContent ? JSON.parse(fileContent) : [];
-			}
+    areAllPlayersDead(): boolean {
+        const players = this.gameEntities.getPlayers();
+        // check if there is at least one living player left
+        const allPlayersDead: boolean =
+            players.length > 0 && this.gameEntities.players.every(p => p.isDead);
+        const allPlayerLeft: boolean = players.length === 0;
+        return allPlayerLeft || allPlayersDead;
+    }
 
-			data.push(newEntry);
+    setDifficulty(level: DifficultyLevel) {
+        this.difficulty = new Difficulty(level);
+        const spawnLoop = this.gameLoops.get('spawn');
+        if (spawnLoop) {
+            spawnLoop.interval = BASE_SPAWN_TIME / this.difficulty.spawnRate;
+            console.log(BASE_SPAWN_TIME / this.difficulty.spawnRate);
+            spawnLoop.disable();
+            spawnLoop.enable();
+        }
+    }
 
-			fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+    addScore(points: number) {
+        this.score += points * this.difficulty?.scoreMultiplicator!;
+    }
 
-			console.log('Score ajouté au JSON !');
-		} catch (err) {
-			console.error('Erreur écriture JSON:', err);
-		}
-	}
+    resetScore() {
+        this.score = 0;
+    }
 
-	clearJSON() {
-		const filePath = './client/public/highscores.json';
+    saveJSON() {
+        const filePath = './client/public/highscores.json';
 
-		try {
-			if (!fs.existsSync(filePath)) return;
+        const players = this.gameEntities
+            .getPlayers()
+            .map(p => p.username)
+            .join('|');
 
-			const fileContent = fs.readFileSync(filePath, 'utf-8');
-			let data: any[] = fileContent ? JSON.parse(fileContent) : [];
+        const newEntry = {
+            score: this.score,
+            players: players,
+            date: new Date().toISOString().split('T')[0],
+        };
 
-			data.sort((a, b) => b.score - a.score);
+        try {
+            let data: any[] = [];
 
-			const top10 = data.slice(0, 10);
+            if (fs.existsSync(filePath)) {
+                const fileContent = fs.readFileSync(filePath, 'utf-8');
+                data = fileContent ? JSON.parse(fileContent) : [];
+            }
 
-			fs.writeFileSync(filePath, JSON.stringify(top10, null, 2));
+            data.push(newEntry);
 
-			console.log('JSON nettoyé (top 10 gardé)');
-		} catch (err) {
-			console.error('Erreur traitement JSON:', err);
-		}
-	}
+            fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
 
-	// endregion
+            console.log('Score ajouté au JSON !');
+        } catch (err) {
+            console.error('Erreur écriture JSON:', err);
+        }
+    }
+
+    clearJSON() {
+        const filePath = './client/public/highscores.json';
+
+        try {
+            if (!fs.existsSync(filePath)) return;
+
+            const fileContent = fs.readFileSync(filePath, 'utf-8');
+            let data: any[] = fileContent ? JSON.parse(fileContent) : [];
+
+            data.sort((a, b) => b.score - a.score);
+
+            const top10 = data.slice(0, 10);
+
+            fs.writeFileSync(filePath, JSON.stringify(top10, null, 2));
+
+            console.log('JSON nettoyé (top 10 gardé)');
+        } catch (err) {
+            console.error('Erreur traitement JSON:', err);
+        }
+    }
+
+    // endregion
 }
