@@ -99,7 +99,7 @@ const clickMouse = (event: MouseEvent) => {
         emitMouseUpdate(event, true);
     }
     if (event.button === 2) {
-        socket.emit("shoot_update");
+        socket.emit("shoot_update", true);
         emitMouseUpdate(event);
     }
 }
@@ -112,7 +112,7 @@ const unclickMouse = (event: MouseEvent) => {
     }
 
     if (event.button === 2) {
-        socket.emit("shoot_update");
+        socket.emit("shoot_update", false);
     }
 }
 

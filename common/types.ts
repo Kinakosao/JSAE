@@ -221,6 +221,12 @@ export class Look {
         look.direction = Look.directionArray[index];
         return look;
     }
+
+    static fromMouse(origin: Coordinates, target: Coordinates | null) {
+        if (target == null) return new Look();
+        const vector = new Vector(target.x - origin.x, target.y - origin.y);
+        return Look.fromVector(vector);
+    }
 }
 
 export class GameEntities {

@@ -1,7 +1,7 @@
 import * as http from "node:http";
 import {Server as IOServer} from "socket.io";
 import PlayerData from "./domain/PlayerData.ts";
-import {GameEntities} from "../../common/types.ts";
+import {GameEntities, Look} from "../../common/types.ts";
 import {serverPort} from "../../common/constant.ts";
 import Room from "./Room.ts";
 
@@ -101,9 +101,8 @@ io.on('connection', socket => {
 
     socket.on('shoot_update', (isShooting) => {
         const p = getPlayerFromRooms(socket.id);
-        if (p && !p.isDead) {
-            p.shoots = isShooting;
-        }
+        if (!p || p.isDead) return;
+        p.shoots = isShooting;
     })
     // endregion
 
@@ -114,6 +113,8 @@ io.on('connection', socket => {
         if (!p || p.isDead) return;
 
         p.mouseTarget = target ?? null;
+        p.look = Look.fromMouse(p.getHitboxCenter(), p.mouseTarget);
+
         if (follow !== undefined) {
             p.isMovingToTarget = follow;
         }

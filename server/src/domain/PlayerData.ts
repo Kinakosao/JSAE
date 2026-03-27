@@ -63,16 +63,10 @@ export default class PlayerData extends Entity {
 
         const target = Coordinates2D.fromCoordinates(this.mouseTarget!);
         const playerCenter = Coordinates2D.fromCoordinates(this.getHitboxCenter());
-
-        console.log(playerCenter.toString() + " : " + target.toString());
-
         const distance = playerCenter.getDistanceFrom(target);
 
-
         const travelDistance = Math.min(2 * distance / gameSpeed, this.max_Player_Speed);
-
         const moveVector = this.direction.normalize().multiply(travelDistance);
-
         this.makePlayerMove(moveVector, false);
 
         this.lastMovementWasKeyboard = false;
@@ -85,7 +79,6 @@ export default class PlayerData extends Entity {
 
         const moveVector = this.getKeyVector().multiply(this.keyBoardSpeed);
         this.makePlayerMove(moveVector, true)
-        this.look = Look.fromVector(moveVector);
 
         this.lastMovementWasKeyboard = true;
         this.lastKeyboardDirection = this.getKeyVector();
