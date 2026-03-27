@@ -126,6 +126,7 @@ export default class Room {
             this.sendUpdate(this.gameEntities, this.code, true,this.deltaTime);
             return;
         }
+        this.handleCursor();
         this.handlePlayers();
         this.handleBullets();
         this.handleEnnemies();
@@ -133,18 +134,6 @@ export default class Room {
         this.gameEntities.clearDead();
         this.addScore(1);
         this.sendUpdate(this.gameEntities, this.code, false,this.deltaTime);
-    }
-
-    handleBonus() {
-        const bonusList=this.gameEntities.bonus;
-        bonusList.forEach(b=>{
-            b.move(this.gameEntities.getPlayers(),0);
-            b.checkCollision(this.gameEntities.getPlayers());
-            if (b.position.x <= 0) {
-                b.destroy();
-                return;
-            }
-        });  
     }
 
     spawnEnemies() {
@@ -158,7 +147,7 @@ export default class Room {
         this.gameLoops.get("spawn")?.disable();
         this.hasBossSpawn = true;
         const boss = new Boss();
-        this.gameEntities.resetAllEnemie();
+        this.gameEntities.resetEnemies();
         boss.getParts().forEach(part => {
             this.gameEntities.addEnemy(part);
         });
@@ -197,7 +186,7 @@ export default class Room {
         const players: PlayerData[] = this.gameEntities.getPlayers();
         players.forEach((p) => {
             if (p.hasMouseTarget()) {
-                p.direction = this.getDirection(p.getCenter(), p.mouseTarget);
+                p.direction = this.getDirection(p.getHitboxCenter(), p.mouseTarget);
                 p.moveToCursor();
             } else if (p.hasKeyboardDirection()) {
                 p.move();
@@ -243,6 +232,27 @@ export default class Room {
             e.clearProjectiles();
         });
         return;
+    }
+
+    private handleBonus() {
+        const bonusList = this.gameEntities.bonus;
+        bonusList.forEach(b => {
+            b.move(this.gameEntities.getPlayers(), 0);
+            b.checkCollision(this.gameEntities.getPlayers());
+            if (b.position.x <= 0) {
+                b.destroy();
+                return;
+            }
+        });
+    }
+
+    private handleCursor() {
+        const players: PlayerData[] = this.gameEntities.getPlayers();
+        players.forEach((p) => {
+            if (p.hasMouseTarget()) {
+                this.gameEntities.setCursor(p.mouseTarget)
+            }
+        });
     }
     // endregion
 
@@ -311,7 +321,7 @@ export default class Room {
         const players: PlayerData[] = this.gameEntities.getPlayers();
 
         players.forEach((player: PlayerData) => {
-            const center = player.getCenter();
+            const center = player.getHitboxCenter();
             const newDistance = enemy.position.getDistanceFrom(Coordinates2D.fromCoordinates(center));
             if (newDistance > distance) {
                 distance = newDistance;

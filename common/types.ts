@@ -3,6 +3,7 @@ import type PlayerData from "../server/src/domain/PlayerData.ts";
 import type Projectile from "../server/src/domain/Projectile.ts";
 import type Enemy from "../server/src/domain/Enemy.ts";
 import type Bonus from "../server/src/domain/bonus/Bonus.ts";
+import {Cursor} from "../server/src/domain/Cursor.ts";
 
 export interface Coordinates {
     x: number;
@@ -223,6 +224,7 @@ export class GameEntities {
     enemies: Enemy[];
     bullets: Projectile[];
     bonus: Bonus[];
+    cursor: Cursor;
 
     constructor(gameEntities?: GameEntities) {
         if (gameEntities) {
@@ -230,11 +232,13 @@ export class GameEntities {
             this.enemies = gameEntities.enemies;
             this.bullets = gameEntities.bullets;
             this.bonus = gameEntities.bonus;
+            this.cursor = gameEntities.cursor;
         } else {
             this.players = [];
             this.enemies = [];
             this.bullets = [];
             this.bonus = [];
+            this.cursor = new Cursor();
         }
     }
 
@@ -254,6 +258,10 @@ export class GameEntities {
         return this.bonus;
     }
 
+    getCursor(): Cursor {
+        return this.cursor;
+    }
+
     addPlayer(player: PlayerData) {
         this.players.push(player);
     }
@@ -268,6 +276,10 @@ export class GameEntities {
 
     addBonus(bonus: Bonus) {
         this.bonus.push(bonus)
+    }
+
+    setCursor(position: Coordinates) {
+        this.cursor.setCoordinates(position);
     }
 
     removePlayer(pID: number) {
@@ -289,6 +301,7 @@ export class GameEntities {
             p.reset();
         });
         this.bonus = [];
+        this.cursor = new Cursor();
     }
 
     getPlayerCount() {
@@ -309,7 +322,7 @@ export class GameEntities {
         this.players.forEach(player => player.reset());
     }
 
-    resetAllEnemie() {
+    resetEnemies() {
         this.enemies = [];
     }
 }

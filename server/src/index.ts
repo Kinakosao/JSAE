@@ -112,9 +112,9 @@ io.on('connection', socket => {
         const p = getPlayerFromRooms(socket.id);
         if (p && !p.isDead) {
             if (target) {
-                p.mouseTarget = target!;
+                p.mouseTarget = target;
             } else {
-                p.mouseTarget = p.position;
+                p.mouseTarget = p.getCenter();
             }
         }
     })

@@ -70,6 +70,14 @@ export default abstract class Entity implements EntityInterface {
         return this.hitbox.getCenter();
     }
 
+    getCenter(): Coordinates {
+        return {x: this.position.x + this.dimensions.width / 2, y: this.position.y + this.dimensions.height / 2};
+    }
+
+    fromCenter(target: Coordinates): Coordinates2D {
+        return new Coordinates2D(target.x - this.dimensions.width / 2, target.y - this.dimensions.height / 2);
+    }
+
     relocateHitbox() {
         this.hitbox.relocate(this.position);
     }

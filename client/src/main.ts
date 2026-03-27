@@ -7,12 +7,12 @@ import type Projectile from "../../server/src/domain/Projectile.ts";
 import {loadAssets, TextureMap} from "./TextureMap.ts";
 import type Enemy from "../../server/src/domain/Enemy.ts";
 import {Coordinates2D, GameEntities} from "../../common/types.ts";
-import {initBackground} from "./background.ts";
-import {renderBackground} from "./background.ts";
+import {initBackground, renderBackground} from "./background.ts";
 import type Hitbox from "../../server/src/domain/Hitbox.ts";
 import type Bonus from "../../server/src/domain/bonus/Bonus.ts";
+import type {Cursor} from "../../server/src/domain/Cursor.ts";
 
-const DEBUG = false;
+const DEBUG = true;
 
 // region Global variables
 // server connection
@@ -24,7 +24,7 @@ let roomCode: string;
 const player = new Player("Player");
 
 // mouse
-let mouseEnabled = false;
+let mouseEnabled = true;
 let isMousePressed = false;
 
 
@@ -53,6 +53,7 @@ socket.on("game_update", ({gameEntities, score}: {gameEntities: GameEntities, sc
     const entities = new GameEntities(gameEntities);
     draw(entities,score);
     updatePlayerPosition(entities.getPlayers());
+    console.log(player.position.toString() + " : " + entities.getPlayers().find((p) => p.id == playerId)?.mouseTarget.toString())
 });
 
 socket.on("GameOver", () => {
@@ -86,14 +87,6 @@ window.addEventListener("keyup", handleKeyUnpress);
 // endregion
 
 // region Mouse listeners / handlers
-const enableMouse = () => {
-    mouseEnabled = true;
-}
-
-const disableMouse = () => {
-    mouseEnabled = false;
-}
-
 const moveMouse = (event: MouseEvent) => {
     if (!mouseEnabled) return;
     if (isMousePressed) {
@@ -125,8 +118,6 @@ const unclickMouse = (event: MouseEvent) => {
 }
 
 function initMouseListeners() {
-    canvas.addEventListener("mouseenter", enableMouse);
-    canvas.addEventListener("mouseleave", disableMouse);
     canvas.addEventListener("mousemove", moveMouse);
     canvas.addEventListener("mousedown", clickMouse);
     canvas.addEventListener("mouseup", unclickMouse);
@@ -166,6 +157,7 @@ function draw(gameEntities: GameEntities, score: number) {
     drawBonus(gameEntities.getBonus());
     if (DEBUG){
         drawHitBox(gameEntities)
+        drawCursor(gameEntities.getCursor());
     }
 }
 
@@ -235,6 +227,12 @@ function drawRoomCode() {
     code.innerHTML = `<p>Salle : ${roomCode}</p>`
 }
 
+function drawCursor(cursor: Cursor) {
+    const x = cursor.position.x;
+    const y = cursor.position.y;
+    context.fillStyle = "green";
+    context.fillRect(x, y, 10, 10);
+}
 
 function drawUI(gameEntities: GameEntities, score: number) {
     contextUI.clearRect(0, 0, canvasUI.width, canvasUI.height);

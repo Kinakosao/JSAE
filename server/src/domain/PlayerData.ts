@@ -1,7 +1,6 @@
 import {type Coordinates, Coordinates2D, Look, Vector} from "../../../common/types.ts";
 import Entity from "./Entity.ts";
-import {gameSpeed} from "../../../common/constant.ts";
-import {KEYS} from "../../../common/constant.ts";
+import {gameSpeed, KEYS} from "../../../common/constant.ts";
 import type Bonus from "./bonus/Bonus.ts";
 
 export default class PlayerData extends Entity {
@@ -30,7 +29,7 @@ export default class PlayerData extends Entity {
 
 
     constructor(id: number) {
-        super({dimensions: {width: 25, height: 80}, offset: {x: 10, y: 5}}, PlayerData.SPAWN_LOCATION);
+        super({dimensions: {width: 25, height: 80}, offset: {x: 40, y: 5}}, PlayerData.SPAWN_LOCATION);
         this.id = id;
         this.health = PlayerData.BASE_HEALTH;
         this.look = new Look();
@@ -40,7 +39,7 @@ export default class PlayerData extends Entity {
         this.username = "Player" + id;
         this.cooldownDuration = PlayerData.BASE_COOLDOWN
 
-        this.mouseTarget = this.getCenter();
+        this.mouseTarget = this.getHitboxCenter();
         this.initKeyboardKeys();
         this.lastMovementWasKeyboard = false;
         this.lastKeyboardDirection = new Vector(0, 0);
@@ -53,16 +52,8 @@ export default class PlayerData extends Entity {
         return {x: this.position.x + 45, y: this.position.y + 30};
     }
 
-    getCenter(): Coordinates {
-        return {x: this.position.x + this.dimensions.width / 2, y: this.position.y + this.dimensions.height / 2};
-    }
-
     hasMouseTarget(): boolean {
         return this.mouseTarget.x !== this.position.x && this.mouseTarget.y !== this.position.y;
-    }
-
-    fromCenter(center: Coordinates2D): Coordinates2D {
-        return new Coordinates2D(center.x - this.dimensions.width / 2, center.y - this.dimensions.height / 2);
     }
 
     moveToCursor(): void {
@@ -70,12 +61,6 @@ export default class PlayerData extends Entity {
         const playerCenter = Coordinates2D.fromCoordinates(this.getCenter());
         const distance = playerCenter.getDistanceFrom(target);
 
-        if (distance < 1) {
-            const newPos = this.fromCenter(target);
-            this.position.set(newPos.x, newPos.y);
-            this.direction = new Vector(0, 0);
-            return;
-        }
         const travelDistance = Math.min(2 * distance / gameSpeed, this.max_Player_Speed);
         const moveVector = this.direction.normalize().multiply(travelDistance);
         this.position.applyVector(moveVector, this.dimensions, true);
@@ -213,18 +198,16 @@ export default class PlayerData extends Entity {
     }
 
     addBonus(bonus: Bonus) {
-        this.activeBonus.push(bonus)
+        this.activeBonus.push(bonus);
+        bonus.applyBonus(this);
     }
 
-    verrifyDuration() {
+    removeExpiredBonuses() {
         this.activeBonus.forEach(bonus => {
-            if (bonus.duration == 0) {
+            if (bonus.isOver()) {
                 bonus.clearEffect(this);
             }
         });
-    }
-
-    removeBonusUnactive() {
-        this.activeBonus = this.activeBonus.filter(bonus => bonus.duration > 0);
+        this.activeBonus = this.activeBonus.filter(bonus => !bonus.isOver());
     }
 }
