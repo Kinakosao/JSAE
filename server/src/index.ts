@@ -34,11 +34,6 @@ io.on('connection', socket => {
     // region First connection
     const playerId = initPlayerAndRoom(socket.id);
     const roomName = rooms.get(playerId)?.code!;
-    socket.emit('connection_status', {
-        status: 'connected',
-        playerId: playerId.toString(),
-        roomCode: roomName,
-    });
     socket.join(roomName);
     // endregion
 
@@ -83,11 +78,10 @@ io.on('connection', socket => {
 
         socket.join(roomCode);
         socket.emit('connection_status', {
-            status: 'connected',
-            playerId: clientToPlayer.get(socket.id)!.toString(),
-            roomCode: roomCode,
+            status: 'joined_room',
+            playerId: p.id.toString()
         });
-    })
+    });
     // endregion
 
     // region Player update when a key is pressed
@@ -141,7 +135,8 @@ io.on('connection', socket => {
 
     socket.on('username', (username: string) => {
         const player = getPlayerFromRooms(socket.id);
-        player.username = username;
+        if (!player) return;
+        player.username = username ?? "Player" + player.id;
     })
     
 });
@@ -163,8 +158,7 @@ function initPlayerAndRoom(socketId: string): number {
 
     const room = new Room(player, (gameEntities: GameEntities, roomName: string, isGameOver: boolean,deltaTime:number): void => sendUpdate(gameEntities, roomName, isGameOver,deltaTime));
     rooms.set(player.id, room);
-    const location = rooms.get(player.id)?.code;
-    console.log(`Nouvelle connexion du client ${socketId} dans la salle ${location}`);
+    io.to(socketId).emit('room_code', room.code);
     return player.id;
 }
 

@@ -1,18 +1,25 @@
-import Router from "./router.ts"
-import {gameViewDimensions, uiDimensions} from "../../common/constant.ts";
 import {loadAssets, TextureMap} from "./TextureMap.ts";
-import {initBackground} from "./background.ts";
+import {initBackground} from "./backgroundManager.ts";
 import {CanvasManager} from "./CanvasManager.ts";
 import {ClientSocketManager} from "./ClientSocketManager.ts";
+import {SessionStorage} from "./SessionStorage.ts";
+import Router from "./Router.ts";
 
 export const DEBUG = true;
 
 // region Global variables
-let canvasManager: CanvasManager | undefined;
+let canvasManager: CanvasManager = new CanvasManager();
 const socketManager: ClientSocketManager = new ClientSocketManager();
-socketManager.listen(stopGame);
+socketManager.listen(stopGame, updateRoomCode);
 let mouseEnabled = true;
 let isMousePressed = false;
+const storage: SessionStorage = new SessionStorage();
+const router: Router = new Router(
+    startGame,
+    storage,
+    socketManager.sendUsername.bind(socketManager),
+    socketManager.sendResetGame.bind(socketManager) // Pass the reset function
+);
 // endregion
 
 // region keyboard listeners / handlers
@@ -68,7 +75,7 @@ const unclickMouse = (event: MouseEvent) => {
 
 function initMouseListeners() {
     if (!canvasManager) return;
-    const canvas = canvasManager.canvas;
+    const canvas = canvasManager.gameCanvas;
     canvas.addEventListener("mousemove", moveMouse);
     canvas.addEventListener("mousedown", clickMouse);
     canvas.addEventListener("mouseup", unclickMouse);
@@ -79,83 +86,54 @@ function initMouseListeners() {
 
 // endregion
 
-// region Test display
+// region Game management
 function startGame() {
-    Router.mainElement.innerHTML = `
-        <canvas id="game" 
-            width=${gameViewDimensions.width} 
-            height=${gameViewDimensions.height}></canvas>
-        <canvas id="ui" 
-            width=${uiDimensions.width} 
-            height=${uiDimensions.height}></canvas>
-    `;
-
-    const canvas:HTMLCanvasElement = document.querySelector("#game")!;
-    const context = canvas.getContext("2d")!;
-    const ui: HTMLCanvasElement = document.querySelector("#ui")!;
-    const contextUI = ui.getContext("2d")!;
-
-    canvasManager = new CanvasManager(context, canvas, contextUI, ui);
+    canvasManager.refreshContexts();
     socketManager.canvasManager = canvasManager;
-    canvasManager.drawRoomCode(socketManager.roomCode);
 
     initMouseListeners();
-    initBackground(context, TextureMap);
+    initBackground(canvasManager.gameContext, TextureMap);
 
-    const code = Router.getRoomCode();
+    const code = storage.getRoomCode();
     if (code) {
         socketManager.sendJoinRoom(code);
-    } else {
-        Router.navigate("logout");
+        router.loadRoomCode(code);
     }
+}
+
+function restartGame() {
+    router.navigate("game");
+}
+
+function stopGame() {
+    router.gameOver(restartGame);
+}
+
+function updateRoomCode(code: string) {
+    storage.setRoomCode(code);
+    router.loadRoomCode(code);
 }
 
 // endregion
 
-// region Router
-Router.mainElement = document.querySelector("#main")!
-
-Router.routes = {
-    game: startGame,
-    login: "/sub-html/login.html",
-    highscore: "/sub-html/highscore.html",
-    credits: "/sub-html/credits.html"
-}
+// region OldRouter
 
 document.querySelector("#gameItem")!
-    .addEventListener("click", () => Router.navigate("game"))
+    .addEventListener("click", () => router.navigate("game"));
 
 document.querySelector("#login")!
-    .addEventListener("click", () => Router.navigate("login", socketManager.sendUsername.bind(socketManager)))
+    .addEventListener("click", () => router.navigate("login"));
 
 document.querySelector("#highscore")!
-    .addEventListener("click", () => Router.navigate("highscore"))
+    .addEventListener("click", () => router.navigate("highscore"));
 
 document.querySelector("#credits")!
-    .addEventListener("click", () => Router.navigate("credits"))
+    .addEventListener("click", () => router.navigate("credits"));
 
 document.querySelector("#logout")!
-    .addEventListener("click", () => Router.logout(socketManager.sendUsername.bind(socketManager)))
+    .addEventListener("click", () => router.logout());
 
 loadAssets().then(() => {
-    Router.init(socketManager.sendUsername.bind(socketManager));
+    router.init();
 });
-
-function stopGame() {
-    Router.mainElement.innerHTML = `
-        <div class="game-over-container">
-        <h1>partie terminée</h1>
-        <p>Veux-tu recommencer ?</p>
-        <button id="restart-btn" class="restart-button">recommencer</button>
-        </div>
-        `;
-    const restartBtn = document.querySelector("#restart-btn");
-    if (restartBtn) {
-        restartBtn.addEventListener("click", () => {
-            socketManager.sendResetGame();
-            startGame();
-        });
-    }
-}
-
 // endregion

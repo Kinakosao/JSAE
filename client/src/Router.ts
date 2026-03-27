@@ -1,0 +1,137 @@
+import type {SessionStorage} from "./SessionStorage.ts";
+import {HTMLInjector} from "./HTMLInjector.ts";
+
+type RouteAction = string | (() => void);
+
+class Route {
+    path: string;
+    action: RouteAction;
+
+    constructor(path: string, action: RouteAction) {
+        this.path = path;
+        this.action = action;
+    }
+
+    fetch(): Promise<string> {
+        return fetch(this.action as string)
+            .then(res => res.text())
+    }
+
+    callAction() {
+        if (this.action instanceof Function) {
+            this.action();
+            return;
+        }
+    }
+}
+
+export default class Router {
+
+    private readonly routes: Route[];
+    private readonly storage: SessionStorage;
+    private readonly sendUsername: (username: string) => void;
+    private currentPath: string = 'login';
+    private injector: HTMLInjector;
+    private resetGame: () => void;
+
+    constructor(startGame: () => void, storage: SessionStorage, sendUsername: (username: string) => void, resetGame: () => void) {
+        this.storage = storage;
+        this.sendUsername = sendUsername;
+        this.resetGame = resetGame;
+        this.routes = this.createRoutes(startGame);
+        this.injector = new HTMLInjector();
+    }
+
+    navigate(path: string) {
+        this.currentPath = path;
+
+        if (this.userIsForbidden()) {
+            this.currentPath = "login";
+            this.navigate("login");
+            return;
+        }
+
+        const route = this.getRoute(path);
+        if (!route) return;
+
+        history.pushState({}, "", "/" + path);
+        this.loadPage(route);
+    }
+
+    async init() {
+        const path = location.pathname.replace("/", "") || "login";
+        this.navigate(path);
+    }
+
+    restartGame() {
+        this.currentPath = "game";
+        this.injector.displayCanvas();
+        this.injector.updateHeader(true); // Header stays in "logged in" state
+        // Note: Do NOT call navigate("game") here if navigate()
+        // triggers a check that might redirect to login.
+    }
+
+    gameOver(restartGame: () => void) {
+        this.injector.displayGameOver()
+            .then(html => {
+                this.injector.injectIntoMain(html);
+                const restartBtn = document.querySelector("#restart-btn")!;
+                restartBtn.addEventListener("click", () => {
+                    restartGame();
+                });
+            });
+    }
+
+    logout() {
+        this.storage.clear();
+        this.injector.updateHeader(false);
+        this.navigate("login");
+    }
+
+    createRoutes(startGame: () => void): Route[] {
+        return [new Route('game', () => {
+            this.injector.displayCanvas();
+            startGame();
+        }),
+            new Route('login', '/sub-html/login.html'),
+            new Route('highscore', '/sub-html/highscore.html'),
+            new Route('credits', '/sub-html/credits.html')
+        ];
+    }
+
+    getRoute(path: string): Route | undefined {
+        return this.routes.find(route => route.path === path);
+    }
+
+    userIsForbidden() {
+        if (this.currentPath === "login" || this.currentPath === "test") return false;
+        const pseudo = this.storage.getPseudo();
+        return !pseudo;
+    }
+
+    loadPage(route: Route) {
+        switch (route.path) {
+            case 'game':
+                route.callAction();
+                this.resetGame();
+                this.injector.updateHeader(true);
+                break;
+            case 'login':
+                this.injector.updateHeader(false);
+                this.injector.displayLogin(this.storage, this, this.sendUsername);
+                break;
+            case 'highscore':
+                this.injector.updateHeader(true);
+                this.injector.displayHighscores();
+                break;
+            case 'credits':
+                this.injector.updateHeader(true);
+                this.injector.displayCredits();
+                break;
+        }
+    }
+
+    loadRoomCode(code: string){
+        this.injector.injectRoomCode(code);
+    }
+}
