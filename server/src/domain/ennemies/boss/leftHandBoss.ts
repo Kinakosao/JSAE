@@ -1,4 +1,4 @@
-import {ENEMY_SPAWN_X, floorHeight, gameViewDimensions} from "../../../../../common/constant.ts";
+import {floorHeight, gameViewDimensions} from "../../../../../common/constant.ts";
 import {Coordinates2D} from "../../../../../common/types.ts";
 import {DefaultBehavior} from "../../ai/DefaultBehavior.ts";
 import Enemy from "../../Enemy.ts";
