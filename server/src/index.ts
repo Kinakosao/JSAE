@@ -13,10 +13,13 @@ const httpServer = http.createServer((_req, res) => {
 
 // region Server constants
 const PORT = serverPort;
-const io = new IOServer(httpServer, {cors: {origin: true}});
 httpServer.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}/`);
 });
+const io = new IOServer(httpServer, {cors: {
+    origin : true
+}});
+
 // endregion
 
 // region Global variables
