@@ -2,7 +2,7 @@ import type PlayerData from "./domain/PlayerData.ts";
 import Enemy from "./domain/Enemy.ts";
 import Projectile from "./domain/Projectile.ts";
 import {GameLoop} from "./domain/GameLoop.ts";
-import {canvasDimensions, floorHeight} from "../../common/constant.ts";
+import {floorHeight, gameViewDimensions} from "../../common/constant.ts";
 import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
 import type Entity from "./domain/Entity.ts";
 import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
@@ -260,9 +260,9 @@ export default class Room {
     private isTouchingABorder(position: Coordinates, dimensions: Dimensions) {
         const tolerance = 10;
         return position.x <= tolerance ||
-            position.x >= canvasDimensions.width - dimensions.width - tolerance ||
+            position.x >= gameViewDimensions.width - dimensions.width - tolerance ||
             position.y <= tolerance ||
-            position.y >= canvasDimensions.height - floorHeight - dimensions.height - tolerance;
+            position.y >= gameViewDimensions.height - floorHeight - dimensions.height - tolerance;
     }
 
     getPlayerById(id: number): PlayerData | undefined {

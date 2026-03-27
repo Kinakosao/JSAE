@@ -1,6 +1,6 @@
-import { canvasDimensions, ENEMY_SPAWN_X, floorHeight } from "../../../../../common/constant.ts";
-import { Coordinates2D } from "../../../../../common/types.ts";
-import { DefaultBehavior } from "../../ai/DefaultBehavior.ts";
+import {ENEMY_SPAWN_X, floorHeight, gameViewDimensions} from "../../../../../common/constant.ts";
+import {Coordinates2D} from "../../../../../common/types.ts";
+import {DefaultBehavior} from "../../ai/DefaultBehavior.ts";
 import Enemy from "../../Enemy.ts";
 
 export default class bodyBoss extends Enemy{
@@ -9,7 +9,7 @@ export default class bodyBoss extends Enemy{
     static DAMAGE = 10;
     static ASSET = "boss";
     static DEFAULT_TEXTURE = "body";
-    static SPAWN_HEIGHT = [50, canvasDimensions.height - floorHeight - 100];
+    static SPAWN_HEIGHT = [50, gameViewDimensions.height - floorHeight - 100];
     static SHOOT_PROBABILITY = 0.01;
 
     constructor(){

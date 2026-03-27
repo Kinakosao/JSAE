@@ -2,7 +2,7 @@ import Player from "./domain/Player.ts";
 import {io} from 'socket.io-client';
 import Router from "./router.ts"
 import PlayerData from "../../server/src/domain/PlayerData.ts";
-import {canvasDimensions, serverHost, serverPort} from "../../common/constant.ts";
+import {gameViewDimensions, serverHost, serverPort, uiDimensions} from "../../common/constant.ts";
 import type Projectile from "../../server/src/domain/Projectile.ts";
 import {loadAssets, TextureMap} from "./TextureMap.ts";
 import type Enemy from "../../server/src/domain/Enemy.ts";
@@ -32,7 +32,7 @@ let isMousePressed = false;
 let canvas: HTMLCanvasElement;
 let context: CanvasRenderingContext2D;
 
-let canvasUI: HTMLCanvasElement;
+let ui: HTMLCanvasElement;
 let contextUI: CanvasRenderingContext2D;
 
 // endregion
@@ -47,11 +47,11 @@ socket.on("connection_status", (event) => {
     drawRoomCode();
 });
 
-socket.on("game_update", ({gameEntities, score}: {gameEntities: GameEntities, score: number}) => {
+socket.on("game_update", ({gameEntities, score}: { gameEntities: GameEntities, score: number }) => {
     if (!context) return;
 
     const entities = new GameEntities(gameEntities);
-    draw(entities,score);
+    draw(entities, score);
     updatePlayerPosition(entities.getPlayers());
     console.log(player.position.toString() + " : " + entities.getPlayers().find((p) => p.id == playerId)?.mouseTarget.toString())
 });
@@ -63,6 +63,7 @@ socket.on("GameOver", () => {
 function sendUsername(username: string) {
     socket.emit("username", username);
 }
+
 // endregion
 
 // region keyboard listeners / handlers
@@ -125,6 +126,7 @@ function initMouseListeners() {
         event.preventDefault();
     });
 }
+
 // endregion
 
 // region Helper functions
@@ -135,10 +137,14 @@ function emitMouseUpdate(event: MouseEvent) {
 
 function getMousePositionInCanvas(event: MouseEvent): Coordinates2D {
     const rect = canvas.getBoundingClientRect();
-    return new Coordinates2D(
-        event.clientX - rect.left,
-        event.clientY - rect.top
-    );
+
+    const mouseX = event.clientX - rect.left;
+    const mouseY = event.clientY - rect.top;
+
+    const x = mouseX * (canvas.width / rect.width);
+    const y = mouseY * (canvas.height / rect.height);
+
+    return new Coordinates2D(x, y);
 }
 
 function updatePlayerPosition(players: PlayerData[]) {
@@ -155,20 +161,20 @@ function draw(gameEntities: GameEntities, score: number) {
     drawBullets(gameEntities.getBullets());
     drawUI(gameEntities, score);
     drawBonus(gameEntities.getBonus());
-    if (DEBUG){
+    if (DEBUG) {
         drawHitBox(gameEntities)
         drawCursor(gameEntities.getCursor());
     }
 }
 
-function drawBonus(bonusList:Bonus[]) {
+function drawBonus(bonusList: Bonus[]) {
     context.fillStyle = "rgba(255, 255, 0, 0.5)";
-    bonusList.forEach(b=>{
-        context.fillRect(b.position.x,b.position.y,b.dimensions.width,b.dimensions.height);
+    bonusList.forEach(b => {
+        context.fillRect(b.position.x, b.position.y, b.dimensions.width, b.dimensions.height);
     });
 }
 
-function drawHitBox(gameEntities: GameEntities){
+function drawHitBox(gameEntities: GameEntities) {
     context.fillStyle = "rgba(0, 255, 0, 0.5)";
     gameEntities.getPlayers().forEach((p: PlayerData) => {
         const hitbox: Hitbox = p.hitbox;
@@ -235,7 +241,7 @@ function drawCursor(cursor: Cursor) {
 }
 
 function drawUI(gameEntities: GameEntities, score: number) {
-    contextUI.clearRect(0, 0, canvasUI.width, canvasUI.height);
+    contextUI.clearRect(0, 0, ui.width, ui.height);
 
     drawPlayerUI(gameEntities);
     drawScore(score);
@@ -262,28 +268,29 @@ function drawPlayerUI(gameEntities: GameEntities) {
 function drawScore(score: number) {
     contextUI.fillStyle = "white";
     contextUI.font = "24px 'starJedi'";
-    contextUI.fillText(`Score : ${score}`,10, canvas.height - 20);
+    contextUI.fillText(`Score : ${score}`, 100, uiDimensions.height - 100);
 }
+
 // endregion
 // endregion
 
 // region Test display
 function startGame() {
     Router.mainElement.innerHTML = `
-        <canvas class="gameCanvas" 
-            width=${canvasDimensions.width} 
-            height=${canvasDimensions.height}></canvas>
-        <canvas class="gameUICanvas" 
-            width=${canvasDimensions.width} 
-            height=${canvasDimensions.height}></canvas>
+        <canvas id="game" 
+            width=${gameViewDimensions.width} 
+            height=${gameViewDimensions.height}></canvas>
+        <canvas id="ui" 
+            width=${uiDimensions.width} 
+            height=${uiDimensions.height}></canvas>
     `;
 
-    canvas = document.querySelector(".gameCanvas")!;
+    canvas = document.querySelector("#game")!;
     context = canvas.getContext("2d")!;
-    canvasUI = document.querySelector(".gameUICanvas")!;
-    contextUI = canvasUI.getContext("2d")!;
+    ui = document.querySelector("#ui")!;
+    contextUI = ui.getContext("2d")!;
 
-    canvas.tabIndex = 0;  // permet focus clavier
+    canvas.tabIndex = 0;  // enable keyboard events
     canvas.focus();
 
     initMouseListeners();
@@ -296,6 +303,7 @@ function startGame() {
         Router.navigate("logout");
     }
 }
+
 // endregion
 
 // region Router
@@ -308,7 +316,7 @@ Router.routes = {
     credits: "/sub-html/credits.html"
 }
 
-document.querySelector("#game")!
+document.querySelector("#gameItem")!
     .addEventListener("click", () => Router.navigate("game"))
 
 document.querySelector("#login")!
@@ -343,4 +351,5 @@ function stopGame() {
         });
     }
 }
+
 // endregion

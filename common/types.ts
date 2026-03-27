@@ -1,4 +1,4 @@
-import {canvasDimensions, floorHeight} from "./constant.ts";
+import {floorHeight, gameViewDimensions} from "./constant.ts";
 import type PlayerData from "../server/src/domain/PlayerData.ts";
 import type Projectile from "../server/src/domain/Projectile.ts";
 import type Enemy from "../server/src/domain/Enemy.ts";
@@ -41,8 +41,8 @@ export class Coordinates2D implements Coordinates {
         if (isClamped) {
             if (this.x + vector.x <= 0) {
                 this.x = 1;
-            } else if (this.x + vector.x > canvasDimensions.width - imageSize.width) {
-                this.x = canvasDimensions.width - imageSize.width;
+            } else if (this.x + vector.x > gameViewDimensions.width - imageSize.width) {
+                this.x = gameViewDimensions.width - imageSize.width;
             } else {
                 this.x += vector.x;
             }
@@ -53,7 +53,7 @@ export class Coordinates2D implements Coordinates {
 
     applyVectorVertically(vector: Vector, imageSize: Dimensions): void {
         // down
-        if (vector.y > 0 && this.y < canvasDimensions.height - imageSize.height - floorHeight)
+        if (vector.y > 0 && this.y < gameViewDimensions.height - imageSize.height - floorHeight)
             this.y += vector.y;
         // up
         else if (vector.y < 0 && this.y > 0)
