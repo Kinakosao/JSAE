@@ -21,11 +21,12 @@ export default class PlayerData extends Entity {
     max_Player_Speed = gameSpeed / 3;
     activeBonus: Array<Bonus>;
 
-    mouseTarget: Coordinates;
+    mouseTarget: Coordinates | null;
     keyboardKeys = new Map<string, boolean>();
     lastMovementWasKeyboard: boolean;
     lastKeyboardDirection: Vector;
     keyBoardSpeed: number;
+    isMovingToTarget: boolean;
 
 
     constructor(id: number) {
@@ -39,7 +40,8 @@ export default class PlayerData extends Entity {
         this.username = "Player" + id;
         this.cooldownDuration = PlayerData.BASE_COOLDOWN
 
-        this.mouseTarget = this.getHitboxCenter();
+        this.mouseTarget = null;
+        this.isMovingToTarget = false;
         this.initKeyboardKeys();
         this.lastMovementWasKeyboard = false;
         this.lastKeyboardDirection = new Vector(0, 0);
@@ -53,19 +55,25 @@ export default class PlayerData extends Entity {
     }
 
     hasMouseTarget(): boolean {
-        return this.mouseTarget.x !== this.position.x && this.mouseTarget.y !== this.position.y;
+        return this.mouseTarget !== null;
     }
 
     moveToCursor(): void {
-        const target = Coordinates2D.fromCoordinates(this.mouseTarget);
-        const playerCenter = Coordinates2D.fromCoordinates(this.getCenter());
+        if (!this.isMovingToTarget || !this.hasMouseTarget()) return;
+
+        const target = Coordinates2D.fromCoordinates(this.mouseTarget!);
+        const playerCenter = Coordinates2D.fromCoordinates(this.getHitboxCenter());
+
+        console.log(playerCenter.toString() + " : " + target.toString());
+
         const distance = playerCenter.getDistanceFrom(target);
 
+
         const travelDistance = Math.min(2 * distance / gameSpeed, this.max_Player_Speed);
+
         const moveVector = this.direction.normalize().multiply(travelDistance);
-        this.position.applyVector(moveVector, this.dimensions, true);
-        this.relocateHitbox();
-        this.look = Look.fromVector(moveVector);
+
+        this.makePlayerMove(moveVector, false);
 
         this.lastMovementWasKeyboard = false;
         this.keyBoardSpeed = 0;
@@ -76,8 +84,7 @@ export default class PlayerData extends Entity {
         this.keyBoardSpeed = Math.min(this.keyBoardSpeed, this.max_Player_Speed);
 
         const moveVector = this.getKeyVector().multiply(this.keyBoardSpeed);
-        this.position.applyVector(moveVector, this.dimensions, true);
-        this.relocateHitbox();
+        this.makePlayerMove(moveVector, true)
         this.look = Look.fromVector(moveVector);
 
         this.lastMovementWasKeyboard = true;
@@ -89,13 +96,12 @@ export default class PlayerData extends Entity {
             return;
         }
         const inertiaVector = this.lastKeyboardDirection?.reduce(PlayerData.AIR_RESISTANCE) || new Vector(0, 0);
+        if (inertiaVector.isNull()) return;
         this.lastKeyboardDirection = new Vector(inertiaVector.x, inertiaVector.y);
-        this.position.applyVector(inertiaVector.multiply(this.keyBoardSpeed), this.dimensions, true);
-        this.ensurePositionIsNotNull();
-        this.relocateHitbox();
+        this.makePlayerMove(inertiaVector.multiply(this.keyBoardSpeed), true);
     }
 
-    private ensurePositionIsNotNull(): void {
+    ensurePositionIsNotNull(): void {
         if (this.position.x === null) {
             this.position.x = 0;
         }
@@ -159,7 +165,7 @@ export default class PlayerData extends Entity {
         this.shoots = false;
         this.activeBonus = [];
         this.baseDamage = PlayerData.BASE_DAMAGE;
-        this.mouseTarget = this.getCenter();
+        this.mouseTarget = null;
         this.initKeyboardKeys();
         this.relocateHitbox();
     }
@@ -209,5 +215,12 @@ export default class PlayerData extends Entity {
             }
         });
         this.activeBonus = this.activeBonus.filter(bonus => !bonus.isOver());
+    }
+
+
+    private makePlayerMove(vector: Vector, isClamped: boolean): void {
+        this.position.applyVector(vector, this.dimensions, isClamped);
+        this.ensurePositionIsNotNull();
+        this.relocateHitbox();
     }
 }

@@ -53,7 +53,6 @@ socket.on("game_update", ({gameEntities, score}: { gameEntities: GameEntities, s
     const entities = new GameEntities(gameEntities);
     draw(entities, score);
     updatePlayerPosition(entities.getPlayers());
-    console.log(player.position.toString() + " : " + entities.getPlayers().find((p) => p.id == playerId)?.mouseTarget.toString())
 });
 
 socket.on("GameOver", () => {
@@ -90,19 +89,18 @@ window.addEventListener("keyup", handleKeyUnpress);
 // region Mouse listeners / handlers
 const moveMouse = (event: MouseEvent) => {
     if (!mouseEnabled) return;
-    if (isMousePressed) {
-        emitMouseUpdate(event);
-    }
+    emitMouseUpdate(event);
 }
 
 const clickMouse = (event: MouseEvent) => {
     if (!mouseEnabled) return;
     if (event.button === 0 && !isMousePressed) {
         isMousePressed = true;
-        emitMouseUpdate(event);
+        emitMouseUpdate(event, true);
     }
     if (event.button === 2) {
-        socket.emit("shoot_update", true);
+        socket.emit("shoot_update");
+        emitMouseUpdate(event);
     }
 }
 
@@ -110,11 +108,11 @@ const unclickMouse = (event: MouseEvent) => {
     if (!mouseEnabled) return;
     if (event.button === 0 && isMousePressed) {
         isMousePressed = false;
-        socket.emit("mouse_update");
+        emitMouseUpdate(event, false);
     }
 
     if (event.button === 2) {
-        socket.emit("shoot_update", false);
+        socket.emit("shoot_update");
     }
 }
 
@@ -130,9 +128,12 @@ function initMouseListeners() {
 // endregion
 
 // region Helper functions
-function emitMouseUpdate(event: MouseEvent) {
-    const target = getMousePositionInCanvas(event)
-    socket.emit("mouse_update", target);
+function emitMouseUpdate(event: MouseEvent, follow?: boolean) {
+    const target = getMousePositionInCanvas(event);
+    if (follow !== undefined) {
+        socket.emit("mouse_update", {target: target, follow: follow});
+    } else
+        socket.emit("mouse_update", {target: target});
 }
 
 function getMousePositionInCanvas(event: MouseEvent): Coordinates2D {
@@ -179,7 +180,8 @@ function drawHitBox(gameEntities: GameEntities) {
     gameEntities.getPlayers().forEach((p: PlayerData) => {
         const hitbox: Hitbox = p.hitbox;
         context.fillRect(hitbox.position.x, hitbox.position.y, hitbox.dimensions.width, hitbox.dimensions.height);
-        console.log(Coordinates2D.fromCoordinates(hitbox.position).toString() + " : " + Coordinates2D.fromCoordinates(p.position).toString());
+        context.fillStyle = "rgba(255, 255, 255, 0.3)";
+        context.fillRect(p.position.x, p.position.y, 100, 100);
     })
 
     context.fillStyle = "rgba(255, 0, 0, 0.5)";
@@ -198,7 +200,14 @@ function drawHitBox(gameEntities: GameEntities) {
 function drawPlayers(players: PlayerData[]) {
     players.forEach((p: PlayerData) => {
         const asset = TextureMap.get("player")!;
-        context.drawImage(asset.getTexture(p.look.direction)!.image, p.position.x, p.position.y);
+
+        const texture = asset.getTexture(p.look.direction) || asset.getDefault();
+
+        if (texture) {
+            context.drawImage(texture.image, p.position.x, p.position.y);
+        } else {
+            console.error(`No texture found for player direction: ${p.look.direction}`);
+        }
     });
 }
 

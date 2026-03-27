@@ -160,6 +160,10 @@ export class Vector implements Coordinates {
                 return new Vector(1, 1);
         }
     }
+
+    isNull(): boolean {
+        return this.x === 0 && this.y === 0;
+    }
 }
 
 export type Dimensions = {
