@@ -20,7 +20,7 @@ export default class bodyBoss extends Enemy{
 			bodyBoss.INFO,
 			new Coordinates2D(
 				canvasDimensions.width - bodyBoss.INFO.dimensions.width - 50,
-				Enemy.getASpawnHeight(bodyBoss.SPAWN_HEIGHT)
+				(canvasDimensions.height - floorHeight) / 2
 			),
 			bodyBoss.HP,
 			bodyBoss.DAMAGE,

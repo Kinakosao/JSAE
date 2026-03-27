@@ -23,7 +23,7 @@ export default class rightHandBoss extends Enemy {
 			rightHandBoss.INFO,
 			new Coordinates2D(
 				canvasDimensions.width - rightHandBoss.INFO.dimensions.width - 250,
-				Enemy.getASpawnHeight(rightHandBoss.SPAWN_HEIGHT) + 200
+				Enemy.getASpawnHeight(rightHandBoss.SPAWN_HEIGHT)
 			),
 			rightHandBoss.HP,
 			rightHandBoss.DAMAGE,
