@@ -114,7 +114,7 @@ export class EntityHandler {
             }
 
             e.applyBehavior(LoopManager.REFRESH_RATE, this.gameEntities.getPlayers());
-            score = this.checkCollisions(e);
+            score += this.checkCollisions(e);
 
             const bullets = this.gameEntities.getBullets();
             e.projectiles.forEach((bullet: Projectile) => {
