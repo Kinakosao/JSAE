@@ -62,6 +62,11 @@ export default class Room {
 
         this.jsonManager = new JsonManager("client/public/highscores.json");
     }
+
+    static generateCode() {
+        return Math.random().toString(36).substring(2, 6).toLowerCase();
+    }
+
     // region Room management
     reset() {
         this.gameStop();
@@ -88,21 +93,13 @@ export default class Room {
         this.gameEntities.removePlayer(pID);
     }
 
-    static generateCode() {
-        return Math.random().toString(36).substring(2, 6).toLowerCase();
-    }
-
-    private resetPlayers() {
-        this.gameEntities.resetPlayers();
-    }
-
-    // endregion
-
     // region Game loop
     gameStop() {
         this.gameLoops.forEach(loop => loop.disable());
         this.isRunning = false;
     }
+
+    // endregion
 
     gameStart() {
         this.gameLoops.forEach(loop => loop.enable());
@@ -113,20 +110,6 @@ export default class Room {
         if (this.isRunning) return;
         this.gameLoops.forEach(loop => loop.reset());
         this.resetPlayers();
-    }
-
-    private initGameLoops() {
-        this.gameLoops.set("main", new GameLoop(REFRESH_RATE, this.gameUpdate.bind(this)));
-        this.gameLoops.set("spawn", new GameLoop(this.actualInterval, this.spawnEnemies.bind(this)));
-        this.gameLoops.set("changeRate", new GameLoop(10000, this.changeSpawnRateLoop.bind(this)));
-    }
-
-    private changeSpawnRateLoop(): void {
-        if (this.actualInterval >= (700 / this.spawnRateMultiplier) && this.actualInterval - 100 >= (700 / this.spawnRateMultiplier) && !this.hasBossSpawn) {
-            this.actualInterval -= 100 / this.spawnRateMultiplier;
-            this.gameLoops.get("spawn")?.setInterval(this.actualInterval);
-        }
-
     }
 
     gameUpdate(): void {
@@ -144,7 +127,6 @@ export default class Room {
         if (this.areAllPlayersDead()) {
             this.gameStop();
             this.saveHighScore();
-            //this.filterHighScores();
             this.sendUpdate(this.gameEntities, this.code, true, this.deltaTime);
             return;
         }
@@ -158,7 +140,6 @@ export default class Room {
         this.boss.statusBossPart();
         this.sendUpdate(this.gameEntities, this.code, false, this.deltaTime);
     }
-
 
     spawnEnemies() {
         const index: number = this.getRandomInt(ENEMY_TYPES.length);
@@ -176,7 +157,71 @@ export default class Room {
         });
     }
 
+    getPlayerById(id: number): Player | undefined {
+        return this.gameEntities.getPlayerById(id);
+    }
+
+    areAllPlayersDead(): boolean {
+        const players = this.gameEntities.getPlayers();
+        // check if there is at least one living player left
+        const allPlayersDead: boolean =
+            players.length > 0 && this.gameEntities.players.every(p => p.isDead);
+        const allPlayerLeft: boolean = players.length === 0;
+        return allPlayerLeft || allPlayersDead;
+    }
+
+    setDifficulty(level: DifficultyLevel) {
+        this.difficulty = new Difficulty(level);
+        const spawnLoop = this.gameLoops.get('spawn');
+        if (spawnLoop) {
+            spawnLoop.interval = BASE_SPAWN_COOLDOWN / this.difficulty.spawnRate;
+            spawnLoop.disable();
+            spawnLoop.enable();
+        }
+    }
+
     // endregion
+
+    addScore(points: number) {
+        this.score += points * this.difficulty?.scoreMultiplicator!;
+    }
+
+    resetScore() {
+        this.score = 0;
+    }
+
+    saveHighScore() {
+        const pseudos = this.gameEntities
+            .getPlayers()
+            .map(p => p.username)
+            .join('|');
+
+        const newEntry = {
+            pseudos: pseudos,
+            score: this.score,
+            date: new Date().toISOString().split('T')[0],
+        };
+
+        this.jsonManager.saveHighScore(newEntry);
+    }
+
+    private resetPlayers() {
+        this.gameEntities.resetPlayers();
+    }
+
+    private initGameLoops() {
+        this.gameLoops.set("main", new GameLoop(REFRESH_RATE, this.gameUpdate.bind(this)));
+        this.gameLoops.set("spawn", new GameLoop(this.actualInterval, this.spawnEnemies.bind(this)));
+        this.gameLoops.set("changeRate", new GameLoop(10000, this.changeSpawnRateLoop.bind(this)));
+    }
+
+    private changeSpawnRateLoop(): void {
+        if (this.actualInterval >= (700 / this.spawnRateMultiplier) && this.actualInterval - 100 >= (700 / this.spawnRateMultiplier) && !this.hasBossSpawn) {
+            this.actualInterval -= 100 / this.spawnRateMultiplier;
+            this.gameLoops.get("spawn")?.setInterval(this.actualInterval);
+        }
+
+    }
 
     // region Handlers
     private handleBullets() {
@@ -287,7 +332,6 @@ export default class Room {
             }
         });
     }
-
     // endregion
 
     // region Helper functions
@@ -300,10 +344,6 @@ export default class Room {
             position.y >=
             gameViewDimensions.height - floorHeight - dimensions.height - tolerance
         );
-    }
-
-    getPlayerById(id: number): Player | undefined {
-        return this.gameEntities.getPlayerById(id);
     }
 
     private getRandomInt(max: number) {
@@ -367,52 +407,6 @@ export default class Room {
             }
         });
         return distance;
-    }
-
-    areAllPlayersDead(): boolean {
-        const players = this.gameEntities.getPlayers();
-        // check if there is at least one living player left
-        const allPlayersDead: boolean =
-            players.length > 0 && this.gameEntities.players.every(p => p.isDead);
-        const allPlayerLeft: boolean = players.length === 0;
-        return allPlayerLeft || allPlayersDead;
-    }
-
-    setDifficulty(level: DifficultyLevel) {
-        this.difficulty = new Difficulty(level);
-        const spawnLoop = this.gameLoops.get('spawn');
-        if (spawnLoop) {
-            spawnLoop.interval = BASE_SPAWN_COOLDOWN / this.difficulty.spawnRate;
-            spawnLoop.disable();
-            spawnLoop.enable();
-        }
-    }
-
-    addScore(points: number) {
-        this.score += points * this.difficulty?.scoreMultiplicator!;
-    }
-
-    resetScore() {
-        this.score = 0;
-    }
-
-    saveHighScore() {
-        const pseudos = this.gameEntities
-            .getPlayers()
-            .map(p => p.username)
-            .join('|');
-
-        const newEntry = {
-            pseudos: pseudos,
-            score: this.score,
-            date: new Date().toISOString().split('T')[0],
-        };
-
-        this.jsonManager.saveHighScore(newEntry);
-    }
-
-    filterHighScores() {
-        this.jsonManager.filterHighScore();
     }
     // endregion
 }

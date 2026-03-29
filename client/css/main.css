@@ -21,7 +21,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     font-family: 'starJedi', serif;
     background-color: var(--main-bg);
     color: var(--text);
@@ -51,11 +51,7 @@ body button:active {
     transform: scale(0.98);
 }
 
-
 header {
-    position: absolute;
-    top: 0;
-    left: 0;
     padding: 1rem;
     display: flex;
     flex-direction: row;
