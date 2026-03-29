@@ -45,8 +45,8 @@ export default class Room {
         this.gameStart();
         this.sendUpdate = sendUpdate;
 
-        this.jsonManager = new JsonManager("client/public/highscores.json");
-    }
+		this.jsonManager = new JsonManager('client/public/highscores.json');
+	}
 
     static generateCode() {
         return Math.random().toString(36).substring(2, 6).toLowerCase();
