@@ -1,7 +1,7 @@
 import Enemy from "../Enemy.ts";
 import {Coordinates2D} from "../../../../common/types.ts";
 import {ENEMY_SPAWN_X, floorHeight, gameViewDimensions} from "../../../../common/constant.ts";
-import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
+import HeliBehavior from "../ai/HeliBehavior.ts";
 
 export class Heli extends Enemy {
 
@@ -21,7 +21,7 @@ export class Heli extends Enemy {
             Heli.DAMAGE,
             Heli.ASSET,
             Heli.DEFAULT_TEXTURE,
-            [new DefaultBehavior()]
+            [new HeliBehavior()]
         );
     }
 

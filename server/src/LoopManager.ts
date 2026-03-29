@@ -68,7 +68,7 @@ export class LoopManager {
         if (this.timeSinceLastBossSpawn >= 60) {
             this.gameLoops.get('spawn')?.disable();
         }
-        if (this.timeSinceLastBossSpawn >= 20) {
+        if (this.timeSinceLastBossSpawn >= 90) {
             this.isBossAlive = true;
             bossSpawn();
         }
