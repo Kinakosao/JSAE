@@ -1,5 +1,6 @@
 import type {SessionStorage} from "./SessionStorage.ts";
 import {HTMLInjector} from "./HTMLInjector.ts";
+import type {ClientSocketManager} from "./ClientSocketManager.ts";
 
 type RouteAction = string | (() => void);
 
@@ -29,17 +30,17 @@ export default class Router {
 
     private readonly routes: Route[];
     private readonly storage: SessionStorage;
-    private readonly sendUsername: (username: string) => void;
-    private readonly sendRestartGame: () => void;
+    private readonly sendGameStop: () => void;
+    private readonly sendGameStart: () => void;
     private currentPath: string = 'login';
     private injector: HTMLInjector;
 
-    constructor(startGame: () => void, storage: SessionStorage, sendUsername: (username: string) => void, sendRestartGame: () => void) {
+    constructor(sendGameStart: () => void, sendGameStop: () => void, storage: SessionStorage, socketManager: ClientSocketManager) {
         this.storage = storage;
-        this.sendUsername = sendUsername;
-        this.routes = this.createRoutes(startGame);
-        this.injector = new HTMLInjector();
-        this.sendRestartGame = sendRestartGame;
+        this.routes = this.createRoutes(sendGameStart);
+        this.injector = new HTMLInjector(socketManager);
+        this.sendGameStop = sendGameStop;
+        this.sendGameStart = sendGameStart;
         this.initHeaderListeners();
     }
 
@@ -83,7 +84,7 @@ export default class Router {
 
     restartGame() {
         this.currentPath = "game";
-        this.sendRestartGame();
+        this.sendGameStart();
         this.injector.displayCanvas();
         this.injector.updateHeader(true);
     }
@@ -103,6 +104,7 @@ export default class Router {
         this.storage.clear();
         this.injector.updateHeader(false);
         this.navigate("login");
+        this.sendGameStop();
     }
 
     createRoutes(startGame: () => void): Route[] {
@@ -138,19 +140,23 @@ export default class Router {
                 break;
             case 'login':
                 this.injector.updateHeader(false);
-                this.injector.displayLogin(this.storage, this, this.sendUsername);
+                this.injector.displayLogin(this.storage, this);
+                this.sendGameStop();
                 break;
             case 'highscore':
                 this.injector.updateHeader(true);
                 this.injector.displayHighscores();
+                this.sendGameStop();
                 break;
             case 'credits':
                 this.injector.updateHeader(true);
                 this.injector.displayCredits();
+                this.sendGameStop();
                 break;
             case 'start-game':
                 this.injector.updateHeader(true);
                 this.injector.displayStartGame(this);
+                this.sendGameStop();
                 break;
         }
     }

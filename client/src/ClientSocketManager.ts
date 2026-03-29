@@ -17,12 +17,17 @@ export class ClientSocketManager {
         this.roomCode = "";
     }
 
-    listen(stopGame: () => void, updateRoomCode: (roomCode: string) => void){
+    listen(stopGame: () => void, updateRoomCode: (roomCode: string) => void) {
 
         socket.on("connection_status", (event) => {
-            console.log(`Connection status : ${event.status}`);
-            console.log(`Player ID : ${event.playerId}`);
-            this.playerId = event.playerId;
+            switch (event.status) {
+                case "connected":
+                    console.log(`Player ID : ${event.playerId}`);
+                    this.playerId = event.playerId;
+                    break;
+                default:
+                    this.reconnect();
+            }
         });
 
         socket.on("game_update", ({gameEntities, score}: { gameEntities: GameEntities, score: number }) => {
@@ -32,14 +37,18 @@ export class ClientSocketManager {
         });
 
         socket.on("GameOver", () => {
+            this.sendStopGame();
             stopGame();
         });
 
         socket.on("room_code", (roomCode: string) => {
             this.roomCode = roomCode;
             updateRoomCode(roomCode);
-            console.log(`Room code : ${roomCode}`);
         });
+    }
+
+    reconnect() {
+        socket.emit("reconnect");
     }
 
     sendUsername(username: string) {
@@ -56,6 +65,30 @@ export class ClientSocketManager {
         socket.emit("mouse_update", {target: target, follow: follow});
     }
 
+    sendJoinRoom(roomCode: string) {
+        socket.emit("join_room", roomCode);
+    }
+
+    sendResetGame() {
+        socket.emit("restart");
+    }
+
+    sendStartGame() {
+        socket.emit("start_game");
+    }
+
+    sendStopGame() {
+        socket.emit("stop_game");
+    }
+
+    sendKeyPressed(key: string) {
+        socket.emit("key_update", {key, value: true});
+    }
+
+    sendKeyReleased(key: string) {
+        socket.emit("key_update", {key, value: false});
+    }
+
     private getMousePositionInCanvas(event: MouseEvent): Coordinates2D {
         if (this.canvasManager === undefined) return new Coordinates2D(0, 0);
         const canvas = this.canvasManager.gameCanvas;
@@ -70,20 +103,11 @@ export class ClientSocketManager {
         return new Coordinates2D(x, y);
     }
 
-    sendJoinRoom(roomCode: string) {
-        socket.emit("join_room", roomCode);
-
-    }
-
-    sendResetGame() {
-        socket.emit("restart");
-    }
-
-    sendKeyPressed(key: string) {
-        socket.emit("key_update", {key, value: true});
-    }
-
-    sendKeyReleased(key: string) {
-        socket.emit("key_update", {key, value: false});
+    async getRoomCode(): Promise<string> {
+        socket.emit("get_room_code");
+        await socket.once("room_code", (roomCode: string) => {
+            this.roomCode = roomCode;
+        })
+        return this.roomCode;
     }
 }

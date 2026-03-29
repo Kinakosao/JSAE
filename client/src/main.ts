@@ -11,7 +11,7 @@ export const DEBUG = true;
 let canvasManager: CanvasManager = new CanvasManager();
 
 const socketManager: ClientSocketManager = new ClientSocketManager();
-socketManager.listen(stopGame, updateRoomCode);
+socketManager.listen(gameOver, updateRoomCode);
 
 const inputManager = new InputManager(socketManager);
 
@@ -19,51 +19,97 @@ const storage: SessionStorage = new SessionStorage();
 
 const router: Router = new Router(
     startGame,
+    stopGame,
     storage,
-    socketManager.sendUsername.bind(socketManager),
-    restartGame
+    socketManager
 );
 
 loadAssets().then(() => {
     router.init();
 });
 
-function startGame() {
+/**
+ * Initializes and starts the game by setting up required components such as the canvas, input manager, and socket connections.
+ * If the game canvas is not initialized, the method will retry after a short delay.
+ */
+function startGame(): void {
+    initCanvas().then(() => {
+        socketManager.canvasManager = canvasManager;
+        initBackground(canvasManager.gameContext, TextureMap);
+        inputManager.listen(canvasManager);
+
+        initRoomCode();
+    });
+}
+
+/**
+ * Initializes the canvas and refreshes the contexts.
+ * If the canvas is not found after a short delay, the method will retry.
+ */
+async function initCanvas(): Promise<void> {
+    await sleep(50);    // initial delay to make sure the canvas is loaded
     canvasManager.refreshContexts();
 
-    try {
+    try {   // if the first delay is not enough, try again
         if (!canvasManager.gameCanvas) {
             throw new Error("not found");
         }
     } catch (e) {
-        setTimeout(startGame, 50);
+        setTimeout(initCanvas, 50);
         return;
     }
+}
 
-    socketManager.canvasManager = canvasManager;
-    initBackground(canvasManager.gameContext, TextureMap);
-    inputManager.listen(canvasManager);
-
+/**
+ * Initializes the room code and sends the player's username and start game messages to the server.
+ * If no room code is found in the SessionStorage, the method will redirect to the login page.
+ */
+async function initRoomCode() {
     const code = storage.getRoomCode();
-    if (code) {
-        socketManager.sendJoinRoom(code); // 1. Rejoindre
-        socketManager.sendResetGame();    // 2. Reset une fois dans la salle
+    const pseudo = storage.getPseudo();
+
+    if (code && pseudo) {
+        socketManager.sendJoinRoom(code);
+        socketManager.sendUsername(pseudo);
+        socketManager.sendResetGame();
         router.loadRoomCode(code);
-    } else {
-        console.warn("Aucun code de salle trouvé dans le SessionStorage");
+    } else if (code) {
+        console.warn("Username missing in session storage. Redirecting to login page.");
         router.navigate("login"); // Redirection si perdu
+    } else {
+        console.warn("No room code found in session storage, retrieving by call");
+        await socketManager.getRoomCode().then((code: string) => {
+            storage.setRoomCode(code);
+            router.loadRoomCode(code);
+        }).then(() => initRoomCode());
     }
 }
 
-function restartGame() {
-    startGame();
+/**
+ * Stop the game without a game over screen.
+ */
+function stopGame() {
+    socketManager.sendStopGame();
 }
 
-function stopGame() {
+function gameOver() {
     router.gameOver();
 }
 
+/**
+ * Update the room code and load the new room.
+ * @param code the new room code.
+ */
 function updateRoomCode(code: string) {
     storage.setRoomCode(code);
     router.loadRoomCode(code);
 }
+
+/**
+ * Suspends the execution of the program for a specified duration.
+ * @param {number} ms - The duration of the delay in milliseconds.
+ * @returns {Promise<void>} A Promise that resolves after the specified duration.
+ */
+const sleep = (ms: number): Promise<void> => {
+    return new Promise(resolve => setTimeout(resolve, ms));
+};

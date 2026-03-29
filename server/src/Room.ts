@@ -39,7 +39,6 @@ export default class Room {
         this.entityHandler.loopManager = this.loopManager;
 
         this.join(player);
-        this.gameStart();
         this.sendUpdate = sendUpdate;
 
 		this.jsonManager = new JsonManager('client/public/highscores.json');
@@ -50,13 +49,13 @@ export default class Room {
     }
 
     // region Room management
-    reset() {
+    reset(playerId: number) {
+        console.log(`Resetting player ${playerId} in room ${this.code}`)
+        this.gameEntities.reset(playerId);
         if (this.loopManager.isRunning)
             return;
-        this.gameStop();
 
-        this.gameEntities.reset();
-        this.resetPlayers();
+        this.gameStop();
         this.loopManager.resetAll();
         this.score = 0;
         this.boss = new Boss();
@@ -68,12 +67,21 @@ export default class Room {
         if (this.gameEntities.getPlayerCount() >= MAX_PLAYERS_ALLOWED) {
             return false;
         }
-        this.gameEntities.addPlayer(player);
+        if (this.gameEntities.activePlayers.length > 0 ){
+
+            this.gameEntities.addActivePlayer(player);
+        } else {
+
+            this.gameEntities.addInactivePlayer(player);
+        }
         return true;
     }
 
     leave(pID: number) {
         this.gameEntities.removePlayer(pID);
+        if (this.gameEntities.getActivePlayers().length === 0) {
+            this.gameStop();
+        }
     }
     // endregion
 
@@ -81,13 +89,9 @@ export default class Room {
         return this.gameEntities.getPlayerById(id);
     }
 
-    areAllPlayersDead(): boolean {
-        const players = this.gameEntities.getPlayers();
-        // check if there is at least one living player left
-        const allPlayersDead: boolean =
-            players.length > 0 && this.gameEntities.players.every(p => p.isDead);
-        const allPlayerLeft: boolean = players.length === 0;
-        return allPlayerLeft || allPlayersDead;
+    noActivePlayerLeft(): boolean {
+        const players = this.gameEntities.getActivePlayers();
+        return players.length === 0;
     }
 
     setDifficulty(level: DifficultyLevel) {
@@ -98,28 +102,45 @@ export default class Room {
     // endregion
 
     // region Game loop
+    stopRequest(playerId: number){
+        console.log(`Stop requested in room ${this.code} for player ${playerId}`);
+        this.gameEntities.setInactive(playerId);
+        if (this.gameEntities.getActivePlayers().length === 0)
+            this.gameStop();
+    }
+
+    startRequest(playerId: number){
+        console.log(`Start requested in room ${this.code} for player ${playerId}`);
+        if (this.gameEntities.getActivePlayers().length === 0)
+            this.gameStart();
+        this.gameEntities.setActive(playerId);
+    }
+
+    resetRequest(playerId: number){
+        this.reset(playerId);
+    }
+
     gameStop() {
+        console.log(`${this.gameEntities.getActivePlayers().length} players still active (${this.gameEntities.getActivePlayers().map(p => p.id).join(', ')})`)
+        console.log('-------------------------------------------');
         this.loopManager.disable();
     }
 
     gameStart() {
+        console.log(`${this.gameEntities.getActivePlayers().length} players active (${this.gameEntities.getActivePlayers().map(p => p.id).join(', ')})`)
+        console.log('-------------------------------------------');
         this.loopManager.enable();
-    }
-
-    gameReset() {
-        if (this.loopManager.isRunning) return;
-        this.loopManager.resetAll();
-        this.resetPlayers();
     }
 
     gameUpdate(): void {
         this.loopManager.update(() => this.entityHandler.spawnBoss);
-        if (this.areAllPlayersDead()) {
+        if (this.noActivePlayerLeft()) {
             this.gameStop();
             this.saveHighScore();
             this.sendUpdate(this.gameEntities, this.code, true, this.loopManager.deltaTime);
             return;
         }
+
         this.score = this.entityHandler.updateEntities(this.score);
         this.gameEntities.clearDead();
         this.addScore(1);
@@ -138,7 +159,7 @@ export default class Room {
 
     saveHighScore() {
         const pseudos = this.gameEntities
-            .getPlayers()
+            .getInactivePlayers()
             .map(p => p.username)
             .join('|');
 
@@ -149,9 +170,5 @@ export default class Room {
         };
 
         this.jsonManager.saveHighScore(newEntry);
-    }
-
-    private resetPlayers() {
-        this.gameEntities.resetPlayers();
     }
 }

@@ -58,7 +58,7 @@ export class CanvasManager {
 
         renderBackground(this.gameCtx, this.gameCanvas);
 
-        this.drawPlayers(gameEntities.getPlayers());
+        this.drawPlayers(gameEntities.getActivePlayers());
         this.drawEnnemies(gameEntities.getEnemies());
         this.drawBullets(gameEntities.getBullets());
         this.drawBonus(gameEntities.getBonus());
@@ -108,7 +108,7 @@ export class CanvasManager {
             this.gameCtx.fillRect(hitbox.position.x, hitbox.position.y, hitbox.dimensions.width, hitbox.dimensions.height);
         };
 
-        gameEntities.getPlayersAlive().forEach(p => {
+        gameEntities.getActivePlayers().forEach(p => {
             const hb = Hitbox.fromObject(p.hitbox);
             this.gameCtx.fillStyle = "rgba(0, 255, 0, 0.5)";
             const rect = hb.toRect();
@@ -138,7 +138,7 @@ export class CanvasManager {
         const full = TextureMap.get("life_full")!.getDefault().image;
         const empty = TextureMap.get("life_empty")!.getDefault().image;
 
-        gameEntities.getPlayers().forEach((p, index) => {
+        gameEntities.getActivePlayers().forEach((p, index) => {
             this.uiCtx.fillText(`${p.username}`, 100 + index * 250, 20);
             for (let i = 0; i < Player.BASE_HEALTH; i++) {
                 const img = i < p.health ? full : empty;

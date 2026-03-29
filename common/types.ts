@@ -205,13 +205,6 @@ export class Look {
     constructor() {
         this.direction = "right";
     }
-
-    static fromDirection(direction: LookDirection): Look {
-        const look = new Look();
-        look.direction = direction;
-        return look;
-    }
-
     static fromVector(vector: Vector): Look {
         const look = new Look();
         // Compute the angle in radians between 0 and 2 PI
@@ -231,7 +224,8 @@ export class Look {
 }
 
 export class GameEntities {
-    players: Player[];
+    activePlayers: Player[];
+    inactivePlayers: Player[];
     enemies: Enemy[];
     bullets: Projectile[];
     bonus: Bonus[];
@@ -239,13 +233,15 @@ export class GameEntities {
 
     constructor(gameEntities?: GameEntities) {
         if (gameEntities) {
-            this.players = gameEntities.players;
+            this.activePlayers = gameEntities.activePlayers;
+            this.inactivePlayers = gameEntities.inactivePlayers;
             this.enemies = gameEntities.enemies;
             this.bullets = gameEntities.bullets;
             this.bonus = gameEntities.bonus;
             this.cursor = gameEntities.cursor;
         } else {
-            this.players = [];
+            this.activePlayers = [];
+            this.inactivePlayers = [];
             this.enemies = [];
             this.bullets = [];
             this.bonus = [];
@@ -253,12 +249,12 @@ export class GameEntities {
         }
     }
 
-    getPlayers() {
-        return this.players;
+    getInactivePlayers() {
+        return this.inactivePlayers;
     }
 
-    getPlayersAlive() {
-        return this.players.filter(player => !player.isDead);
+    getActivePlayers() {
+        return this.activePlayers;
     }
 
     getEnemies() {
@@ -277,8 +273,12 @@ export class GameEntities {
         return this.cursor;
     }
 
-    addPlayer(player: Player) {
-        this.players.push(player);
+    addActivePlayer(player: Player) {
+        this.activePlayers.push(player);
+    }
+
+    addInactivePlayer(player: Player) {
+        this.inactivePlayers.push(player);
     }
 
     addBullet(bullet: Projectile) {
@@ -298,7 +298,8 @@ export class GameEntities {
     }
 
     removePlayer(pID: number) {
-        this.players = this.players.filter(p => p.id !== pID);
+        this.activePlayers = this.activePlayers.filter(p => p.id !== pID);
+        this.inactivePlayers = this.inactivePlayers.filter(p => p.id !== pID);
     }
 
     removeBonus(bonus: Bonus) {
@@ -306,35 +307,103 @@ export class GameEntities {
     }
 
     getPlayerById(id: number) {
-        return this.players.find(player => player.id === id);
+        const active = this.activePlayers.find(player => player.id === id);
+        const inactive = this.inactivePlayers.find(player => player.id === id);
+        return active || inactive;
     }
 
-    reset() {
+    setActive(playerId: number) {
+        const active = this.activePlayers.find(player => player.id === playerId);
+        if (active) {
+            console.error("Player already active:", playerId);
+            return;
+        }
+
+        const inactive = this.inactivePlayers.find(player => player.id === playerId);
+
+
+        if (!inactive) {
+            console.error("Inactive player not found for ID:", playerId);
+            console.log(this.inactivePlayers.map(player => player.id));
+            return;
+        }
+
+        inactive.reset();
+        this.inactivePlayers = this.inactivePlayers.filter(player => player.id !== playerId);
+        this.activePlayers.push(inactive);
+        console.log(`${this.activePlayers.length}/${this.inactivePlayers.length + this.activePlayers.length} players`)
+        this.showPlayerIds();
+    }
+
+    setInactive(playerId: number){
+        const inactive = this.inactivePlayers.find(player => player.id === playerId);
+        if (inactive) {
+            console.error("Player already inactive:", playerId);
+            return;
+        }
+
+        const active = this.activePlayers.find(player => player.id === playerId);
+
+
+        if (!active) {
+            console.error("Active player not found for ID:", playerId);
+            return;
+        }
+
+        this.activePlayers = this.activePlayers.filter(player => player.id !== playerId);
+        this.inactivePlayers.push(active);
+        console.log(`${this.activePlayers.length}/${this.inactivePlayers.length + this.activePlayers.length} players`)
+        this.showPlayerIds();
+    }
+
+    private showPlayerIds() {
+        let text: string = '';
+        text += 'Active: ';
+        this.activePlayers.forEach(player => {
+            text += player.id + ' ';
+        })
+        text += '\nInactive: ';
+        this.inactivePlayers.forEach(player => {
+            text += player.id + ' ';
+        })
+        console.log(text);
+    }
+
+    reset(playerId: number) {
+        this.setActive(playerId);
+        if (this.activePlayers.length > 1) return;
+
         this.enemies = [];
         this.bullets = [];
-        this.players.forEach((p) => {
-            p.reset();
-        });
+        this.resetPlayers();
+        this.inactivePlayers = this.inactivePlayers.filter(player => player.id !== playerId);
         this.bonus = [];
         this.cursor = new Cursor();
     }
 
     getPlayerCount() {
-        return this.players.length;
+        return this.activePlayers.length;
     }
 
     hasNoPlayer() {
-        return this.players.length === 0;
+        return this.activePlayers.length === 0;
     }
 
     clearDead() {
+        this.activePlayers.forEach(player => {
+            if (player.isDead) {
+                this.inactivePlayers.push(player);
+            }
+        })
+        this.activePlayers = this.activePlayers.filter(player => !player.isDead);
         this.bullets = this.bullets.filter(bullet => !bullet.isDead);
         this.enemies = this.enemies.filter(enemy => !enemy.isDead);
         this.bonus = this.bonus.filter(b => !b.isDead);
     }
 
     resetPlayers() {
-        this.players.forEach(player => player.reset());
+        if (this.activePlayers.length === 0) return;
+        this.activePlayers.forEach(player => player.reset());
     }
 
     resetEnemies() {

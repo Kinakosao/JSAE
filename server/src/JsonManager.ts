@@ -9,7 +9,7 @@ export class JsonManager {
 
     constructor(path: string) {
         this.path = path;
-        this.ensureFileExists().then(() => console.log("File found"));
+        this.ensureFileExists();
     }
 
     private loadEntries(): HighScoreEntry[] {
@@ -43,7 +43,6 @@ export class JsonManager {
         const content = this.loadEntries();
         content.push(entry);
         this.saveEntries(content);
-        console.log("Score saved successfully.");
     }
 
     private async ensureFileExists(): Promise<void> {

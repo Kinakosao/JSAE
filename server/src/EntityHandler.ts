@@ -43,7 +43,7 @@ export class EntityHandler {
     private handleBulletNewState(bullet: Projectile) {
         if (bullet instanceof GuidedProjectile) {
             bullet.updateLifeTime(LoopManager.REFRESH_RATE);
-            bullet.guide(this.gameEntities.getPlayers());
+            bullet.guide(this.gameEntities.getActivePlayers());
         }
 
         bullet.applyVector();
@@ -64,7 +64,7 @@ export class EntityHandler {
     }
 
     private handlePlayers() {
-        const players: Player[] = this.gameEntities.getPlayers();
+        const players: Player[] = this.gameEntities.getActivePlayers();
         players.forEach(p => {
             if (p.hasMouseTarget())
                 p.direction = this.getDirection(p.getHitboxCenter(), p.mouseTarget!);
@@ -113,7 +113,7 @@ export class EntityHandler {
                 return;
             }
 
-            e.applyBehavior(LoopManager.REFRESH_RATE, this.gameEntities.getPlayers());
+            e.applyBehavior(LoopManager.REFRESH_RATE, this.gameEntities.getActivePlayers());
             score += this.checkCollisions(e);
 
             const bullets = this.gameEntities.getBullets();
@@ -128,8 +128,8 @@ export class EntityHandler {
     private handleBonus() {
         const bonusList = this.gameEntities.bonus;
         bonusList.forEach(b => {
-            b.move(this.gameEntities.getPlayers(), 0);
-            b.checkCollision(this.gameEntities.getPlayers());
+            b.move(this.gameEntities.getActivePlayers(), 0);
+            b.checkCollision(this.gameEntities.getActivePlayers());
             if (b.position.x <= 0) {
                 b.destroy();
                 return;
@@ -138,7 +138,7 @@ export class EntityHandler {
     }
 
     private handleCursor() {
-        const players: Player[] = this.gameEntities.getPlayers();
+        const players: Player[] = this.gameEntities.getActivePlayers();
         players.forEach((p) => {
             if (p.hasMouseTarget()) {
                 this.gameEntities.setCursor(p.mouseTarget!)
@@ -200,7 +200,7 @@ export class EntityHandler {
     private getEnemyDamagingEntities(): Entity[] {
         let harmfulEntities: Entity[] = [];
 
-        const players: Player[] = this.gameEntities.getPlayers();
+        const players: Player[] = this.gameEntities.getActivePlayers();
         const bullets: Projectile[] = this.gameEntities.getBullets();
         // always check the players
         players.forEach((player: Player) => {

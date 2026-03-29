@@ -2,13 +2,16 @@ import {gameViewDimensions, uiDimensions} from "../../common/constant.ts";
 import {readHighscores} from "./jsonReader.ts";
 import type {SessionStorage} from "./SessionStorage.ts";
 import type Router from "./Router.ts";
+import type {ClientSocketManager} from "./ClientSocketManager.ts";
 
 export class HTMLInjector {
 
     private main: HTMLElement;
+    private socketManager: ClientSocketManager;
 
-    constructor() {
+    constructor(socketManager: ClientSocketManager) {
         this.main = document.querySelector('#main')!;
+        this.socketManager = socketManager;
     }
 
     displayCanvas() {
@@ -51,7 +54,7 @@ export class HTMLInjector {
             });
     }
 
-    displayLogin(storage: SessionStorage, router: Router, sendUsername: (username: string) => void) {
+    displayLogin(storage: SessionStorage, router: Router) {
         fetch('/sub-html/login.html')
             .then(res => res.text())
             .then(html => {
@@ -61,7 +64,7 @@ export class HTMLInjector {
                     e.preventDefault();
                     const pseudoInput = document.querySelector("#pseudo") as HTMLInputElement;
                     storage.setPseudo(pseudoInput.value);
-                    sendUsername(pseudoInput.value);
+                    this.socketManager.sendUsername(pseudoInput.value);
                     router.navigate("start-game");
                 });
 
@@ -71,7 +74,7 @@ export class HTMLInjector {
                     const pseudoInput = document.querySelector("#pseudo") as HTMLInputElement;
                     if (pseudoInput.value.trim()) {
                         storage.setPseudo(pseudoInput.value);
-                        sendUsername(pseudoInput.value);
+                        this.socketManager.sendUsername(pseudoInput.value);
                         this.injectPopup(router);
                     }
                 })
@@ -87,7 +90,7 @@ export class HTMLInjector {
         const startBtn = document.querySelector("#startButton") as HTMLButtonElement;
         if (startBtn) {
             startBtn.addEventListener("click", () => {
-                router.navigate("game");
+                router.restartGame();
             });
         }
     }
@@ -128,6 +131,7 @@ export class HTMLInjector {
 
         sessionStorage.setItem("code", code);
         this.disable(popup);
+        this.socketManager.sendJoinRoom(code);
 
         router.navigate("start-game");
     }

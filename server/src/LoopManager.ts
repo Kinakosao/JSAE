@@ -45,11 +45,13 @@ export class LoopManager {
     }
 
     public enable() {
+        if (this.isRunning) return;
         this.gameLoops.forEach(loop => loop.enable());
         this.isRunning = true;
     }
 
     public disable() {
+        if (!this.isRunning) return;
         this.gameLoops.forEach(loop => loop.disable());
         this.isRunning = false;
     }

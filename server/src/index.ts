@@ -31,14 +31,13 @@ const clientToPlayer = new Map<string, number>();
 // region WebSockets
 io.on('connection', socket => {
 
-    // region First connection
-    const playerId = initPlayerAndRoom(socket.id);
-    const roomName = rooms.get(playerId)?.code!;
-    console.log(`Nouvelle connexion du client ${socket.id} dans la salle ${roomName}`);
-    socket.join(roomName);
-    // endregion
+    // region Connection
+    socket.join(init(socket.id));
 
-    // region Disconnect
+    socket.on('reconnect', () => {
+        socket.join(init(socket.id));
+    })
+
     socket.on('disconnect', () => {
 
         console.log(`Déconnexion du client ${socket.id}`);
@@ -111,10 +110,21 @@ io.on('connection', socket => {
     });
     // endregion
 
-    // region Game state reinitialization
+    // region Game state update
+    socket.on('start_game', () => {
+        const playerId = clientToPlayer.get(socket.id)!;
+        rooms.get(playerId)?.startRequest(playerId);
+    })
+
     socket.on('restart', () => {
-        rooms.get(clientToPlayer.get(socket.id)!)?.reset();
+        const playerId = clientToPlayer.get(socket.id)!;
+        rooms.get(playerId)?.resetRequest(playerId);
     });
+
+    socket.on('stop_game', () => {
+        const playerId = clientToPlayer.get(socket.id)!;
+        rooms.get(playerId)?.stopRequest(playerId);
+    })
     // endregion
 
     // region Player username update
@@ -128,6 +138,13 @@ io.on('connection', socket => {
 // endregion
 
 // region Helper functions
+function init(socketId: string) {
+    const playerId = initPlayerAndRoom(socketId);
+    const roomName = rooms.get(playerId)?.code!;
+    console.log(`Nouvelle connexion du client ${socketId} dans la salle ${roomName}`);
+    return roomName;
+}
+
 function initPlayerAndRoom(socketId: string): number {
     const player: Player = new Player(playersId);
     clientToPlayer.set(socketId, playersId);
