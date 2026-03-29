@@ -10,6 +10,7 @@ import Boss from "./domain/ennemies/boss/Boss.ts";
 import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
 import {JsonManager} from "./JsonManager.ts";
+import GuidedProjectil from "./domain/GuidedProjectil.ts";
 
 const MAX_PLAYERS_ALLOWED = 1000;
 const BASE_SPAWN_COOLDOWN = 2000;
@@ -72,12 +73,10 @@ export default class Room {
         this.gameStop();
         this.gameEntities.reset();
         this.resetPlayers();
-
         this.score = 0;
         this.deltaTime = 0;
         this.hasBossSpawn = false;
         this.boss = new Boss();
-
         this.gameStart();
     }
 
@@ -233,6 +232,10 @@ export default class Room {
     }
 
     private handleBulletNewState(bullet: Projectile) {
+        if (bullet instanceof GuidedProjectil) {
+            bullet.guide(this.gameEntities.getPlayers());
+        }
+
         bullet.applyVector();
         if (this.isTouchingABorder(bullet.position, bullet.dimensions)) {
             bullet.destroy();

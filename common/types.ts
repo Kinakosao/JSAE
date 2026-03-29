@@ -4,6 +4,7 @@ import type Projectile from "../server/src/domain/Projectile.ts";
 import type Enemy from "../server/src/domain/Enemy.ts";
 import type Bonus from "../server/src/domain/bonus/Bonus.ts";
 import {Cursor} from "../server/src/domain/Cursor.ts";
+import type Entity from "../server/src/domain/Entity.ts";
 
 export interface Coordinates {
     x: number;
@@ -358,3 +359,16 @@ export interface HighScoreEntry {
     score: number;
     date: string;
 }
+
+    /** * HELPER: Finds the closest player to the enemy.
+     * Great for "Homing" or "Chase" logic.
+     */
+    export function getNearestPlayer(owner: Entity, players: Player[]): Player | null {
+        if (players.length === 0) return null;
+        return players.reduce((prev, curr) => {
+            const distPrev = Coordinates2D.distanceBetween(owner.position, prev.position);
+            const distCurr = Coordinates2D.distanceBetween(owner.position, curr.position);
+            return distCurr < distPrev ? curr : prev;
+        });
+    }
+

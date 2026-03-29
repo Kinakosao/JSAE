@@ -1,6 +1,10 @@
 import { AIBehavior } from './AIBehavior.ts';
 import type { AIContext } from './AIContext.ts';
-import { Vector, Coordinates2D } from '../../../../common/types.ts';
+import {
+	Vector,
+	Coordinates2D,
+	getNearestPlayer,
+} from '../../../../common/types.ts';
 import Enemy from '../Enemy.ts';
 import Player from '../Player.ts';
 import type Entity from '../Entity.ts';
@@ -50,7 +54,7 @@ export default class BossHandBehavior extends AIBehavior {
 			case HandState.IDLE:
 				this.idleTimer++;
 				if (this.idleTimer >= this.chargeDelay) {
-					const target = this.getNearestPlayer(owner, context.players);
+					const target = getNearestPlayer(owner, context.players);
 					if (target) {
 						this.targetPosition = Coordinates2D.fromCoordinates(
 							target.getCenter()
@@ -89,7 +93,7 @@ export default class BossHandBehavior extends AIBehavior {
 				break;
 
 			case HandState.ENRAGED:
-				const target = this.getNearestPlayer(owner, context.players);
+				const target = getNearestPlayer(owner, context.players);
 				if (target) {
 					this.moveTo(
 						owner,
