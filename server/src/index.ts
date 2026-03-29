@@ -67,13 +67,15 @@ io.on('connection', socket => {
 
         const joined = transferPlayer(player, playerId, targetRoom, currentRoom);
 
-        if (!joined)
-            return socket.emit('connection_status', { status: 'room_full', roomCode });
+        if (joined) {
+            console.log(`Client ${socket.id} rejoint la salle ${roomCode}`);
+            socket.join(roomCode);
+            socket.emit('room_code', targetRoom.code);
 
-        console.log(`Client ${socket.id} rejoint la salle ${roomCode}`);
-        // Socket-specific updates
-        socket.join(roomCode);
-        socket.emit('connection_status', {status: 'joined_room', playerId: playerId.toString()});
+            socket.emit('connection_status', {status: 'joined_room', playerId: playerId.toString()});
+        } else {
+            socket.emit('connection_status', { status: 'room_full', roomCode });
+        }
     });
     // endregion
 
