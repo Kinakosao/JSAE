@@ -1,8 +1,13 @@
 import { AIBehavior } from './AIBehavior.ts';
 import type { AIContext } from './AIContext.ts';
-import { Vector, Coordinates2D } from '../../../../common/types.ts';
+import {
+	Vector,
+	Coordinates2D,
+	getNearestPlayer,
+} from '../../../../common/types.ts';
 import Enemy from '../Enemy.ts';
 import Player from '../Player.ts';
+import type Entity from '../Entity.ts';
 
 const HandState = {
 	IDLE: 0,
@@ -49,11 +54,10 @@ export default class BossHandBehavior extends AIBehavior {
 			case HandState.IDLE:
 				this.idleTimer++;
 				if (this.idleTimer >= this.chargeDelay) {
-					const target = this.getNearestPlayer(owner, context.players);
+					const target = getNearestPlayer(owner, context.players);
 					if (target) {
-						this.targetPosition = new Coordinates2D(
-							target.position.x,
-							target.position.y
+						this.targetPosition = Coordinates2D.fromCoordinates(
+							target.getCenter()
 						);
 						this.state = HandState.CHARGING;
 						this.idleTimer = 0;
@@ -89,7 +93,7 @@ export default class BossHandBehavior extends AIBehavior {
 				break;
 
 			case HandState.ENRAGED:
-				const target = this.getNearestPlayer(owner, context.players);
+				const target = getNearestPlayer(owner, context.players);
 				if (target) {
 					this.moveTo(
 						owner,
@@ -101,7 +105,7 @@ export default class BossHandBehavior extends AIBehavior {
 		}
 	}
 
-	private moveTo(owner: Enemy, target: Coordinates2D, speed: number): boolean {
+	private moveTo(owner: Entity, target: Coordinates2D, speed: number): boolean {
 		const dist = owner.position.getDistanceFrom(target);
 		if (dist < speed) {
 			owner.position.x = target.x;

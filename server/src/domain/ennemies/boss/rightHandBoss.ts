@@ -6,7 +6,7 @@ import Enemy from "../../Enemy.ts";
 
 export default class rightHandBoss extends Enemy{
 	static INFO = {dimensions: {width: 90, height: 60}, offset: {x: 90, y: 20}};
-    static HP = 200;
+    static HP = 2;
     static DAMAGE = 3;
     static ASSET = "boss_right_hand";
     static DEFAULT_TEXTURE = "idle";
