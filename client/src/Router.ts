@@ -30,14 +30,16 @@ export default class Router {
     private readonly routes: Route[];
     private readonly storage: SessionStorage;
     private readonly sendUsername: (username: string) => void;
+    private readonly sendRestartGame: () => void;
     private currentPath: string = 'login';
     private injector: HTMLInjector;
 
-    constructor(startGame: () => void, storage: SessionStorage, sendUsername: (username: string) => void) {
+    constructor(startGame: () => void, storage: SessionStorage, sendUsername: (username: string) => void, sendRestartGame: () => void) {
         this.storage = storage;
         this.sendUsername = sendUsername;
         this.routes = this.createRoutes(startGame);
         this.injector = new HTMLInjector();
+        this.sendRestartGame = sendRestartGame;
         this.initHeaderListeners();
     }
 
@@ -81,16 +83,18 @@ export default class Router {
 
     restartGame() {
         this.currentPath = "game";
+        this.sendRestartGame();
+        this.injector.displayCanvas();
         this.injector.updateHeader(true);
     }
 
-    gameOver(restartGame: () => void) {
+    gameOver() {
         this.injector.displayGameOver()
             .then(html => {
                 this.injector.injectIntoMain(html);
                 const restartBtn = document.querySelector("#restart-btn")!;
                 restartBtn.addEventListener("click", () => {
-                    restartGame();
+                    this.restartGame();
                 });
             });
     }

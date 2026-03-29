@@ -1,8 +1,9 @@
 import {Coordinates2D, GameEntities} from "../../common/types.ts";
 import type {CanvasManager} from "./CanvasManager.ts";
 import {io} from "socket.io-client";
-import {serverHost, serverPort} from "../../common/constant.ts";
+import {serverPort} from "../../common/constant.ts";
 
+const serverHost = `${window.location.protocol}//${window.location.hostname}`;
 const socket = io(`${serverHost}:${serverPort}`);
 
 export class ClientSocketManager {

@@ -51,6 +51,8 @@ export default class Room {
 
     // region Room management
     reset() {
+        if (this.loopManager.isRunning)
+            return;
         this.gameStop();
 
         this.gameEntities.reset();

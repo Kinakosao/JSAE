@@ -13,11 +13,11 @@ const httpServer = http.createServer((_req, res) => {
 
 // region Server constants
 const PORT = serverPort;
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, '0.0.0.0',() => {
     console.log(`Server running at http://localhost:${PORT}/`);
 });
 const io = new IOServer(httpServer, {cors: {
-    origin : true
+    origin : '*'
 }});
 
 // endregion
@@ -70,6 +70,7 @@ io.on('connection', socket => {
         if (!joined)
             return socket.emit('connection_status', { status: 'room_full', roomCode });
 
+        console.log(`Client ${socket.id} rejoint la salle ${roomCode}`);
         // Socket-specific updates
         socket.join(roomCode);
         socket.emit('connection_status', {status: 'joined_room', playerId: playerId.toString()});

@@ -21,6 +21,7 @@ const router: Router = new Router(
     startGame,
     storage,
     socketManager.sendUsername.bind(socketManager),
+    restartGame
 );
 
 loadAssets().then(() => {
@@ -55,11 +56,11 @@ function startGame() {
 }
 
 function restartGame() {
-    router.navigate("game");
+    startGame();
 }
 
 function stopGame() {
-    router.gameOver(restartGame);
+    router.gameOver();
 }
 
 function updateRoomCode(code: string) {
