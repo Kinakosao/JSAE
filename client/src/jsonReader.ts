@@ -8,13 +8,14 @@ export async function readHighscores(): Promise<string> {
             return `<tr><td colspan="3">Aucun highscore enregistré</td></tr>`;
         }
 
-        const data: HighScoreEntry[] = await res.json();
+        let data: HighScoreEntry[] = await res.json();
 
         if (data.length == 0) {
             return `<tr><td colspan="3">Aucun score</td></tr>`;
         }
 
-        data.sort((a, b) => b.score - a.score);
+        data = data.sort((a, b) => b.score - a.score)
+            .slice(0, 10);
 
         return data.map(row => `
             <tr>
@@ -26,6 +27,6 @@ export async function readHighscores(): Promise<string> {
 
     } catch (err) {
         console.error("Erreur fetch JSON:", err);
-        return `<tr><td colspan="3">Erreur de chargement</td></tr>`;
+        return `<tr><td colspan="3">Aucun highscore trouvé</td></tr>`;
     }
 }

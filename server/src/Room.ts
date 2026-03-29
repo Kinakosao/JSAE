@@ -144,7 +144,7 @@ export default class Room {
         if (this.areAllPlayersDead()) {
             this.gameStop();
             this.saveHighScore();
-            this.filterHighScores();
+            //this.filterHighScores();
             this.sendUpdate(this.gameEntities, this.code, true, this.deltaTime);
             return;
         }

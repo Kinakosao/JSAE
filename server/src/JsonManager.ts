@@ -17,7 +17,12 @@ export class JsonManager {
             if (!fs.existsSync(this.path)) return [];
 
             const rawContent = fs.readFileSync(this.path, 'utf8').trim();
-            return rawContent ? JSON.parse(rawContent) : [];
+            const content = rawContent ?
+                JSON.parse(rawContent) :
+                [];
+
+            return content.filter((entry: HighScoreEntry) => entry.pseudos && entry.score);
+
         } catch (err) {
             console.error('Error reading high scores, returning empty list:', err);
             return [];
@@ -34,21 +39,11 @@ export class JsonManager {
     }
 
     public saveHighScore(entry: HighScoreEntry): void {
+        if (! entry.pseudos || entry.pseudos.length === 0) return;
         const content = this.loadEntries();
         content.push(entry);
         this.saveEntries(content);
         console.log("Score saved successfully.");
-    }
-
-    public filterHighScore(): void {
-        const content = this.loadEntries();
-
-        const top10 = content
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 10);
-
-        this.saveEntries(top10);
-        console.log("High scores filtered to top 10.");
     }
 
     private async ensureFileExists(): Promise<void> {
