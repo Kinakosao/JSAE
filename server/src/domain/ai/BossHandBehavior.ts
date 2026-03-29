@@ -2,7 +2,7 @@ import { AIBehavior } from './AIBehavior.ts';
 import type { AIContext } from './AIContext.ts';
 import { Vector, Coordinates2D } from '../../../../common/types.ts';
 import Enemy from '../Enemy.ts';
-import PlayerData from '../PlayerData.ts';
+import Player from '../Player.ts';
 
 const HandState = {
 	IDLE: 0,
@@ -20,7 +20,7 @@ export default class BossHandBehavior extends AIBehavior {
 
 	chargeSpeed: number = 15;
 	returnSpeed: number = 8;
-	enragedSpeed: number = PlayerData.BASE_SPEED * 0.67;
+	enragedSpeed: number = Player.BASE_SPEED * 0.67;
 
 	idleTimer = 0;
 	chargeDelay = 100;

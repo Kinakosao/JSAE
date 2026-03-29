@@ -17,7 +17,9 @@
     "server:watch": "node --watch ."
   },
   "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
     "@types/node": "^25.3.3",
+    "fs-extra": "^11.3.4",
     "prettier": "^3.8.1",
     "typescript": "~5.9.3",
     "vite": "^7.3.1"

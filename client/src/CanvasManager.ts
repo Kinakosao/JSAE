@@ -4,7 +4,7 @@ import {TextureMap} from "./TextureMap.ts";
 import {type GameEntities} from "../../common/types.ts";
 import {DEBUG} from "./main.ts";
 import type Bonus from "../../server/src/domain/bonus/Bonus.ts";
-import PlayerData from "../../server/src/domain/PlayerData.ts";
+import Player from "../../server/src/domain/Player.ts";
 import Hitbox from "../../server/src/domain/Hitbox.ts";
 import type Enemy from "../../server/src/domain/Enemy.ts";
 import type Projectile from "../../server/src/domain/Projectile.ts";
@@ -65,8 +65,8 @@ export class CanvasManager {
         }
     }
 
-    private drawPlayers(players: PlayerData[]) {
-        players.forEach((p: PlayerData) => {
+    private drawPlayers(players: Player[]) {
+        players.forEach((p: Player) => {
             const asset = TextureMap.get("player")!;
             const texture = asset.getTexture(p.look.direction) || asset.getDefault();
             if (texture) this.gameCtx.drawImage(texture.image, p.position.x, p.position.y);
@@ -135,9 +135,9 @@ export class CanvasManager {
 
         gameEntities.getPlayers().forEach((p, index) => {
             this.uiCtx.fillText(`${p.username}`, 100 + index * 250, 20);
-            for (let i = 0; i < PlayerData.BASE_HEALTH; i++) {
+            for (let i = 0; i < Player.BASE_HEALTH; i++) {
                 const img = i < p.health ? full : empty;
-                const x = 250 * (index + 1) - (PlayerData.BASE_HEALTH - i) * 65;
+                const x = 250 * (index + 1) - (Player.BASE_HEALTH - i) * 65;
                 this.uiCtx.drawImage(img, x, 30);
             }
         });

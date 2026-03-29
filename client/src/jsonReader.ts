@@ -1,18 +1,14 @@
-type ScoreRow = {
-    score: number;
-    players: string;
-    date: string;
-};
+import type {HighScoreEntry} from "../../common/types.ts";
 
 export async function readHighscores(): Promise<string> {
     try {
-        const res = await fetch("/highscores.json");
+        const res = await fetch("highscores.json");
 
         if (!res.ok) {
-            return `<tr><td colspan="3">Erreur chargement</td></tr>`;
+            return `<tr><td colspan="3">Aucun highscore enregistré</td></tr>`;
         }
 
-        const data: ScoreRow[] = await res.json();
+        const data: HighScoreEntry[] = await res.json();
 
         if (data.length == 0) {
             return `<tr><td colspan="3">Aucun score</td></tr>`;
@@ -22,7 +18,7 @@ export async function readHighscores(): Promise<string> {
 
         return data.map(row => `
             <tr>
-                <td>${row.players.split("|").join(", ")}</td>
+                <td>${row.pseudos.split("|").join(", ")}</td>
                 <td>${row.score}</td>
                 <td>${row.date}</td>
             </tr>

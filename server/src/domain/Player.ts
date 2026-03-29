@@ -3,7 +3,7 @@ import Entity from "./Entity.ts";
 import {gameSpeed, KEYS} from "../../../common/constant.ts";
 import type Bonus from "./bonus/Bonus.ts";
 
-export default class PlayerData extends Entity {
+export default class Player extends Entity {
     static SPAWN_LOCATION = new Coordinates2D(10, 360);
     static BASE_HEALTH = 3;
     static BASE_DAMAGE = 1;
@@ -19,7 +19,7 @@ export default class PlayerData extends Entity {
     cooldown: number;
     username: string;
     cooldownDuration: number;
-    max_Player_Speed = PlayerData.BASE_SPEED;
+    max_Player_Speed = Player.BASE_SPEED;
     activeBonus: Array<Bonus>;
 
     mouseTarget: Coordinates | null;
@@ -31,15 +31,15 @@ export default class PlayerData extends Entity {
 
 
     constructor(id: number) {
-        super({dimensions: {width: 25, height: 80}, offset: {x: 40, y: 5}}, PlayerData.SPAWN_LOCATION);
+        super({dimensions: {width: 25, height: 80}, offset: {x: 40, y: 5}}, Player.SPAWN_LOCATION);
         this.id = id;
-        this.health = PlayerData.BASE_HEALTH;
+        this.health = Player.BASE_HEALTH;
         this.look = new Look();
         this.shoots = false;
-        this.baseDamage = PlayerData.BASE_DAMAGE;
+        this.baseDamage = Player.BASE_DAMAGE;
         this.cooldown = 0;
         this.username = "Player" + id;
-        this.cooldownDuration = PlayerData.BASE_COOLDOWN
+        this.cooldownDuration = Player.BASE_COOLDOWN
 
         this.mouseTarget = null;
         this.isMovingToTarget = false;
@@ -75,7 +75,7 @@ export default class PlayerData extends Entity {
     }
 
     move(): void {
-        this.keyBoardSpeed += gameSpeed * PlayerData.AIR_RESISTANCE;
+        this.keyBoardSpeed += gameSpeed * Player.AIR_RESISTANCE;
         this.keyBoardSpeed = Math.min(this.keyBoardSpeed, this.max_Player_Speed);
 
         const moveVector = this.getKeyVector().multiply(this.keyBoardSpeed);
@@ -89,7 +89,7 @@ export default class PlayerData extends Entity {
         if (!this.lastMovementWasKeyboard) {
             return;
         }
-        const inertiaVector = this.lastKeyboardDirection?.reduce(PlayerData.AIR_RESISTANCE) || new Vector(0, 0);
+        const inertiaVector = this.lastKeyboardDirection?.reduce(Player.AIR_RESISTANCE) || new Vector(0, 0);
         if (inertiaVector.isNull()) return;
         this.lastKeyboardDirection = new Vector(inertiaVector.x, inertiaVector.y);
         this.makePlayerMove(inertiaVector.multiply(this.keyBoardSpeed), true);
@@ -151,14 +151,14 @@ export default class PlayerData extends Entity {
     }
 
     reset(): void {
-        this.position.set(PlayerData.SPAWN_LOCATION.x, PlayerData.SPAWN_LOCATION.y);
+        this.position.set(Player.SPAWN_LOCATION.x, Player.SPAWN_LOCATION.y);
         this.direction = new Vector(0, 0);
         this.look = new Look();
-        this.health = PlayerData.BASE_HEALTH;
+        this.health = Player.BASE_HEALTH;
         this.isDead = false;
         this.shoots = false;
         this.activeBonus = [];
-        this.baseDamage = PlayerData.BASE_DAMAGE;
+        this.baseDamage = Player.BASE_DAMAGE;
         this.mouseTarget = null;
         this.initKeyboardKeys();
         this.relocateHitbox();

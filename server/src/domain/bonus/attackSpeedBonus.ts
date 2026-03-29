@@ -1,6 +1,6 @@
 import type {Coordinates} from "../../../../common/types.ts";
 import type Entity from "../Entity.ts";
-import PlayerData from "../PlayerData.ts";
+import Player from "../Player.ts";
 import Bonus from "./Bonus.ts";
 
 export default class attackSpeedBonus extends Bonus {
@@ -25,11 +25,11 @@ export default class attackSpeedBonus extends Bonus {
         this.spawnRate = 0.05
     }
 
-    applyBonus(player: PlayerData): void {
-        player.cooldownDuration -= PlayerData.BASE_COOLDOWN / this.efficiency;
+    applyBonus(player: Player): void {
+        player.cooldownDuration -= Player.BASE_COOLDOWN / this.efficiency;
     }
 
-    clearEffect(player: PlayerData): void {
-        player.cooldownDuration += PlayerData.BASE_COOLDOWN / this.efficiency;
+    clearEffect(player: Player): void {
+        player.cooldownDuration += Player.BASE_COOLDOWN / this.efficiency;
     }
 }

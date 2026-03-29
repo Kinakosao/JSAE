@@ -1,8 +1,8 @@
 import type Entity from "../Entity.ts";
-import type PlayerData from "../PlayerData.ts";
+import type Player from "../Player.ts";
 
 export interface AIContext {
     owner: Entity;
-    players: PlayerData[]; // Now an array
+    players: Player[]; // Now an array
     deltaTime: number;
 }

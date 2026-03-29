@@ -1,4 +1,4 @@
-import type PlayerData from "./domain/PlayerData.ts";
+import type Player from "./domain/Player.ts";
 import Enemy from "./domain/Enemy.ts";
 import Projectile from "./domain/Projectile.ts";
 import {GameLoop} from "./domain/GameLoop.ts";
@@ -9,46 +9,59 @@ import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
 import Boss from "./domain/ennemies/boss/Boss.ts";
 import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
-import fs from 'fs';
+import {JsonManager} from "./JsonManager.ts";
 
 const MAX_PLAYERS_ALLOWED = 1000;
 const BASE_SPAWN_COOLDOWN = 2000;
 const REFRESH_RATE = 1000 / 30;
+const BASE_DIFFICULTY = "NORMAL";
 
 export default class Room {
     code: string;
-    gameEntities: GameEntities;
     score: number;
-    gameLoops: Map<string, GameLoop>;
-    sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void;
-    hasBossSpawn: boolean;
-    difficulty: Difficulty | undefined;
     deltaTime: number;
     counter: number;
-    actualInterval: number;
-    multSpawnRate: number;
-    boss: Boss;
     isRunning: boolean;
 
-    constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void) {
+    difficulty: Difficulty;
+    actualInterval: number;
+    spawnRateMultiplier: number;
+
+    boss: Boss;
+    hasBossSpawn: boolean;
+
+    gameEntities: GameEntities;
+    gameLoops: Map<string, GameLoop>;
+    sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void;
+
+    jsonManager: JsonManager;
+
+
+    constructor(player: Player, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void) {
         this.isRunning = false;
         this.code = Room.generateCode();
-        this.gameEntities = new GameEntities();
-        this.join(player);
-        this.gameLoops = new Map();
-        this.initGameLoops();
-        this.setDifficulty("HARDCORE");
-        this.gameStart();
-        this.sendUpdate = sendUpdate;
-        this.hasBossSpawn = false;
+
         this.score = 0;
         this.deltaTime = 0;
         this.counter = 0;
-        this.actualInterval = BASE_SPAWN_COOLDOWN / this.difficulty?.spawnRate!;
-        this.multSpawnRate = this.difficulty?.spawnRate!;
-        this.boss = new Boss();
-    }
 
+        this.gameEntities = new GameEntities();
+        this.gameLoops = new Map();
+
+        this.difficulty = new Difficulty(BASE_DIFFICULTY);
+        this.actualInterval = BASE_SPAWN_COOLDOWN / this.difficulty.spawnRate;
+        this.spawnRateMultiplier = this.difficulty.spawnRate;
+
+        this.boss = new Boss();
+        this.hasBossSpawn = false;
+
+        this.join(player);
+        this.initGameLoops();
+        this.gameStart();
+        this.sendUpdate = sendUpdate;
+
+        this.jsonManager = new JsonManager("client/public/highscores.json");
+    }
     // region Room management
     reset() {
         this.gameStop();
@@ -63,7 +76,7 @@ export default class Room {
         this.gameStart();
     }
 
-    join(player: PlayerData) {
+    join(player: Player) {
         if (this.gameEntities.getPlayerCount() >= MAX_PLAYERS_ALLOWED) {
             return false;
         }
@@ -109,8 +122,8 @@ export default class Room {
     }
 
     private changeSpawnRateLoop(): void {
-        if (this.actualInterval >= (700 / this.multSpawnRate) && this.actualInterval - 100 >= (700 / this.multSpawnRate) && !this.hasBossSpawn) {
-            this.actualInterval -= 100 / this.multSpawnRate;
+        if (this.actualInterval >= (700 / this.spawnRateMultiplier) && this.actualInterval - 100 >= (700 / this.spawnRateMultiplier) && !this.hasBossSpawn) {
+            this.actualInterval -= 100 / this.spawnRateMultiplier;
             this.gameLoops.get("spawn")?.setInterval(this.actualInterval);
         }
 
@@ -130,8 +143,8 @@ export default class Room {
         }
         if (this.areAllPlayersDead()) {
             this.gameStop();
-            this.saveJSON();
-            this.clearJSON();
+            this.saveHighScore();
+            this.filterHighScores();
             this.sendUpdate(this.gameEntities, this.code, true, this.deltaTime);
             return;
         }
@@ -159,7 +172,6 @@ export default class Room {
         this.hasBossSpawn = true;
         this.gameEntities.resetEnemies();
         this.boss.getParts().forEach(part => {
-            console.log(part);
             this.gameEntities.addEnemy(part);
         });
     }
@@ -194,7 +206,7 @@ export default class Room {
     }
 
     private handlePlayers() {
-        const players: PlayerData[] = this.gameEntities.getPlayers();
+        const players: Player[] = this.gameEntities.getPlayers();
         players.forEach(p => {
             if (p.hasMouseTarget())
                 p.direction = this.getDirection(p.getHitboxCenter(), p.mouseTarget!);
@@ -268,7 +280,7 @@ export default class Room {
     }
 
     private handleCursor() {
-        const players: PlayerData[] = this.gameEntities.getPlayers();
+        const players: Player[] = this.gameEntities.getPlayers();
         players.forEach((p) => {
             if (p.hasMouseTarget()) {
                 this.gameEntities.setCursor(p.mouseTarget!)
@@ -290,7 +302,7 @@ export default class Room {
         );
     }
 
-    getPlayerById(id: number): PlayerData | undefined {
+    getPlayerById(id: number): Player | undefined {
         return this.gameEntities.getPlayerById(id);
     }
 
@@ -323,10 +335,10 @@ export default class Room {
     private retrieveNearestEntities(enemy: Enemy): Entity[] {
         let nearestEntities: Entity[] = [];
 
-        const players: PlayerData[] = this.gameEntities.getPlayers();
+        const players: Player[] = this.gameEntities.getPlayers();
         const bullets: Projectile[] = this.gameEntities.getBullets();
         // always check the players
-        players.forEach((player: PlayerData) => {
+        players.forEach((player: Player) => {
             nearestEntities.push(player);
         });
 
@@ -343,9 +355,9 @@ export default class Room {
 
     private getFarthestPlayerFrom(enemy: Enemy) {
         let distance = 1000;
-        const players: PlayerData[] = this.gameEntities.getPlayers();
+        const players: Player[] = this.gameEntities.getPlayers();
 
-        players.forEach((player: PlayerData) => {
+        players.forEach((player: Player) => {
             const center = player.getHitboxCenter();
             const newDistance = enemy.position.getDistanceFrom(
                 Coordinates2D.fromCoordinates(center)
@@ -371,7 +383,6 @@ export default class Room {
         const spawnLoop = this.gameLoops.get('spawn');
         if (spawnLoop) {
             spawnLoop.interval = BASE_SPAWN_COOLDOWN / this.difficulty.spawnRate;
-            console.log(BASE_SPAWN_COOLDOWN / this.difficulty.spawnRate);
             spawnLoop.disable();
             spawnLoop.enable();
         }
@@ -385,58 +396,23 @@ export default class Room {
         this.score = 0;
     }
 
-    saveJSON() {
-        const filePath = './client/public/highscores.json';
-
-        const players = this.gameEntities
+    saveHighScore() {
+        const pseudos = this.gameEntities
             .getPlayers()
             .map(p => p.username)
             .join('|');
 
         const newEntry = {
+            pseudos: pseudos,
             score: this.score,
-            players: players,
             date: new Date().toISOString().split('T')[0],
         };
 
-        try {
-            let data: any[] = [];
-
-            if (fs.existsSync(filePath)) {
-                const fileContent = fs.readFileSync(filePath, 'utf-8');
-                data = fileContent ? JSON.parse(fileContent) : [];
-            }
-
-            data.push(newEntry);
-
-            fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
-
-            console.log('Score ajouté au JSON !');
-        } catch (err) {
-            console.error('Erreur écriture JSON:', err);
-        }
+        this.jsonManager.saveHighScore(newEntry);
     }
 
-    clearJSON() {
-        const filePath = './client/public/highscores.json';
-
-        try {
-            if (!fs.existsSync(filePath)) return;
-
-            const fileContent = fs.readFileSync(filePath, 'utf-8');
-            let data: any[] = fileContent ? JSON.parse(fileContent) : [];
-
-            data.sort((a, b) => b.score - a.score);
-
-            const top10 = data.slice(0, 10);
-
-            fs.writeFileSync(filePath, JSON.stringify(top10, null, 2));
-
-            console.log('JSON nettoyé (top 10 gardé)');
-        } catch (err) {
-            console.error('Erreur traitement JSON:', err);
-        }
+    filterHighScores() {
+        this.jsonManager.filterHighScore();
     }
-
     // endregion
 }

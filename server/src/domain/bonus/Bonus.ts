@@ -2,7 +2,7 @@ import {type Coordinates, Coordinates2D, type Dimensions} from "../../../../comm
 import type {AIBehavior} from "../ai/AIBehavior.ts";
 import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
 import Entity from "../Entity.ts";
-import type PlayerData from "../PlayerData.ts";
+import type Player from "../Player.ts";
 
 export default abstract class Bonus extends Entity {
 
@@ -14,9 +14,9 @@ export default abstract class Bonus extends Entity {
 
     behavior: AIBehavior;
 
-    abstract applyBonus(player: PlayerData): void;
+    abstract applyBonus(player: Player): void;
 
-    abstract clearEffect(player: PlayerData): void
+    abstract clearEffect(player: Player): void
 
     static fromCenter(center: Coordinates2D, dimensions: Dimensions): Coordinates2D {
         return new Coordinates2D(center.x - dimensions.width / 2, center.y - dimensions.height / 2);
@@ -27,13 +27,13 @@ export default abstract class Bonus extends Entity {
         this.behavior = new DefaultBehavior();
     }
 
-    move(players: PlayerData[], deltaTime: number) {
+    move(players: Player[], deltaTime: number) {
         if (this.isDead) return;
         const context = {owner: this, players, deltaTime};
         this.behavior.update(context);
     }
 
-    checkCollision(player: PlayerData[]) {
+    checkCollision(player: Player[]) {
         player.forEach((p) => {
             if (p.isColliding(this)) {
                 p.addBonus(this);

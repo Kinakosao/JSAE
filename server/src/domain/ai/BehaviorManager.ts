@@ -1,5 +1,5 @@
 import type { AIBehavior } from './AIBehavior.ts';
-import type PlayerData from '../PlayerData.ts';
+import type Player from '../Player.ts';
 import type Enemy from '../Enemy.ts';
 import { RNG } from '../../../../common/types.ts';
 
@@ -20,7 +20,7 @@ export class BehaviorManager {
 		this.activeBehavior = this.behaviors.length > 0 ? this.behaviors[0] : null;
 	}
 
-	update(owner: Enemy, deltaTime: number, players: PlayerData[]): void {
+	update(owner: Enemy, deltaTime: number, players: Player[]): void {
 		if (!this.activeBehavior) return;
 
 		if (this.behaviors.length > 1) {

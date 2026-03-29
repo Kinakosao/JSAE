@@ -2,7 +2,7 @@ import {Coordinates2D, RNG, type Dimensions, type DimensionsAndOffset} from "../
 import Entity from "./Entity.ts";
 import Projectile from "./Projectile.ts";
 import {BehaviorManager} from "./ai/BehaviorManager.ts";
-import type PlayerData from "./PlayerData.ts";
+import type Player from "./Player.ts";
 import type {AIBehavior} from "./ai/AIBehavior.ts";
 import type Bonus from "./bonus/Bonus.ts";
 import { BONUS_TYPE } from "../../../common/BonusConstructor.ts";
@@ -59,7 +59,7 @@ export default abstract class Enemy extends Entity {
         this.projectiles = [];
     }
 
-    applyBehavior(delta: number, players: PlayerData[]) {
+    applyBehavior(delta: number, players: Player[]) {
         this.behaviorManager.update(this, delta, players);
     }
     spawnBonus():Bonus | null {

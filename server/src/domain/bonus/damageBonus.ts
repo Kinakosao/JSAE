@@ -1,6 +1,6 @@
 import type {Coordinates} from "../../../../common/types.ts";
 import type Entity from "../Entity.ts";
-import PlayerData from "../PlayerData.ts";
+import Player from "../Player.ts";
 import Bonus from "./Bonus.ts";
 
 export default class damageBonus extends Bonus {
@@ -23,12 +23,12 @@ export default class damageBonus extends Bonus {
         this.spawnRate = 0.05
     }
 
-    applyBonus(player: PlayerData): void {
-        player.baseDamage += PlayerData.BASE_DAMAGE * this.efficiency;
+    applyBonus(player: Player): void {
+        player.baseDamage += Player.BASE_DAMAGE * this.efficiency;
     }
 
-    clearEffect(player: PlayerData): void {
-        player.baseDamage -= PlayerData.BASE_DAMAGE * this.efficiency;
+    clearEffect(player: Player): void {
+        player.baseDamage -= Player.BASE_DAMAGE * this.efficiency;
     }
 
 

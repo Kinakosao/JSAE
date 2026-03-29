@@ -1,5 +1,5 @@
 import {floorHeight, gameViewDimensions} from "./constant.ts";
-import type PlayerData from "../server/src/domain/PlayerData.ts";
+import type Player from "../server/src/domain/Player.ts";
 import type Projectile from "../server/src/domain/Projectile.ts";
 import type Enemy from "../server/src/domain/Enemy.ts";
 import type Bonus from "../server/src/domain/bonus/Bonus.ts";
@@ -230,7 +230,7 @@ export class Look {
 }
 
 export class GameEntities {
-    players: PlayerData[];
+    players: Player[];
     enemies: Enemy[];
     bullets: Projectile[];
     bonus: Bonus[];
@@ -276,7 +276,7 @@ export class GameEntities {
         return this.cursor;
     }
 
-    addPlayer(player: PlayerData) {
+    addPlayer(player: Player) {
         this.players.push(player);
     }
 
@@ -352,3 +352,9 @@ export class RNG {
 }
 
 export type DimensionsAndOffset = { dimensions: Dimensions, offset: Coordinates };
+
+export interface HighScoreEntry {
+    pseudos: string;
+    score: number;
+    date: string;
+}

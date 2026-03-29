@@ -42,6 +42,7 @@ export class HTMLInjector {
             results.innerHTML = await readHighscores();
         }
     }
+
     displayCredits() {
         fetch('/sub-html/credits.html')
             .then(res => res.text())
@@ -93,8 +94,19 @@ export class HTMLInjector {
         })
     }
 
+    injectIntoMain(html: string) {
+        this.main.innerHTML = html;
+    }
+
+    injectRoomCode(code: string) {
+        const roomCodeElement = document.querySelector("#code");
+        if (roomCodeElement) {
+            roomCodeElement.textContent = `Salle : ${code}`;
+        }
+    }
+
     private handleConfirm(code: string, popup: HTMLElement, router: Router) {
-        if (!code){
+        if (!code) {
             alert("Veuillez entrer un code de partie");
             return;
         }
@@ -113,17 +125,6 @@ export class HTMLInjector {
     private enable(element: HTMLElement) {
         element.classList.remove("hidden");
         element.classList.add("active");
-    }
-
-    injectIntoMain(html: string) {
-        this.main.innerHTML = html;
-    }
-
-    injectRoomCode(code: string) {
-        const roomCodeElement = document.querySelector("#code");
-        if (roomCodeElement) {
-            roomCodeElement.textContent = `Salle : ${code}`;
-        }
     }
 
     private hideOptions() {
