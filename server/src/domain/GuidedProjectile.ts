@@ -6,7 +6,7 @@ import {
 import type Player from './Player.ts';
 import Projectile from './Projectile.ts';
 
-export default class GuidedProjectil extends Projectile {
+export default class GuidedProjectile extends Projectile {
 	hp: number;
 	lifetime: number;
 

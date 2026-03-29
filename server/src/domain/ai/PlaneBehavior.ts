@@ -41,7 +41,7 @@ export default class PlaneBehavior extends AIBehavior {
         else if (this.isTooCloseToLeftEdge(owner))
             owner.goingRight();
 
-        if(owner.isGoingLeft)
+        if (owner.isGoingLeft)
             return this.actions[0];
 
         return this.actions[2];

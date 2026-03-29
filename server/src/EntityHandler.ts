@@ -1,5 +1,5 @@
 import Projectile from "./domain/Projectile.ts";
-import GuidedProjectil from "./domain/GuidedProjectil.ts";
+import GuidedProjectile from "./domain/GuidedProjectile.ts";
 import {LoopManager} from "./LoopManager.ts";
 import type Player from "./domain/Player.ts";
 import {type Coordinates, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
@@ -41,7 +41,7 @@ export class EntityHandler {
     }
 
     private handleBulletNewState(bullet: Projectile) {
-        if (bullet instanceof GuidedProjectil) {
+        if (bullet instanceof GuidedProjectile) {
             bullet.updateLifeTime(LoopManager.REFRESH_RATE);
             bullet.guide(this.gameEntities.getPlayers());
         }

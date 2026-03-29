@@ -3,8 +3,7 @@ import type {AIContext} from './AIContext.ts';
 import {Vector} from '../../../../common/types.ts';
 import Enemy from '../Enemy.ts';
 import {floorHeight, gameViewDimensions} from '../../../../common/constant.ts';
-import Projectile from '../Projectile.ts';
-import GuidedProjectil from '../GuidedProjectil.ts';
+import GuidedProjectile from '../GuidedProjectile.ts';
 
 export default class BossBodyBehavior extends AIBehavior {
 	phase2: boolean = false;
@@ -77,7 +76,7 @@ export default class BossBodyBehavior extends AIBehavior {
 	}
 
 	private fireBullet(owner: Enemy): void {
-		const bullet = new GuidedProjectil(
+		const bullet = new GuidedProjectile(
 			owner.getHitboxCenter(),
 			new Vector(-1, 0),
 			2,
