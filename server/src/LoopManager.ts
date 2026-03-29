@@ -56,7 +56,8 @@ export class LoopManager {
 
     private initGameLoops(callbacks: Map<string, () => void>) {
         this.gameLoops.set("main", new GameLoop(LoopManager.REFRESH_RATE, () => {
-            callbacks.get("gameUpdate")!;
+            const gameUpdate = callbacks.get("gameUpdate")!;
+            gameUpdate();
             if (!this.isBossAlive)
                 this.timeSinceLastBossSpawn += 1/30;
         }));

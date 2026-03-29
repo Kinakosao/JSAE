@@ -56,16 +56,16 @@ export class HTMLInjector {
             .then(res => res.text())
             .then(html => {
                 this.injectIntoMain(html);
-                const form = document.querySelector("form") as HTMLFormElement;
-                form.addEventListener("submit", (e) => {
+                const create = document.querySelector("#create-button") as HTMLFormElement;
+                create.addEventListener("click", (e) => {
                     e.preventDefault();
                     const pseudoInput = document.querySelector("#pseudo") as HTMLInputElement;
                     storage.setPseudo(pseudoInput.value);
                     sendUsername(pseudoInput.value);
-                    router.navigate("startgame");
+                    router.navigate("start-game");
                 });
-    
-                
+
+
                 const joinButton = document.querySelector("#join-button") as HTMLButtonElement;
                 joinButton.addEventListener("click", () => {
                     const pseudoInput = document.querySelector("#pseudo") as HTMLInputElement;
@@ -78,8 +78,8 @@ export class HTMLInjector {
             });
     }
 
-        async displayStartGame(router: Router) {
-        const res = await fetch('/sub-html/StartGame.html');
+    async displayStartGame(router: Router) {
+        const res = await fetch('/sub-html/start-game.html');
         const html = await res.text();
 
         this.injectIntoMain(html);
@@ -87,10 +87,10 @@ export class HTMLInjector {
         const startBtn = document.querySelector("#startButton") as HTMLButtonElement;
         if (startBtn) {
             startBtn.addEventListener("click", () => {
-               router.navigate("game");
-          });
+                router.navigate("game");
+            });
+        }
     }
-}
 
     injectPopup = (router: Router) => {
         const popup = document.querySelector("#join-popup") as HTMLElement;
@@ -129,7 +129,7 @@ export class HTMLInjector {
         sessionStorage.setItem("code", code);
         this.disable(popup);
 
-        router.navigate("startGame");
+        router.navigate("start-game");
     }
 
     private disable(element: HTMLElement) {

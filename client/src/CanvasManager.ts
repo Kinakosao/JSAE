@@ -20,6 +20,10 @@ export class CanvasManager {
     private game?: CanvasView;
     private ui?: CanvasView;
 
+    public isReady(): boolean {
+        return !!this.game && !!this.ui;
+    }
+
     public refreshContexts(): void {
         this.game = this.createView("#game");
         this.ui = this.createView("#ui");
@@ -35,8 +39,9 @@ export class CanvasManager {
     private get uiCtx() { return this.ui!.ctx; }
     private get uiCanvas() { return this.ui!.el; }
 
-    public get gameCanvas(): HTMLCanvasElement {
-        if (!this.game) throw new Error("Game Canvas not initialized! Did you call refreshContexts()?");
+    public get gameCanvas(): HTMLCanvasElement{
+        if (!this.game)
+            throw new Error("Game canvas is not initialized");
         return this.game.el;
     }
 

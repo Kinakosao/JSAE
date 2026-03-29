@@ -6,16 +6,20 @@ export class InputManager {
     mouseIsEnabled: boolean;
     mouseIsPressed: boolean;
     socketManager: ClientSocketManager;
+    private isListening: boolean;
 
     constructor(socketManager: ClientSocketManager) {
         this.mouseIsEnabled = true;
         this.mouseIsPressed = false;
         this.socketManager = socketManager;
+        this.isListening = false;
     }
 
     listen(canvasManager: CanvasManager) {
+        if (this.isListening) return;
         this.iniKeyboardListeners();
         this.initMouseListeners(canvasManager);
+        this.isListening = true;
     }
 
     private iniKeyboardListeners() {

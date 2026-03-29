@@ -32,12 +32,10 @@ export default class Router {
     private readonly sendUsername: (username: string) => void;
     private currentPath: string = 'login';
     private injector: HTMLInjector;
-    private resetGame: () => void;
 
-    constructor(startGame: () => void, storage: SessionStorage, sendUsername: (username: string) => void, resetGame: () => void) {
+    constructor(startGame: () => void, storage: SessionStorage, sendUsername: (username: string) => void) {
         this.storage = storage;
         this.sendUsername = sendUsername;
-        this.resetGame = resetGame;
         this.routes = this.createRoutes(startGame);
         this.injector = new HTMLInjector();
         this.initHeaderListeners();
@@ -45,7 +43,7 @@ export default class Router {
 
     private initHeaderListeners() {
         document.querySelector("#gameItem")!
-            .addEventListener("click", () => this.navigate("game"));
+            .addEventListener("click", () => this.navigate("start-game"));
 
         document.querySelector("#login")!
             .addEventListener("click", () => this.navigate("login"));
@@ -83,7 +81,6 @@ export default class Router {
 
     restartGame() {
         this.currentPath = "game";
-        this.injector.displayCanvas();
         this.injector.updateHeader(true);
     }
 
@@ -112,7 +109,7 @@ export default class Router {
             new Route('login', '/sub-html/login.html'),
             new Route('highscore', '/sub-html/highscore.html'),
             new Route('credits', '/sub-html/credits.html'),
-            new Route('startgame', '/sub-html/StartGame.html')
+            new Route('start-game', '/sub-html/start-game.html')
         ];
     }
 
@@ -129,7 +126,6 @@ export default class Router {
     loadPage(route: Route) {
         switch (route.path) {
             case 'game':
-                this.resetGame();
                 this.restartGame();
                 requestAnimationFrame(() => {
                     route.callAction();
@@ -148,7 +144,7 @@ export default class Router {
                 this.injector.updateHeader(true);
                 this.injector.displayCredits();
                 break;
-            case 'startgame':
+            case 'start-game':
                 this.injector.updateHeader(true);
                 this.injector.displayStartGame(this);
                 break;

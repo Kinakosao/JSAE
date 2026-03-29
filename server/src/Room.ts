@@ -185,7 +185,7 @@ export default class Room {
 
     private handleBulletNewState(bullet: Projectile) {
         if (bullet instanceof GuidedProjectil) {
-            bullet.updateLifeTime(REFRESH_RATE);
+            bullet.updateLifeTime(LoopManager.REFRESH_RATE);
             bullet.guide(this.gameEntities.getPlayers());
         }
 

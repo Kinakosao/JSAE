@@ -21,7 +21,6 @@ const router: Router = new Router(
     startGame,
     storage,
     socketManager.sendUsername.bind(socketManager),
-    socketManager.sendResetGame.bind(socketManager) // Pass the reset function
 );
 
 loadAssets().then(() => {
@@ -31,8 +30,11 @@ loadAssets().then(() => {
 function startGame() {
     canvasManager.refreshContexts();
 
-    if (!canvasManager.gameCanvas) {
-        console.error("Canvas not found! Retrying...");
+    try {
+        if (!canvasManager.gameCanvas) {
+            throw new Error("not found");
+        }
+    } catch (e) {
         setTimeout(startGame, 50);
         return;
     }
@@ -43,8 +45,12 @@ function startGame() {
 
     const code = storage.getRoomCode();
     if (code) {
-        socketManager.sendJoinRoom(code);
+        socketManager.sendJoinRoom(code); // 1. Rejoindre
+        socketManager.sendResetGame();    // 2. Reset une fois dans la salle
         router.loadRoomCode(code);
+    } else {
+        console.warn("Aucun code de salle trouvé dans le SessionStorage");
+        router.navigate("login"); // Redirection si perdu
     }
 }
 
