@@ -40,6 +40,24 @@ export default class Router {
         this.resetGame = resetGame;
         this.routes = this.createRoutes(startGame);
         this.injector = new HTMLInjector();
+        this.initHeaderListeners();
+    }
+
+    private initHeaderListeners() {
+        document.querySelector("#gameItem")!
+            .addEventListener("click", () => this.navigate("game"));
+
+        document.querySelector("#login")!
+            .addEventListener("click", () => this.navigate("login"));
+
+        document.querySelector("#highscore")!
+            .addEventListener("click", () => this.navigate("highscore"));
+
+        document.querySelector("#credits")!
+            .addEventListener("click", () => this.navigate("credits"));
+
+        document.querySelector("#logout")!
+            .addEventListener("click", () => this.logout());
     }
 
     navigate(path: string) {
