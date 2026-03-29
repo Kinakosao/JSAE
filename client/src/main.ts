@@ -8,7 +8,6 @@ import {InputManager} from "./InputManager.ts";
 
 export const DEBUG = true;
 
-// region Initialization
 let canvasManager: CanvasManager = new CanvasManager();
 
 const socketManager: ClientSocketManager = new ClientSocketManager();
@@ -28,9 +27,7 @@ const router: Router = new Router(
 loadAssets().then(() => {
     router.init();
 });
-// endregion
 
-// region Game management
 function startGame() {
     canvasManager.refreshContexts();
 
@@ -63,4 +60,3 @@ function updateRoomCode(code: string) {
     storage.setRoomCode(code);
     router.loadRoomCode(code);
 }
-// endregion

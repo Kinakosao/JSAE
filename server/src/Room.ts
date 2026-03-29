@@ -1,7 +1,6 @@
 import type Player from "./domain/Player.ts";
 import Enemy from "./domain/Enemy.ts";
 import Projectile from "./domain/Projectile.ts";
-import {GameLoop} from "./domain/GameLoop.ts";
 import {floorHeight, gameViewDimensions} from "../../common/constant.ts";
 import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
 import type Entity from "./domain/Entity.ts";
@@ -10,53 +9,38 @@ import Boss from "./domain/ennemies/boss/Boss.ts";
 import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
 import {JsonManager} from "./JsonManager.ts";
+import {LoopManager} from "./LoopManager.ts";
 
 const MAX_PLAYERS_ALLOWED = 1000;
-const BASE_SPAWN_COOLDOWN = 2000;
-const REFRESH_RATE = 1000 / 30;
 const BASE_DIFFICULTY = "NORMAL";
 
 export default class Room {
+    loopManager: LoopManager;
     code: string;
     score: number;
-    deltaTime: number;
-    counter: number;
-    isRunning: boolean;
-
     difficulty: Difficulty;
-    actualInterval: number;
-    spawnRateMultiplier: number;
-
     boss: Boss;
-    hasBossSpawn: boolean;
 
     gameEntities: GameEntities;
-    gameLoops: Map<string, GameLoop>;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void;
-
     jsonManager: JsonManager;
 
-
     constructor(player: Player, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void) {
-        this.isRunning = false;
         this.code = Room.generateCode();
-
         this.score = 0;
-        this.deltaTime = 0;
-        this.counter = 0;
-
         this.gameEntities = new GameEntities();
-        this.gameLoops = new Map();
-
         this.difficulty = new Difficulty(BASE_DIFFICULTY);
-        this.actualInterval = BASE_SPAWN_COOLDOWN / this.difficulty.spawnRate;
-        this.spawnRateMultiplier = this.difficulty.spawnRate;
-
         this.boss = new Boss();
-        this.hasBossSpawn = false;
+
+        const callbacks = new Map<string, () => void>([
+            ["gameUpdate", this.gameUpdate.bind(this)],
+            ["spawnEnemies", this.spawnEnemies.bind(this)]
+        ]);
+
+        this.loopManager = new LoopManager(callbacks, this.difficulty);
+        this.loopManager.enable();
 
         this.join(player);
-        this.initGameLoops();
         this.gameStart();
         this.sendUpdate = sendUpdate;
 
@@ -70,12 +54,11 @@ export default class Room {
     // region Room management
     reset() {
         this.gameStop();
+
         this.gameEntities.reset();
         this.resetPlayers();
-
+        this.loopManager.resetAll();
         this.score = 0;
-        this.deltaTime = 0;
-        this.hasBossSpawn = false;
         this.boss = new Boss();
 
         this.gameStart();
@@ -95,39 +78,25 @@ export default class Room {
 
     // region Game loop
     gameStop() {
-        this.gameLoops.forEach(loop => loop.disable());
-        this.isRunning = false;
+        this.loopManager.disable();
     }
 
-    // endregion
-
     gameStart() {
-        this.gameLoops.forEach(loop => loop.enable());
-        this.isRunning = true;
+        this.loopManager.enable();
     }
 
     gameReset() {
-        if (this.isRunning) return;
-        this.gameLoops.forEach(loop => loop.reset());
+        if (this.loopManager.isRunning) return;
+        this.loopManager.resetAll();
         this.resetPlayers();
     }
 
     gameUpdate(): void {
-        this.deltaTime += REFRESH_RATE / 1000;
-        this.counter += REFRESH_RATE / 1000;
-        if (this.deltaTime >= 60 && this.deltaTime < 61) {
-            this.gameLoops.get('spawn')?.disable();
-        }
-        if (this.deltaTime >= 0 && !this.hasBossSpawn) {
-            this.spawnBoss();
-        }
-        if (this.hasBossSpawn && this.gameEntities.enemies.length === 0) {
-            this.gameLoops.get('spawn')?.enable();
-        }
+        this.loopManager.update(this.spawnBoss.bind(this));
         if (this.areAllPlayersDead()) {
             this.gameStop();
             this.saveHighScore();
-            this.sendUpdate(this.gameEntities, this.code, true, this.deltaTime);
+            this.sendUpdate(this.gameEntities, this.code, true, this.loopManager.deltaTime);
             return;
         }
         this.handleCursor();
@@ -138,8 +107,9 @@ export default class Room {
         this.gameEntities.clearDead();
         this.addScore(1);
         this.boss.statusBossPart();
-        this.sendUpdate(this.gameEntities, this.code, false, this.deltaTime);
+        this.sendUpdate(this.gameEntities, this.code, false, this.loopManager.deltaTime);
     }
+    // endregion
 
     spawnEnemies() {
         const index: number = this.getRandomInt(ENEMY_TYPES.length);
@@ -149,8 +119,7 @@ export default class Room {
     }
 
     spawnBoss() {
-        this.gameLoops.get('spawn')?.disable();
-        this.hasBossSpawn = true;
+        this.loopManager.disableSpawnLoop();
         this.gameEntities.resetEnemies();
         this.boss.getParts().forEach(part => {
             this.gameEntities.addEnemy(part);
@@ -172,12 +141,7 @@ export default class Room {
 
     setDifficulty(level: DifficultyLevel) {
         this.difficulty = new Difficulty(level);
-        const spawnLoop = this.gameLoops.get('spawn');
-        if (spawnLoop) {
-            spawnLoop.interval = BASE_SPAWN_COOLDOWN / this.difficulty.spawnRate;
-            spawnLoop.disable();
-            spawnLoop.enable();
-        }
+        this.loopManager.setDifficulty(this.difficulty);
     }
 
     // endregion
@@ -207,20 +171,6 @@ export default class Room {
 
     private resetPlayers() {
         this.gameEntities.resetPlayers();
-    }
-
-    private initGameLoops() {
-        this.gameLoops.set("main", new GameLoop(REFRESH_RATE, this.gameUpdate.bind(this)));
-        this.gameLoops.set("spawn", new GameLoop(this.actualInterval, this.spawnEnemies.bind(this)));
-        this.gameLoops.set("changeRate", new GameLoop(10000, this.changeSpawnRateLoop.bind(this)));
-    }
-
-    private changeSpawnRateLoop(): void {
-        if (this.actualInterval >= (700 / this.spawnRateMultiplier) && this.actualInterval - 100 >= (700 / this.spawnRateMultiplier) && !this.hasBossSpawn) {
-            this.actualInterval -= 100 / this.spawnRateMultiplier;
-            this.gameLoops.get("spawn")?.setInterval(this.actualInterval);
-        }
-
     }
 
     // region Handlers
