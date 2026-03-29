@@ -137,7 +137,7 @@ function initPlayerAndRoom(socketId: string): number {
         if (isGameOver) {
             io.to(roomName).emit('GameOver', {theEnd: true,deltaTime})
         } else {
-            io.to(roomName).emit('game_update', { gameEntities, score: getScoreFromRooms(socketId),deltaTime });
+            io.to(roomName).emit('game_update', { gameEntities, score: getScoreFromRooms(socketId), kills: getKillsFromRooms(socketId), deltaTime });
         }
     }
 
@@ -155,6 +155,11 @@ function getPlayerFromRooms(socketID: string): Player {
 function getScoreFromRooms(socketID: string): number {
     const pID: number = clientToPlayer.get(socketID)!;
     return rooms.get(pID)?.score!;
+}
+
+function getKillsFromRooms(socketID: string): number {
+    const pID: number = clientToPlayer.get(socketID)!;
+    return rooms.get(pID)?.enemiesKilled!;
 }
 
 function getPlayerDataFromSocket(socketId: string) {

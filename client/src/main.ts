@@ -60,7 +60,7 @@ function restartGame() {
 }
 
 function stopGame() {
-    router.gameOver();
+    router.gameOver(socketManager.kills);
 }
 
 function updateRoomCode(code: string) {

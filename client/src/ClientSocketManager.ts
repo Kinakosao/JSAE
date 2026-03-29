@@ -10,11 +10,13 @@ export class ClientSocketManager {
     canvasManager?: CanvasManager;
     playerId: number;
     roomCode: string;
+    kills: number;
 
     constructor() {
         this.canvasManager = undefined;
         this.playerId = -1;
         this.roomCode = "";
+        this.kills = 0;
     }
 
     listen(stopGame: () => void, updateRoomCode: (roomCode: string) => void){
@@ -25,10 +27,11 @@ export class ClientSocketManager {
             this.playerId = event.playerId;
         });
 
-        socket.on("game_update", ({gameEntities, score}: { gameEntities: GameEntities, score: number }) => {
+        socket.on("game_update", ({gameEntities, score, kills}: { gameEntities: GameEntities, score: number, kills: number }) => {
             if (this.canvasManager === undefined) return;
+            this.kills = kills;
             const entities = new GameEntities(gameEntities);
-            this.canvasManager.draw(entities, score);
+            this.canvasManager.draw(entities, score, kills);
         });
 
         socket.on("GameOver", () => {
