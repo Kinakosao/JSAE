@@ -9,15 +9,13 @@ export default class bodyBoss extends Enemy{
     static DAMAGE = 10;
     static ASSET = "boss";
     static DEFAULT_TEXTURE = "body";
-    static SPAWN_HEIGHT = [50, gameViewDimensions.height - floorHeight - 100];
-    static SHOOT_PROBABILITY = 0.01;
 
 	constructor() {
 		super(
 			bodyBoss.INFO,
 			new Coordinates2D(
 				gameViewDimensions.width - bodyBoss.INFO.dimensions.width - 50,
-				(gameViewDimensions.height - floorHeight) / 2
+				((gameViewDimensions.height - floorHeight) / 2)-bodyBoss.INFO.dimensions.height/2
 			),
 			bodyBoss.HP,
 			bodyBoss.DAMAGE,
