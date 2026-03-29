@@ -11,15 +11,13 @@ import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
 import fs from 'fs';
 
-const MAX_PLAYERS = 1000;
-const BASE_SPAWN_TIME = 2000;
-const INTERVAL = 1000 / 30;
+const MAX_PLAYERS_ALLOWED = 1000;
+const BASE_SPAWN_COOLDOWN = 2000;
+const REFRESH_RATE = 1000 / 30;
+
 export default class Room {
-    static ID = 1;
-    id: number;
     code: string;
     gameEntities: GameEntities;
-    maxPlayers: number;
     score: number;
     gameLoops: Map<string, GameLoop>;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void;
@@ -30,11 +28,11 @@ export default class Room {
     actualInterval: number;
     multSpawnRate: number;
     boss: Boss;
+    isRunning: boolean;
 
     constructor(player: PlayerData, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void) {
-        this.id = Room.ID++;
+        this.isRunning = false;
         this.code = Room.generateCode();
-        this.maxPlayers = MAX_PLAYERS;
         this.gameEntities = new GameEntities();
         this.join(player);
         this.gameLoops = new Map();
@@ -46,7 +44,7 @@ export default class Room {
         this.score = 0;
         this.deltaTime = 0;
         this.counter = 0;
-        this.actualInterval = BASE_SPAWN_TIME / this.difficulty?.spawnRate!;
+        this.actualInterval = BASE_SPAWN_COOLDOWN / this.difficulty?.spawnRate!;
         this.multSpawnRate = this.difficulty?.spawnRate!;
         this.boss = new Boss();
     }
@@ -66,7 +64,7 @@ export default class Room {
     }
 
     join(player: PlayerData) {
-        if (this.gameEntities.getPlayerCount() >= this.maxPlayers) {
+        if (this.gameEntities.getPlayerCount() >= MAX_PLAYERS_ALLOWED) {
             return false;
         }
         this.gameEntities.addPlayer(player);
@@ -90,19 +88,22 @@ export default class Room {
     // region Game loop
     gameStop() {
         this.gameLoops.forEach(loop => loop.disable());
+        this.isRunning = false;
     }
 
     gameStart() {
         this.gameLoops.forEach(loop => loop.enable());
+        this.isRunning = true;
     }
 
     gameReset() {
+        if (this.isRunning) return;
         this.gameLoops.forEach(loop => loop.reset());
         this.resetPlayers();
     }
 
     private initGameLoops() {
-        this.gameLoops.set("main", new GameLoop(INTERVAL, this.gameUpdate.bind(this)));
+        this.gameLoops.set("main", new GameLoop(REFRESH_RATE, this.gameUpdate.bind(this)));
         this.gameLoops.set("spawn", new GameLoop(this.actualInterval, this.spawnEnemies.bind(this)));
         this.gameLoops.set("changeRate", new GameLoop(10000, this.changeSpawnRateLoop.bind(this)));
     }
@@ -116,8 +117,8 @@ export default class Room {
     }
 
     gameUpdate(): void {
-        this.deltaTime += INTERVAL / 1000;
-        this.counter += INTERVAL / 1000;
+        this.deltaTime += REFRESH_RATE / 1000;
+        this.counter += REFRESH_RATE / 1000;
         if (this.deltaTime >= 60 && this.deltaTime < 61) {
             this.gameLoops.get('spawn')?.disable();
         }
@@ -369,8 +370,8 @@ export default class Room {
         this.difficulty = new Difficulty(level);
         const spawnLoop = this.gameLoops.get('spawn');
         if (spawnLoop) {
-            spawnLoop.interval = BASE_SPAWN_TIME / this.difficulty.spawnRate;
-            console.log(BASE_SPAWN_TIME / this.difficulty.spawnRate);
+            spawnLoop.interval = BASE_SPAWN_COOLDOWN / this.difficulty.spawnRate;
+            console.log(BASE_SPAWN_COOLDOWN / this.difficulty.spawnRate);
             spawnLoop.disable();
             spawnLoop.enable();
         }

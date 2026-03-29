@@ -21,9 +21,9 @@ export class HTMLInjector {
             height=${uiDimensions.height}></canvas>`;
     }
 
-    displayGameOver(): Promise<string> {
-        return fetch('/sub-html/game-over.html')
-            .then(res => res.text());
+    async displayGameOver(): Promise<string> {
+        const res = await fetch('/sub-html/game-over.html');
+        return await res.text();
     }
 
     updateHeader(hasPseudo: boolean) {
@@ -63,7 +63,56 @@ export class HTMLInjector {
                     sendUsername(pseudoInput.value);
                     router.navigate("game");
                 });
+
+                const joinButton = document.querySelector("#join-button") as HTMLButtonElement;
+                joinButton.addEventListener("click", () => {
+                    const pseudoInput = document.querySelector("#pseudo") as HTMLInputElement;
+                    if (pseudoInput.value.trim()) {
+                        storage.setPseudo(pseudoInput.value);
+                        sendUsername(pseudoInput.value);
+                        this.injectPopup(router);
+                    }
+                })
             });
+    }
+
+    injectPopup = (router: Router) => {
+        const popup = document.querySelector("#join-popup") as HTMLElement;
+        const confirmBtn = document.querySelector("#join-confirm") as HTMLButtonElement;
+        const cancelBtn = document.querySelector("#join-cancel") as HTMLButtonElement;
+        const codeInput = document.querySelector("#game-code") as HTMLInputElement;
+
+        this.enable(popup);
+
+        cancelBtn.addEventListener("click", () => {
+            this.disable(popup);
+        })
+
+        confirmBtn.addEventListener("click", () => {
+            this.handleConfirm(codeInput.value.trim().toLowerCase(), popup, router);
+        })
+    }
+
+    private handleConfirm(code: string, popup: HTMLElement, router: Router) {
+        if (!code){
+            alert("Veuillez entrer un code de partie");
+            return;
+        }
+
+        sessionStorage.setItem("code", code);
+        this.disable(popup);
+
+        router.navigate("game");
+    }
+
+    private disable(element: HTMLElement) {
+        element.classList.remove("active");
+        element.classList.add("hidden");
+    }
+
+    private enable(element: HTMLElement) {
+        element.classList.remove("hidden");
+        element.classList.add("active");
     }
 
     injectIntoMain(html: string) {
