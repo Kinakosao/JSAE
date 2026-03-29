@@ -114,7 +114,7 @@ export default class Room {
     }
 
     gameUpdate(): void {
-        this.loopManager.update(() => this.entityHandler.spawnBoss);
+        this.loopManager.update(() => this.entityHandler.spawnBoss(this.boss));
         if (this.areAllPlayersDead()) {
             this.gameStop();
             this.saveHighScore();

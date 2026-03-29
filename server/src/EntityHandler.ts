@@ -109,6 +109,7 @@ export class EntityHandler {
         const enemies = this.gameEntities.getEnemies();
 
         enemies.forEach((e: Enemy) => {
+            if(e.isDead) return;
             // if an enemy is not visible anymore, destroy it
             if (e.position.x <= -e.dimensions.width * 2) {
                 e.destroy();
