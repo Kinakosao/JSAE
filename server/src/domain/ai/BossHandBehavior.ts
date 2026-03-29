@@ -93,7 +93,7 @@ export default class BossHandBehavior extends AIBehavior {
 				if (target) {
 					this.moveTo(
 						owner,
-						new Coordinates2D(target.position.x, target.position.y),
+						Coordinates2D.fromCoordinates(target.getCenter()),
 						this.enragedSpeed
 					);
 				}
