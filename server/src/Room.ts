@@ -1,6 +1,5 @@
 import type Player from "./domain/Player.ts";
 import {GameEntities} from "../../common/types.ts";
-import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
 import Boss from "./domain/ennemies/boss/Boss.ts";
 import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
@@ -29,15 +28,15 @@ export default class Room {
         this.gameEntities = new GameEntities();
         this.difficulty = new Difficulty(BASE_DIFFICULTY);
         this.boss = new Boss();
+        this.entityHandler = new EntityHandler(this.gameEntities, this.difficulty);
 
         const callbacks = new Map<string, () => void>([
             ["gameUpdate", this.gameUpdate.bind(this)],
-            ["spawnEnemies", this.spawnEnemies.bind(this)]
+            ["spawnEnemies", () => this.entityHandler.spawnEnemies()],
         ]);
-
         this.loopManager = new LoopManager(callbacks, this.difficulty);
         this.loopManager.enable();
-        this.entityHandler = new EntityHandler(this.gameEntities, this.difficulty);
+        this.entityHandler.loopManager = this.loopManager;
 
         this.join(player);
         this.gameStart();
@@ -74,52 +73,7 @@ export default class Room {
     leave(pID: number) {
         this.gameEntities.removePlayer(pID);
     }
-
-    // region Game loop
-    gameStop() {
-        this.loopManager.disable();
-    }
-
-    gameStart() {
-        this.loopManager.enable();
-    }
-
-    gameReset() {
-        if (this.loopManager.isRunning) return;
-        this.loopManager.resetAll();
-        this.resetPlayers();
-    }
-
-    gameUpdate(): void {
-        this.loopManager.update(this.spawnBoss.bind(this));
-        if (this.areAllPlayersDead()) {
-            this.gameStop();
-            this.saveHighScore();
-            this.sendUpdate(this.gameEntities, this.code, true, this.loopManager.deltaTime);
-            return;
-        }
-        this.score = this.entityHandler.updateEntities(this.score);
-        this.gameEntities.clearDead();
-        this.addScore(1);
-        this.boss.statusBossPart();
-        this.sendUpdate(this.gameEntities, this.code, false, this.loopManager.deltaTime);
-    }
     // endregion
-
-    spawnEnemies() {
-        const index: number = this.getRandomInt(ENEMY_TYPES.length);
-        const enemies = this.gameEntities.getEnemies();
-        const enemy = new ENEMY_TYPES[index](this.difficulty?.hpMultiplicator);
-        enemies.push(enemy);
-    }
-
-    spawnBoss() {
-        this.loopManager.disableSpawnLoop();
-        this.gameEntities.resetEnemies();
-        this.boss.getParts().forEach(part => {
-            this.gameEntities.addEnemy(part);
-        });
-    }
 
     getPlayerById(id: number): Player | undefined {
         return this.gameEntities.getPlayerById(id);
@@ -139,7 +93,37 @@ export default class Room {
         this.loopManager.setDifficulty(this.difficulty);
         this.entityHandler.difficulty = this.difficulty;
     }
+    // endregion
 
+    // region Game loop
+    gameStop() {
+        this.loopManager.disable();
+    }
+
+    gameStart() {
+        this.loopManager.enable();
+    }
+
+    gameReset() {
+        if (this.loopManager.isRunning) return;
+        this.loopManager.resetAll();
+        this.resetPlayers();
+    }
+
+    gameUpdate(): void {
+        this.loopManager.update(() => this.entityHandler.spawnBoss);
+        if (this.areAllPlayersDead()) {
+            this.gameStop();
+            this.saveHighScore();
+            this.sendUpdate(this.gameEntities, this.code, true, this.loopManager.deltaTime);
+            return;
+        }
+        this.score = this.entityHandler.updateEntities(this.score);
+        this.gameEntities.clearDead();
+        this.addScore(1);
+        this.boss.statusBossPart();
+        this.sendUpdate(this.gameEntities, this.code, false, this.loopManager.deltaTime);
+    }
     // endregion
 
     addScore(points: number) {
@@ -168,10 +152,4 @@ export default class Room {
     private resetPlayers() {
         this.gameEntities.resetPlayers();
     }
-
-    // region Helper functions
-    private getRandomInt(max: number) {
-        return Math.floor(Math.random() * max);
-    }
-    // endregion
 }

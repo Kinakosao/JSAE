@@ -16,15 +16,15 @@ export class InputManager {
     }
 
     listen(canvasManager: CanvasManager) {
-        if (this.isListening) return;
         this.iniKeyboardListeners();
         this.initMouseListeners(canvasManager);
-        this.isListening = true;
     }
 
     private iniKeyboardListeners() {
+        if (this.isListening) return;
         window.addEventListener("keydown", this.handleKeyPress.bind(this));
         window.addEventListener("keyup", this.handleKeyUnpress.bind(this));
+        this.isListening = true;
     }
 
     // region keyboard listeners / handlers

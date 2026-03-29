@@ -7,12 +7,15 @@ import Enemy from "./domain/Enemy.ts";
 import {floorHeight, gameViewDimensions} from "../../common/constant.ts";
 import type Entity from "./domain/Entity.ts";
 import type Difficulty from "./domain/Difficulty.ts";
+import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
+import type Boss from "./domain/ennemies/boss/Boss.ts";
 
 export class EntityHandler {
 
     static BASE_SCORE_INCREMENT: number = 250;
 
     private gameEntities: GameEntities;
+    loopManager: LoopManager | undefined
     difficulty: Difficulty;
 
     constructor(gameEntities: GameEntities, difficulty: Difficulty) {
@@ -143,6 +146,22 @@ export class EntityHandler {
         });
     }
 
+    spawnEnemies() {
+        const index: number = this.getRandomInt(ENEMY_TYPES.length);
+        const enemies = this.gameEntities.getEnemies();
+        const enemy = new ENEMY_TYPES[index](this.difficulty?.hpMultiplicator);
+        enemies.push(enemy);
+    }
+
+    spawnBoss(boss: Boss) {
+        this.loopManager?.disableSpawnLoop();
+        this.gameEntities.resetEnemies();
+        boss.getParts().forEach(part => {
+            this.gameEntities.addEnemy(part);
+        });
+    }
+
+    // region Helper functions
     private isTouchingABorder(position: Coordinates, dimensions: Dimensions) {
         const tolerance = 10;
         return (
@@ -159,7 +178,6 @@ export class EntityHandler {
         const y = target.y - position.y;
         return new Vector(x, y).normalize();
     }
-
 
     private checkCollisions(enemy: Enemy) : number {
         const entities: Entity[] = this.getEnemyDamagingEntities();
@@ -195,4 +213,9 @@ export class EntityHandler {
         });
         return harmfulEntities;
     }
+
+    private getRandomInt(max: number) {
+        return Math.floor(Math.random() * max);
+    }
+    // endregion
 }
