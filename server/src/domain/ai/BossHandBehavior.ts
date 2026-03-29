@@ -53,9 +53,7 @@ export default class BossHandBehavior extends AIBehavior {
                 if (this.idleTimer >= this.chargeDelay) {
                     const target = getNearestPlayer(owner, context.players);
                     if (target) {
-                        this.targetPosition = Coordinates2D.fromCoordinates(
-                            target.getCenter()
-                        );
+                        this.targetPosition = owner.fromCenter(target.getCenter());
                         this.state = HandState.CHARGING;
                         this.idleTimer = 0;
                     }
@@ -94,7 +92,7 @@ export default class BossHandBehavior extends AIBehavior {
                 if (target) {
                     this.moveTo(
                         owner,
-                        Coordinates2D.fromCoordinates(target.getCenter()),
+                        Coordinates2D.fromCoordinates(owner.fromCenter(target.getCenter())),
                         this.enragedSpeed
                     );
                 }

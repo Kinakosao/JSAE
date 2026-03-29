@@ -53,7 +53,7 @@ export class CanvasManager {
         return this.ui!.ctx;
     }
 
-    draw(gameEntities: GameEntities, score: number) {
+    draw(gameEntities: GameEntities, score: number, kills: number) {
         if (!this.game || !this.ui) return; // Guard clause
 
         renderBackground(this.gameCtx, this.gameCanvas);
@@ -62,7 +62,7 @@ export class CanvasManager {
         this.drawEnnemies(gameEntities.getEnemies());
         this.drawBullets(gameEntities.getBullets());
         this.drawBonus(gameEntities.getBonus());
-        this.drawUI(gameEntities, score);
+        this.drawUI(gameEntities, score, kills);
 
         if (DEBUG) {
             this.drawHitBox(gameEntities);
@@ -126,10 +126,11 @@ export class CanvasManager {
         this.gameCtx.fillRect(center.x - 5, center.y - 5, 10, 10);
     }
 
-    private drawUI(gameEntities: GameEntities, score: number) {
+    private drawUI(gameEntities: GameEntities, score: number, kills: number) {
         this.uiCtx.clearRect(0, 0, this.uiCanvas.width, this.uiCanvas.height);
         this.drawPlayerUI(gameEntities);
         this.drawScore(score);
+        this.drawKill(kills);
     }
 
     private drawPlayerUI(gameEntities: GameEntities) {
@@ -152,6 +153,12 @@ export class CanvasManager {
         this.uiCtx.fillStyle = "white";
         this.uiCtx.font = "24px 'starJedi'";
         this.uiCtx.fillText(`Score : ${score}`, 100, uiDimensions.height - 100);
+    }
+    
+    private drawKill(kills: number) {
+        this.uiCtx.fillStyle = "white";
+        this.uiCtx.font = "24px 'starJedi'";
+        this.uiCtx.fillText(`Kills : ${kills}`, 100, uiDimensions.height - 50);
     }
 
     private drawCursor(cursor: Cursor) {

@@ -97,10 +97,10 @@ export class LoopManager {
 
     update(bossSpawn:() => void) {
         this.deltaTime += LoopManager.REFRESH_RATE;
-        if (this.timeSinceLastBossSpawn == 60) {
+        if (this.timeSinceLastBossSpawn >= 60) {
             this.gameLoops.get('spawn')?.disable();
         }
-        if (this.timeSinceLastBossSpawn == 90) {
+        if (this.timeSinceLastBossSpawn >= 20) {
             this.isBossAlive = true;
             bossSpawn();
         }

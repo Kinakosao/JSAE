@@ -28,20 +28,17 @@ export class TankBehavior extends AIBehavior {
         const owner = context.owner as Enemy;
         const players = context.players;
 
-        if (players.length === 0) return;
-        for (let i = 0; i < TankBehavior.BULLET_SHOOT; i++) {
-            this.fireBullet(owner);
-        }
-    }
-
-    private fireBullet(owner: Enemy): void {
-        const bullet = new GuidedProjectile(
-            owner.getHitboxCenter(),
-            new Vector(-1, 0),
-            2,
-            false,
-            12
-        );
-        owner.addProjectile(bullet);
-    }
+		if (players.length === 0) return;
+		this.fireBullet(owner);
+	}
+	private fireBullet(owner: Enemy): void {
+		const bullet = new GuidedProjectile(
+			owner.getHitboxCenter(),
+			new Vector(-1, 0),
+			2,
+			false,
+			12
+		);
+		owner.addProjectile(bullet);
+	}
 }

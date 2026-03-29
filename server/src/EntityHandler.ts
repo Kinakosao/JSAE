@@ -13,6 +13,7 @@ import type Boss from "./domain/ennemies/boss/Boss.ts";
 export class EntityHandler {
 
     static BASE_SCORE_INCREMENT: number = 250;
+    enmiesKilled: number;
 
     private gameEntities: GameEntities;
     loopManager: LoopManager | undefined
@@ -21,6 +22,7 @@ export class EntityHandler {
     constructor(gameEntities: GameEntities, difficulty: Difficulty) {
         this.gameEntities = gameEntities;
         this.difficulty = difficulty;
+        this.enmiesKilled = 0;
     }
 
     updateEntities(score: number): number {
@@ -107,6 +109,7 @@ export class EntityHandler {
         const enemies = this.gameEntities.getEnemies();
 
         enemies.forEach((e: Enemy) => {
+            if(e.isDead) return;
             // if an enemy is not visible anymore, destroy it
             if (e.position.x <= -e.dimensions.width * 2) {
                 e.destroy();
@@ -186,6 +189,7 @@ export class EntityHandler {
             if (enemy.isColliding(entity)) {
                 enemy.applyCollision(entity);
                 if (enemy.isDead) {
+                    this.enmiesKilled += 1;
                     score += EntityHandler.BASE_SCORE_INCREMENT * this.difficulty.scoreMultiplicator;
                     const bonus = enemy.spawnBonus();
                     if (bonus) {

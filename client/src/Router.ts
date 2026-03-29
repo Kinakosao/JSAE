@@ -89,10 +89,14 @@ export default class Router {
         this.injector.updateHeader(true);
     }
 
-    gameOver() {
+    gameOver(kills: number) {
         this.injector.displayGameOver()
             .then(html => {
                 this.injector.injectIntoMain(html);
+                 const killElement = document.querySelector("#kills");
+                if (killElement) {
+                killElement.textContent = `Kills : ${kills}`;
+            }
                 const restartBtn = document.querySelector("#restart-btn")!;
                 restartBtn.addEventListener("click", () => {
                     this.restartGame();

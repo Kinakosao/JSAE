@@ -16,7 +16,7 @@ export default class Room {
     score: number;
     difficulty: Difficulty;
     boss: Boss;
-
+    enemiesKilled: number;
     entityHandler: EntityHandler;
     gameEntities: GameEntities;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void;
@@ -29,6 +29,7 @@ export default class Room {
         this.difficulty = new Difficulty(BASE_DIFFICULTY);
         this.boss = new Boss();
         this.entityHandler = new EntityHandler(this.gameEntities, this.difficulty);
+        this.enemiesKilled = 0;
 
         const callbacks = new Map<string, () => void>([
             ["gameUpdate", this.gameUpdate.bind(this)],
@@ -133,7 +134,7 @@ export default class Room {
     }
 
     gameUpdate(): void {
-        this.loopManager.update(() => this.entityHandler.spawnBoss);
+        this.loopManager.update(() => this.entityHandler.spawnBoss(this.boss));
         if (this.noActivePlayerLeft()) {
             this.gameStop();
             this.saveHighScore();
@@ -142,6 +143,7 @@ export default class Room {
         }
 
         this.score = this.entityHandler.updateEntities(this.score);
+        this.enemiesKilled = this.entityHandler.enmiesKilled;
         this.gameEntities.clearDead();
         this.addScore(1);
         this.boss.statusBossPart();

@@ -93,7 +93,7 @@ function stopGame() {
 }
 
 function gameOver() {
-    router.gameOver();
+    router.gameOver(socketManager.kills);
 }
 
 /**
