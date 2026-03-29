@@ -62,9 +62,10 @@ export class HTMLInjector {
                     const pseudoInput = document.querySelector("#pseudo") as HTMLInputElement;
                     storage.setPseudo(pseudoInput.value);
                     sendUsername(pseudoInput.value);
-                    router.navigate("game");
+                    router.navigate("startgame");
                 });
-
+    
+                
                 const joinButton = document.querySelector("#join-button") as HTMLButtonElement;
                 joinButton.addEventListener("click", () => {
                     const pseudoInput = document.querySelector("#pseudo") as HTMLInputElement;
@@ -76,6 +77,20 @@ export class HTMLInjector {
                 })
             });
     }
+
+        async displayStartGame(router: Router) {
+        const res = await fetch('/sub-html/StartGame.html');
+        const html = await res.text();
+
+        this.injectIntoMain(html);
+
+        const startBtn = document.querySelector("#startButton") as HTMLButtonElement;
+        if (startBtn) {
+            startBtn.addEventListener("click", () => {
+               router.navigate("game");
+          });
+    }
+}
 
     injectPopup = (router: Router) => {
         const popup = document.querySelector("#join-popup") as HTMLElement;
@@ -114,7 +129,7 @@ export class HTMLInjector {
         sessionStorage.setItem("code", code);
         this.disable(popup);
 
-        router.navigate("game");
+        router.navigate("startGame");
     }
 
     private disable(element: HTMLElement) {

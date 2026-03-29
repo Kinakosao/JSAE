@@ -111,7 +111,8 @@ export default class Router {
         }),
             new Route('login', '/sub-html/login.html'),
             new Route('highscore', '/sub-html/highscore.html'),
-            new Route('credits', '/sub-html/credits.html')
+            new Route('credits', '/sub-html/credits.html'),
+            new Route('startgame', '/sub-html/StartGame.html')
         ];
     }
 
@@ -146,6 +147,10 @@ export default class Router {
             case 'credits':
                 this.injector.updateHeader(true);
                 this.injector.displayCredits();
+                break;
+            case 'startgame':
+                this.injector.updateHeader(true);
+                this.injector.displayStartGame(this);
                 break;
         }
     }
