@@ -1,0 +1,198 @@
+import Projectile from "./domain/Projectile.ts";
+import GuidedProjectil from "./domain/GuidedProjectil.ts";
+import {LoopManager} from "./LoopManager.ts";
+import type Player from "./domain/Player.ts";
+import {type Coordinates, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
+import Enemy from "./domain/Enemy.ts";
+import {floorHeight, gameViewDimensions} from "../../common/constant.ts";
+import type Entity from "./domain/Entity.ts";
+import type Difficulty from "./domain/Difficulty.ts";
+
+export class EntityHandler {
+
+    static BASE_SCORE_INCREMENT: number = 250;
+
+    private gameEntities: GameEntities;
+    difficulty: Difficulty;
+
+    constructor(gameEntities: GameEntities, difficulty: Difficulty) {
+        this.gameEntities = gameEntities;
+        this.difficulty = difficulty;
+    }
+
+    updateEntities(score: number): number {
+        this.handleBullets();
+        this.handlePlayers();
+        score = this.handleEnnemies(score);
+        this.handleBonus();
+        this.handleCursor();
+        return score;
+    }
+
+    private handleBullets() {
+        const bullets: Projectile[] = this.gameEntities.getBullets();
+        bullets.forEach(bullet => {
+            this.handleBulletNewState(bullet);
+            this.handleBulletCollisions(bullet, bullets);
+        });
+    }
+
+    private handleBulletNewState(bullet: Projectile) {
+        if (bullet instanceof GuidedProjectil) {
+            bullet.updateLifeTime(LoopManager.REFRESH_RATE);
+            bullet.guide(this.gameEntities.getPlayers());
+        }
+
+        bullet.applyVector();
+        if (this.isTouchingABorder(bullet.position, bullet.dimensions)) {
+            bullet.destroy();
+        }
+    }
+
+    private handleBulletCollisions(bullet: Projectile, bullets: Projectile[]) {
+        if (bullet.isFriendly) {
+            bullets.forEach((other: Projectile) => {
+                if (!other.isFriendly && bullet.isColliding(other)) {
+                    other.destroy();
+                    bullet.destroy();
+                }
+            });
+        }
+    }
+
+    private handlePlayers() {
+        const players: Player[] = this.gameEntities.getPlayers();
+        players.forEach(p => {
+            if (p.hasMouseTarget())
+                p.direction = this.getDirection(p.getHitboxCenter(), p.mouseTarget!);
+
+            if (p.isMovingToTarget)
+                p.moveToCursor();
+            else if (p.hasKeyboardDirection())
+                p.move();
+            else
+                p.inertia();
+
+            if (p.shoots) {
+                if (p.cooldownIsOver()) {
+                    this.gameEntities.addBullet(
+                        new Projectile(
+                            p.getGunPosition(),
+                            Vector.fromLook(p.look),
+                            p.baseDamage,
+                            true
+                        )
+                    );
+                    p.resetCooldown();
+                } else {
+                    p.decreaseCooldown();
+                }
+            } else {
+                p.disableCooldown();
+            }
+            this.gameEntities.getBullets().forEach((bullet: Projectile) => {
+                if (!bullet.isFriendly && bullet.isColliding(p)) {
+                    p.applyDamage(bullet.damage);
+                    bullet.destroy();
+                }
+            });
+            p.ensurePositionIsNotNull();
+        });
+    }
+
+    private handleEnnemies(score: number): number {
+        const enemies = this.gameEntities.getEnemies();
+
+        enemies.forEach((e: Enemy) => {
+            // if an enemy is not visible anymore, destroy it
+            if (e.position.x <= -e.dimensions.width * 2) {
+                e.destroy();
+                return;
+            }
+
+            e.applyBehavior(LoopManager.REFRESH_RATE, this.gameEntities.getPlayers());
+            score = this.checkCollisions(e);
+
+            const bullets = this.gameEntities.getBullets();
+            e.projectiles.forEach((bullet: Projectile) => {
+                bullets.push(bullet);
+            });
+            e.clearProjectiles();
+        });
+        return score;
+    }
+
+    private handleBonus() {
+        const bonusList = this.gameEntities.bonus;
+        bonusList.forEach(b => {
+            b.move(this.gameEntities.getPlayers(), 0);
+            b.checkCollision(this.gameEntities.getPlayers());
+            if (b.position.x <= 0) {
+                b.destroy();
+                return;
+            }
+        });
+    }
+
+    private handleCursor() {
+        const players: Player[] = this.gameEntities.getPlayers();
+        players.forEach((p) => {
+            if (p.hasMouseTarget()) {
+                this.gameEntities.setCursor(p.mouseTarget!)
+            }
+        });
+    }
+
+    private isTouchingABorder(position: Coordinates, dimensions: Dimensions) {
+        const tolerance = 10;
+        return (
+            position.x <= tolerance ||
+            position.x >= gameViewDimensions.width - dimensions.width - tolerance ||
+            position.y <= tolerance ||
+            position.y >=
+            gameViewDimensions.height - floorHeight - dimensions.height - tolerance
+        );
+    }
+
+    private getDirection(position: Coordinates, target: Coordinates): Vector {
+        const x = target.x - position.x;
+        const y = target.y - position.y;
+        return new Vector(x, y).normalize();
+    }
+
+
+    private checkCollisions(enemy: Enemy) : number {
+        const entities: Entity[] = this.getEnemyDamagingEntities();
+        let score: number = 0;
+        entities.forEach((entity: Entity) => {
+            if (enemy.isColliding(entity)) {
+                enemy.applyCollision(entity);
+                if (enemy.isDead) {
+                    score += EntityHandler.BASE_SCORE_INCREMENT * this.difficulty.scoreMultiplicator;
+                    const bonus = enemy.spawnBonus();
+                    if (bonus) {
+                        this.gameEntities.addBonus(bonus);
+                    }
+                }
+            }
+        });
+        return score;
+    }
+
+    private getEnemyDamagingEntities(): Entity[] {
+        let harmfulEntities: Entity[] = [];
+
+        const players: Player[] = this.gameEntities.getPlayers();
+        const bullets: Projectile[] = this.gameEntities.getBullets();
+        // always check the players
+        players.forEach((player: Player) => {
+            harmfulEntities.push(player);
+        });
+
+        bullets.forEach((bullet: Projectile) => {
+            if (bullet.isDead || !bullet.isFriendly) return;
+            harmfulEntities.push(bullet);
+        });
+        return harmfulEntities;
+    }
+}

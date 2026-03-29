@@ -1,16 +1,12 @@
 import type Player from "./domain/Player.ts";
-import Enemy from "./domain/Enemy.ts";
-import Projectile from "./domain/Projectile.ts";
-import {floorHeight, gameViewDimensions} from "../../common/constant.ts";
-import {type Coordinates, Coordinates2D, type Dimensions, GameEntities, Vector} from "../../common/types.ts";
-import type Entity from "./domain/Entity.ts";
+import {GameEntities} from "../../common/types.ts";
 import {ENEMY_TYPES} from "../../common/EnemyConstructor.ts";
 import Boss from "./domain/ennemies/boss/Boss.ts";
 import type {DifficultyLevel} from "./domain/Difficulty.ts";
 import Difficulty from "./domain/Difficulty.ts";
 import {JsonManager} from "./JsonManager.ts";
-import GuidedProjectil from "./domain/GuidedProjectil.ts";
 import {LoopManager} from "./LoopManager.ts";
+import {EntityHandler} from "./EntityHandler.ts";
 
 const MAX_PLAYERS_ALLOWED = 1000;
 const BASE_DIFFICULTY = "NORMAL";
@@ -22,6 +18,7 @@ export default class Room {
     difficulty: Difficulty;
     boss: Boss;
 
+    entityHandler: EntityHandler;
     gameEntities: GameEntities;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void;
     jsonManager: JsonManager;
@@ -40,6 +37,7 @@ export default class Room {
 
         this.loopManager = new LoopManager(callbacks, this.difficulty);
         this.loopManager.enable();
+        this.entityHandler = new EntityHandler(this.gameEntities, this.difficulty);
 
         this.join(player);
         this.gameStart();
@@ -100,11 +98,7 @@ export default class Room {
             this.sendUpdate(this.gameEntities, this.code, true, this.loopManager.deltaTime);
             return;
         }
-        this.handleCursor();
-        this.handlePlayers();
-        this.handleBullets();
-        this.handleEnnemies();
-        this.handleBonus();
+        this.score = this.entityHandler.updateEntities(this.score);
         this.gameEntities.clearDead();
         this.addScore(1);
         this.boss.statusBossPart();
@@ -143,6 +137,7 @@ export default class Room {
     setDifficulty(level: DifficultyLevel) {
         this.difficulty = new Difficulty(level);
         this.loopManager.setDifficulty(this.difficulty);
+        this.entityHandler.difficulty = this.difficulty;
     }
 
     // endregion
@@ -174,195 +169,9 @@ export default class Room {
         this.gameEntities.resetPlayers();
     }
 
-    // region Handlers
-    private handleBullets() {
-        const bullets: Projectile[] = this.gameEntities.getBullets();
-        bullets.forEach(bullet => {
-            this.handleBulletNewState(bullet);
-            this.handleBulletCollisions(bullet, bullets);
-        });
-    }
-
-    private handleBulletNewState(bullet: Projectile) {
-        if (bullet instanceof GuidedProjectil) {
-            bullet.updateLifeTime(LoopManager.REFRESH_RATE);
-            bullet.guide(this.gameEntities.getPlayers());
-        }
-
-        bullet.applyVector();
-        if (this.isTouchingABorder(bullet.position, bullet.dimensions)) {
-            bullet.destroy();
-        }
-    }
-
-    private handleBulletCollisions(bullet: Projectile, bullets: Projectile[]) {
-        if (bullet.isFriendly) {
-            bullets.forEach((other: Projectile) => {
-                if (!other.isFriendly && bullet.isColliding(other)) {
-                    other.destroy();
-                    bullet.destroy();
-                }
-            });
-        }
-    }
-
-    private handlePlayers() {
-        const players: Player[] = this.gameEntities.getPlayers();
-        players.forEach(p => {
-            if (p.hasMouseTarget())
-                p.direction = this.getDirection(p.getHitboxCenter(), p.mouseTarget!);
-
-            if (p.isMovingToTarget)
-                p.moveToCursor();
-            else if (p.hasKeyboardDirection())
-                p.move();
-            else
-                p.inertia();
-
-            if (p.shoots) {
-                if (p.cooldownIsOver()) {
-                    this.gameEntities.addBullet(
-                        new Projectile(
-                            p.getGunPosition(),
-                            Vector.fromLook(p.look),
-                            p.baseDamage,
-                            true
-                        )
-                    );
-                    p.resetCooldown();
-                } else {
-                    p.decreaseCooldown();
-                }
-            } else {
-                p.disableCooldown();
-            }
-            this.gameEntities.getBullets().forEach((bullet: Projectile) => {
-                if (!bullet.isFriendly && bullet.isColliding(p)) {
-                    p.applyDamage(bullet.damage);
-                    bullet.destroy();
-                }
-            });
-            p.ensurePositionIsNotNull();
-        });
-    }
-
-    private handleEnnemies() {
-        const enemies = this.gameEntities.getEnemies();
-
-        enemies.forEach((e: Enemy) => {
-            // if an enemy is not visible anymore, destroy it
-            if (e.position.x <= -e.dimensions.width * 2) {
-                e.destroy();
-                return;
-            }
-
-            e.applyBehavior(0, this.gameEntities.getPlayers());
-            this.checkCollisions(e);
-
-            const bullets = this.gameEntities.getBullets();
-            e.projectiles.forEach((bullet: Projectile) => {
-                bullets.push(bullet);
-            });
-            e.clearProjectiles();
-        });
-        return;
-    }
-
-    private handleBonus() {
-        const bonusList = this.gameEntities.bonus;
-        bonusList.forEach(b => {
-            b.move(this.gameEntities.getPlayers(), 0);
-            b.checkCollision(this.gameEntities.getPlayers());
-            if (b.position.x <= 0) {
-                b.destroy();
-                return;
-            }
-        });
-    }
-
-    private handleCursor() {
-        const players: Player[] = this.gameEntities.getPlayers();
-        players.forEach((p) => {
-            if (p.hasMouseTarget()) {
-                this.gameEntities.setCursor(p.mouseTarget!)
-            }
-        });
-    }
-    // endregion
-
     // region Helper functions
-    private isTouchingABorder(position: Coordinates, dimensions: Dimensions) {
-        const tolerance = 10;
-        return (
-            position.x <= tolerance ||
-            position.x >= gameViewDimensions.width - dimensions.width - tolerance ||
-            position.y <= tolerance ||
-            position.y >=
-            gameViewDimensions.height - floorHeight - dimensions.height - tolerance
-        );
-    }
-
     private getRandomInt(max: number) {
         return Math.floor(Math.random() * max);
-    }
-
-    private getDirection(position: Coordinates, target: Coordinates): Vector {
-        const x = target.x - position.x;
-        const y = target.y - position.y;
-        return new Vector(x, y).normalize();
-    }
-
-    private checkCollisions(enemy: Enemy) {
-        const entities: Entity[] = this.retrieveNearestEntities(enemy);
-        entities.forEach((entity: Entity) => {
-            if (enemy.isColliding(entity)) {
-                enemy.applyCollision(entity);
-                if (enemy.isDead) {
-                    this.addScore(250);
-                    const bonus = enemy.spawnBonus();
-                    if (bonus) {
-                        this.gameEntities.addBonus(bonus);
-                    }
-                }
-            }
-        });
-    }
-
-    private retrieveNearestEntities(enemy: Enemy): Entity[] {
-        let nearestEntities: Entity[] = [];
-
-        const players: Player[] = this.gameEntities.getPlayers();
-        const bullets: Projectile[] = this.gameEntities.getBullets();
-        // always check the players
-        players.forEach((player: Player) => {
-            nearestEntities.push(player);
-        });
-
-        const farthestDistance = this.getFarthestPlayerFrom(enemy);
-
-        bullets.forEach((bullet: Projectile) => {
-            if (bullet.isDead) return;
-            if (enemy.position.getDistanceFrom(bullet.position) > farthestDistance)
-                return;
-            nearestEntities.push(bullet);
-        });
-        return nearestEntities;
-    }
-
-    private getFarthestPlayerFrom(enemy: Enemy) {
-        let distance = 1000;
-        const players: Player[] = this.gameEntities.getPlayers();
-
-        players.forEach((player: Player) => {
-            const center = player.getHitboxCenter();
-            const newDistance = enemy.position.getDistanceFrom(
-                Coordinates2D.fromCoordinates(center)
-            );
-            if (newDistance > distance) {
-                distance = newDistance;
-            }
-        });
-        return distance;
     }
     // endregion
 }
