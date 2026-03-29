@@ -50,30 +50,31 @@ io.on('connection', socket => {
 
     // region Join
     socket.on('join_room', (roomCode: string) => {
-
         const playerData = getPlayerDataFromSocket(socket.id);
-        if (! playerData?.player)  // player not found
-            return socket.emit('connection_status', { status: playerData ? 'no_player' : 'no_player_id' });
+        if (!playerData?.player) return socket.emit('connection_status', {status: 'no_player'});
 
-        const { player, playerId, currentRoom } = playerData;
-
+        const {player, playerId, currentRoom} = playerData;
         const targetRoom = findRoomByCode(roomCode);
-        if (!targetRoom)
-            return socket.emit('connection_status', { status: 'room_not_found', roomCode });
 
-        if (currentRoom === targetRoom)
-            return;
+        if (!targetRoom) return socket.emit('connection_status', {status: 'room_not_found', roomCode});
+        if (currentRoom === targetRoom) return;
+
+        const oldRoomCode = currentRoom?.code;
 
         const joined = transferPlayer(player, playerId, targetRoom, currentRoom);
 
         if (joined) {
-            console.log(`Client ${socket.id} rejoint la salle ${roomCode}`);
-            socket.join(roomCode);
-            socket.emit('room_code', targetRoom.code);
+            if (oldRoomCode) {
+                socket.leave(oldRoomCode);
+            }
 
-            socket.emit('connection_status', {status: 'joined_room', playerId: playerId.toString()});
+            socket.join(roomCode);
+
+            console.log(`Client ${socket.id} transferred from ${oldRoomCode} to ${roomCode}`);
+            socket.emit('room_code', targetRoom.code);
+            socket.emit('connection_status', {status: 'joined_room', roomCode: targetRoom.code});
         } else {
-            socket.emit('connection_status', { status: 'room_full', roomCode });
+            socket.emit('connection_status', {status: 'room_full', roomCode});
         }
     });
     // endregion
@@ -176,7 +177,7 @@ function getScoreFromRooms(socketID: string): number {
 
 function getKillsFromRooms(socketID: string): number {
     const pID: number = clientToPlayer.get(socketID)!;
-    return rooms.get(pID)?.enemiesKilled!;
+    return rooms.get(pID)?.enemiesKilled || 0;
 }
 
 function getPlayerDataFromSocket(socketId: string) {

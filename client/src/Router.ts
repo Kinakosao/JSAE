@@ -13,11 +13,6 @@ class Route {
         this.action = action;
     }
 
-    fetch(): Promise<string> {
-        return fetch(this.action as string)
-            .then(res => res.text())
-    }
-
     callAction() {
         if (this.action instanceof Function) {
             this.action();

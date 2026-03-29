@@ -27,6 +27,10 @@ export class ClientSocketManager {
                     console.log(`Player ID : ${event.playerId}`);
                     this.playerId = event.playerId;
                     break;
+                case "joined_room":
+                    console.log(`Player ID : ${event.playerId}`);
+                    this.roomCode = event.roomCode;
+                    break;
                 default:
                     this.reconnect();
             }
@@ -108,7 +112,7 @@ export class ClientSocketManager {
 
     async getRoomCode(): Promise<string> {
         socket.emit("get_room_code");
-        await socket.once("room_code", (roomCode: string) => {
+        socket.once("room_code", (roomCode: string) => {
             this.roomCode = roomCode;
         })
         return this.roomCode;

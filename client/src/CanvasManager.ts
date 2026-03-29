@@ -20,10 +20,6 @@ export class CanvasManager {
     private game?: CanvasView;
     private ui?: CanvasView;
 
-    public isReady(): boolean {
-        return !!this.game && !!this.ui;
-    }
-
     public refreshContexts(): void {
         this.game = this.createView("#game");
         this.ui = this.createView("#ui");
@@ -47,10 +43,6 @@ export class CanvasManager {
 
     public get gameContext(): CanvasRenderingContext2D {
         return this.game!.ctx;
-    }
-
-    public get uiContext(): CanvasRenderingContext2D {
-        return this.ui!.ctx;
     }
 
     draw(gameEntities: GameEntities, score: number, kills: number) {
@@ -165,11 +157,4 @@ export class CanvasManager {
         this.gameCtx.fillStyle = "green";
         this.gameCtx.fillRect(cursor.position.x, cursor.position.y, 10, 10);
     }
-
-    public drawRoomCode(roomCode: string) {
-        const code = document.querySelector("#code");
-        if (code) code.innerHTML = `<p>Salle : ${roomCode}</p>`;
-    }
-
-
 }
