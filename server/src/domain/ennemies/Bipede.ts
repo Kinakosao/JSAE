@@ -2,6 +2,7 @@ import Enemy from "../Enemy.ts";
 import {Coordinates2D} from "../../../../common/types.ts";
 import {ENEMY_SPAWN_X, floorHeight, gameViewDimensions} from "../../../../common/constant.ts";
 import {DefaultBehavior} from "../ai/DefaultBehavior.ts";
+import { BipedeBehavior } from "../ai/BipedeBehavior.ts";
 
 export class Bipede extends Enemy {
 
@@ -24,7 +25,7 @@ export class Bipede extends Enemy {
             Bipede.DAMAGE,
             Bipede.ASSET,
             Bipede.DEFAULT_TEXTURE,
-            [new DefaultBehavior()]
+            [new BipedeBehavior()]  
         );
     }
 
