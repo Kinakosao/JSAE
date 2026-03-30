@@ -13,9 +13,9 @@ export default class damageBonus extends Bonus {
 
     constructor(position: Coordinates) {
         super(position);
-        this.efficiency = 10;
-        this.duration = 3;
-        this.spawnRate = 1
+        this.efficiency = 2.5;
+        this.duration = 6.7;
+        this.spawnRate = 0.67
         this.texture = damageBonus.TEXTURE_NAME;
     }
 

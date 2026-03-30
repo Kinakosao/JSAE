@@ -7,7 +7,7 @@ import type { AIContext } from './AIContext.ts';
 export class BipedeBehavior extends AIBehavior {
 	inAir: boolean = false;
 	jumpHeight: number = 150;
-	chanceofJump = 0.25;
+	chanceofJump = 0.5;
 
 	private timeSinceLastJumpCheck: number = 0;
 	private startY: number =-1;

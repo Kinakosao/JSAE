@@ -14,8 +14,8 @@ export default class attackSpeedBonus extends Bonus {
     constructor(position: Coordinates) {
         super(position)
         this.efficiency = 2;
-        this.duration = 3;
-        this.spawnRate = 1
+        this.duration = 6.7;
+        this.spawnRate = 0.67;
         this.texture = attackSpeedBonus.TEXTURE_NAME;
     }
 

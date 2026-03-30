@@ -13,9 +13,9 @@ export default class speedBonus extends Bonus {
 
     constructor(position: Coordinates) {
         super(position);
-        this.efficiency = 1.50;
-        this.duration = 3;
-        this.spawnRate = 1;
+        this.efficiency = 1.25;
+        this.duration = 6.7;
+        this.spawnRate = 0.67;
         this.texture = speedBonus.TEXTURE_NAME;
     }
 

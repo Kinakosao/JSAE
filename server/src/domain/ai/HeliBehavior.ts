@@ -25,7 +25,7 @@ export default class HeliBehavior extends AIBehavior {
     readonly ENTER_X = gameViewDimensions.width - 150;
     readonly RECOIL_SPEED = 4;
     readonly DASH_SPEED = 20;
-    readonly RECOIL_DURATION = 45;
+    readonly RECOIL_DURATION = 20;
     readonly STOP_DURATION = 30;   
     readonly SHOT_INTERVAL = 5;
     readonly MAX_CYCLE=3;

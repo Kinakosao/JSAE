@@ -10,10 +10,10 @@ export default class BossBodyBehavior extends AIBehavior {
 	verticalSpeed: number = 5;
 	goingUp: boolean = true;
 	salveTimer: number = 0;
-	salveInterval: number = 200;
-	bulletsPerSalve: number = 20;
+	salveInterval: number = 150;
+	bulletsPerSalve: number = 35;
 	bulletTimer: number = 0;
-	bulletInterval: number = 5;
+	bulletInterval: number = 15;
 	currentBulletCount: number = 0;
 	hands: Enemy[];
 

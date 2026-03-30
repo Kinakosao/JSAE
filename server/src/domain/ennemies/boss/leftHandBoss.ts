@@ -5,7 +5,7 @@ import Enemy from "../../Enemy.ts";
 
 export default class leftHandBoss extends Enemy {
     static INFO = {dimensions: {width: 90, height: 60}, offset: {x: 90, y: 20}};
-    static HP = 2;
+    static HP = 50;
     static DAMAGE = 3;
     static ASSET = "boss_left_hand";
     static DEFAULT_TEXTURE = "idle";
@@ -16,7 +16,7 @@ export default class leftHandBoss extends Enemy {
         super(
             leftHandBoss.INFO,
             new Coordinates2D(
-                gameViewDimensions.width - leftHandBoss.INFO.dimensions.width - 250,
+                gameViewDimensions.width - leftHandBoss.INFO.dimensions.width - 300,
                 Enemy.getASpawnHeight(leftHandBoss.SPAWN_HEIGHT)
             ),
             leftHandBoss.HP,

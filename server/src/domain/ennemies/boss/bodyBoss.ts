@@ -5,7 +5,7 @@ import Enemy from "../../Enemy.ts";
 
 export default class bodyBoss extends Enemy{
     static INFO = {dimensions: {width: 120, height: 260}, offset: {x: 30, y: 30}};
-    static HP = 500;
+    static HP = 150;
     static DAMAGE = 10;
     static ASSET = "boss";
     static DEFAULT_TEXTURE = "body";
@@ -14,7 +14,7 @@ export default class bodyBoss extends Enemy{
 		super(
 			bodyBoss.INFO,
 			new Coordinates2D(
-				gameViewDimensions.width - bodyBoss.INFO.dimensions.width - 50,
+				gameViewDimensions.width - bodyBoss.INFO.dimensions.width - 150,
 				((gameViewDimensions.height - floorHeight) / 2)-bodyBoss.INFO.dimensions.height/2
 			),
 			bodyBoss.HP,
