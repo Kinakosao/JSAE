@@ -95,6 +95,7 @@ export class EntityHandler {
             } else {
                 p.disableCooldown();
             }
+            p.removeExpiredBonuses();
             this.gameEntities.getBullets().forEach((bullet: Projectile) => {
                 if (!bullet.isFriendly && bullet.isColliding(p)) {
                     p.applyDamage(bullet.damage);

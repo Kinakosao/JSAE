@@ -29,7 +29,7 @@ export default abstract class Enemy extends Entity {
     takeDamage(dmg: number) {
         this.hp -= dmg;
         if (this.hp <= 0) {
-            this.destroy();
+            this.isDead=true;
         }
     }
 

@@ -56,10 +56,8 @@ export class Coordinates2D implements Coordinates {
     applyVectorVertically(vector: Vector, imageSize: Dimensions): void {
         this.y += vector.y;
         if (this.y <= 0) {
-            console.log("y < 0")
             this.y = 1;
         } else if (this.y > gameViewDimensions.height - imageSize.height - floorHeight) {
-            console.log("y > floorHeight - imageSize.height")
             this.y = gameViewDimensions.height - imageSize.height - floorHeight
         }
     }

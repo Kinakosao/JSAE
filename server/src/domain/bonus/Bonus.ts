@@ -27,6 +27,13 @@ export default abstract class Bonus extends Entity {
         this.behavior = new DefaultBehavior();
     }
 
+    ApplyBonusDuration(bonus: Bonus): Bonus {
+        console.log(bonus.duration)
+        bonus.duration+=this.duration
+        console.log(bonus.duration)
+        return bonus;
+    }
+
     move(players: Player[], deltaTime: number) {
         if (this.isDead) return;
         const context = {owner: this, players, deltaTime};
