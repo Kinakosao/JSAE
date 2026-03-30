@@ -54,7 +54,6 @@ export default class Room {
 
     // region Room management
     reset(playerId: number) {
-        console.log(`Resetting player ${playerId} in room ${this.code}`)
         this.gameEntities.reset(playerId);
         if (this.loopManager.isRunning)
             return;
@@ -109,14 +108,12 @@ export default class Room {
 
     // region Game loop
     stopRequest(playerId: number){
-        console.log(`Stop requested in room ${this.code} for player ${playerId}`);
         this.gameEntities.setInactive(playerId);
         if (this.gameEntities.getActivePlayers().length === 0)
             this.gameStop();
     }
 
     startRequest(playerId: number){
-        console.log(`Start requested in room ${this.code} for player ${playerId}`);
         if (this.gameEntities.getActivePlayers().length === 0)
             this.gameStart();
         this.gameEntities.setActive(playerId);
@@ -127,15 +124,11 @@ export default class Room {
     }
 
     gameStop() {
-        console.log(`${this.gameEntities.getActivePlayers().length} players still active (${this.gameEntities.getActivePlayers().map(p => p.id).join(', ')})`)
-        console.log('-------------------------------------------');
         this.loopManager.disable();
         this.difficultySet = false;
     }
 
     gameStart() {
-        console.log(`${this.gameEntities.getActivePlayers().length} players active (${this.gameEntities.getActivePlayers().map(p => p.id).join(', ')})`)
-        console.log('-------------------------------------------');
         this.loopManager.enable();
     }
 

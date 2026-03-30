@@ -1,11 +1,10 @@
-import { gameViewDimensions } from '../../../../common/constant.ts';
-import { getNearestPlayer, Vector, type Coordinates2D } from '../../../../common/types.ts';
+import {gameViewDimensions} from '../../../../common/constant.ts';
+import {type Coordinates2D, getNearestPlayer, Vector} from '../../../../common/types.ts';
 import type Enemy from '../Enemy.ts';
 import Projectile from '../Projectile.ts';
-import { AIBehavior } from './AIBehavior.ts';
-import type { AIContext } from './AIContext.ts';
-import { BehaviorManager } from './BehaviorManager.ts';
-import { DefaultBehavior } from './DefaultBehavior.ts';
+import {AIBehavior} from './AIBehavior.ts';
+import type {AIContext} from './AIContext.ts';
+import {DefaultBehavior} from './DefaultBehavior.ts';
 
 const HeliState = {
 	ENTERING: 0,
@@ -15,8 +14,6 @@ const HeliState = {
 	SHOOTING: 4,
 	DONE: 5,
 };
-
-type HeliStateType = (typeof HeliState)[keyof typeof HeliState];
 
 export default class HeliBehavior extends AIBehavior {
     state = HeliState.ENTERING;

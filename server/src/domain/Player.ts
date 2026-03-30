@@ -2,6 +2,7 @@ import {type Coordinates, Coordinates2D, Look, Vector} from "../../../common/typ
 import Entity from "./Entity.ts";
 import {gameSpeed, KEYS} from "../../../common/constant.ts";
 import type Bonus from "./bonus/Bonus.ts";
+import {LoopManager} from "../LoopManager.ts";
 
 export default class Player extends Entity {
     static SPAWN_LOCATION = new Coordinates2D(10, 360);
@@ -157,6 +158,7 @@ export default class Player extends Entity {
         this.health = Player.BASE_HEALTH;
         this.isDead = false;
         this.shoots = false;
+        this.activeBonus.forEach(bonus => bonus.clearEffect(this));
         this.activeBonus = [];
         this.baseDamage = Player.BASE_DAMAGE;
         this.mouseTarget = null;
@@ -198,14 +200,18 @@ export default class Player extends Entity {
     }
 
     addBonus(bonus: Bonus) {
-        this.activeBonus.forEach((b) =>{
-            if(b.constructor.name===b.constructor.name){
-                b=bonus.ApplyBonusDuration(b);
-                return;
-            }
-        });
-        this.activeBonus.push(bonus);
-        bonus.applyBonus(this);
+        const alreadyActive = this.activeBonus.find(b => b.texture === bonus.texture);
+        if (alreadyActive) {
+            console.log("Bonus already active");
+            alreadyActive.duration += bonus.duration;
+        } else {
+            this.activeBonus.push(bonus);
+            bonus.applyBonus(this);
+        }
+    }
+
+    updateBonusTimer() {
+        this.activeBonus.forEach((bonus) => bonus.duration -= 1 / LoopManager.REFRESH_RATE);
     }
 
     removeExpiredBonuses() {

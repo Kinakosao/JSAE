@@ -26,9 +26,9 @@ export class EntityHandler {
     }
 
     updateEntities(score: number): number {
+        score = this.handleEnnemies(score);
         this.handleBullets();
         this.handlePlayers();
-        score = this.handleEnnemies(score);
         this.handleBonus();
         this.handleCursor();
         return score;
@@ -68,42 +68,59 @@ export class EntityHandler {
     private handlePlayers() {
         const players: Player[] = this.gameEntities.getActivePlayers();
         players.forEach(p => {
-            if (p.hasMouseTarget())
-                p.direction = this.getDirection(p.getHitboxCenter(), p.mouseTarget!);
-
-            if (p.isMovingToTarget)
-                p.moveToCursor();
-            else if (p.hasKeyboardDirection())
-                p.move();
-            else
-                p.inertia();
-
-            if (p.shoots) {
-                if (p.cooldownIsOver()) {
-                    this.gameEntities.addBullet(
-                        new Projectile(
-                            p.getGunPosition(),
-                            Vector.fromLook(p.look),
-                            p.baseDamage,
-                            true
-                        )
-                    );
-                    p.resetCooldown();
-                } else {
-                    p.decreaseCooldown();
-                }
-            } else {
-                p.disableCooldown();
-            }
-            p.removeExpiredBonuses();
-            this.gameEntities.getBullets().forEach((bullet: Projectile) => {
-                if (!bullet.isFriendly && bullet.isColliding(p)) {
-                    p.applyDamage(bullet.damage);
-                    bullet.destroy();
-                }
-            });
+            this.handlePlayerMove(p);
+            this.handlePlayerShoot(p);
+            this.handlePlayerCollision(p);
+            this.handlePlayerBonuses(p);
             p.ensurePositionIsNotNull();
         });
+    }
+
+    private handlePlayerBonuses(player: Player) {
+        player.updateBonusTimer();
+        player.removeExpiredBonuses();
+    }
+
+    private handlePlayerMove(player: Player) {
+        if (player.hasMouseTarget())
+            player.direction = this.getDirection(player.getHitboxCenter(), player.mouseTarget!);
+
+        if (player.isMovingToTarget)
+            player.moveToCursor();
+        else if (player.hasKeyboardDirection())
+            player.move();
+        else
+            player.inertia();
+
+    }
+
+    private handlePlayerCollision(player: Player) {
+        this.gameEntities.getBullets().forEach((bullet: Projectile) => {
+            if (!bullet.isFriendly && bullet.isColliding(player)) {
+                player.applyDamage(bullet.damage);
+                bullet.destroy();
+            }
+        });
+    }
+
+    private handlePlayerShoot(player: Player) {
+        if (player.shoots) {
+            if (player.cooldownIsOver()) {
+                this.gameEntities.addBullet(
+                    new Projectile(
+                        player.getGunPosition(),
+                        Vector.fromLook(player.look),
+                        player.baseDamage,
+                        true
+                    )
+                );
+                player.resetCooldown();
+            } else {
+                player.decreaseCooldown();
+            }
+        } else {
+            player.disableCooldown();
+        }
     }
 
     private handleEnnemies(score: number): number {
@@ -182,7 +199,7 @@ export class EntityHandler {
         return new Vector(x, y).normalize();
     }
 
-    private checkCollisions(enemy: Enemy) : number {
+    private checkCollisions(enemy: Enemy): number {
         const entities: Entity[] = this.getEnemyDamagingEntities();
         let score: number = 0;
         entities.forEach((entity: Entity) => {
@@ -221,5 +238,6 @@ export class EntityHandler {
     private getRandomInt(max: number) {
         return Math.floor(Math.random() * max);
     }
+
     // endregion
 }

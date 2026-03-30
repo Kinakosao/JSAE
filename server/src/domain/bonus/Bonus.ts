@@ -11,6 +11,8 @@ export default abstract class Bonus extends Entity {
     abstract efficiency: number;
     abstract duration: number;
     abstract spawnRate: number;
+    asset: string;
+    abstract texture: string;
 
     behavior: AIBehavior;
 
@@ -25,6 +27,7 @@ export default abstract class Bonus extends Entity {
     protected constructor(position: Coordinates) {
         super(Bonus.DIMENSIONS, Bonus.fromCenter(Coordinates2D.fromCoordinates(position), Bonus.DIMENSIONS));
         this.behavior = new DefaultBehavior();
+        this.asset = 'bonus';
     }
 
     ApplyBonusDuration(bonus: Bonus): Bonus {

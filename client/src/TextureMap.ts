@@ -65,6 +65,12 @@ export const loadAssets = async () => {
     const lifeFull = new Asset(new Map<string, Texture>([
         ["full", new Texture("/assets/Life/life-full.png")],
     ]));
+
+    const bonus = new Asset(new Map<string, Texture>([
+        ["speed", new Texture("/assets/Bonus/speed.png")],
+        ["damage", new Texture("/assets/Bonus/damage.png")],
+        ["attack-speed", new Texture("/assets/Bonus/attack-speed.png")]
+    ]))
 // endregion
 
     TextureMap.set("player", player);
@@ -79,6 +85,7 @@ export const loadAssets = async () => {
     TextureMap.set("boss_left_hand", bossLeftHand);
     TextureMap.set("life_empty", lifeEmpty);
     TextureMap.set("life_full", lifeFull);
+    TextureMap.set("bonus", bonus);
 
     const allTextures: Texture[] = [];
     TextureMap.forEach(asset => {

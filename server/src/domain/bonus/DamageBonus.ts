@@ -4,23 +4,19 @@ import Player from "../Player.ts";
 import Bonus from "./Bonus.ts";
 
 export default class damageBonus extends Bonus {
-
-    applyDamage(_damage: number): void {
-        this.destroy();
-    }
-
-    recoil(_other: Entity): void {
-    }
+    static TEXTURE_NAME = 'damage'
 
     efficiency: number;
     duration: number
     spawnRate: number
+    texture: string;
 
     constructor(position: Coordinates) {
         super(position);
         this.efficiency = 10;
-        this.duration = 0;
-        this.spawnRate = 0.05
+        this.duration = 3;
+        this.spawnRate = 1
+        this.texture = damageBonus.TEXTURE_NAME;
     }
 
     applyBonus(player: Player): void {
@@ -31,5 +27,10 @@ export default class damageBonus extends Bonus {
         player.baseDamage -= Player.BASE_DAMAGE * this.efficiency;
     }
 
+    applyDamage(_damage: number): void {
+        this.destroy();
+    }
 
+    recoil(_other: Entity): void {
+    }
 }

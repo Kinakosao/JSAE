@@ -4,25 +4,19 @@ import Player from "../Player.ts";
 import Bonus from "./Bonus.ts";
 
 export default class attackSpeedBonus extends Bonus {
-    static BASE_SPAWNRATE=15;
-    applyDamage(_damage: number): void {
-        this.destroy();
-    }
+    static TEXTURE_NAME = 'attack-speed'
 
-    recoil(_other: Entity): void {
-    }
-
-
-  
     efficiency: number;
     duration: number;
     spawnRate: number;
+    texture: string;
 
     constructor(position: Coordinates) {
         super(position)
         this.efficiency = 2;
-        this.duration = 15;
-        this.spawnRate = 0.05
+        this.duration = 3;
+        this.spawnRate = 1
+        this.texture = attackSpeedBonus.TEXTURE_NAME;
     }
 
     applyBonus(player: Player): void {
@@ -31,5 +25,12 @@ export default class attackSpeedBonus extends Bonus {
 
     clearEffect(player: Player): void {
         player.cooldownDuration += Player.BASE_COOLDOWN / this.efficiency;
+    }
+
+    applyDamage(_damage: number): void {
+        this.destroy();
+    }
+
+    recoil(_other: Entity): void {
     }
 }

@@ -89,8 +89,10 @@ export class CanvasManager {
 
     private drawBonus(bonusList: Bonus[]) {
         this.gameCtx.fillStyle = "rgba(255, 255, 0, 0.5)";
-        bonusList.forEach(b => {
-            this.gameCtx.fillRect(b.position.x, b.position.y, b.dimensions.width, b.dimensions.height);
+        bonusList.forEach((bonus: Bonus) => {
+            const texture = TextureMap.get(bonus.asset)?.getTexture(bonus.texture)?.image!;
+            this.uiCtx.drawImage(texture, bonus.position.x, bonus.position.y, bonus.dimensions.width, bonus.dimensions.height,);
+
         });
     }
 
@@ -133,12 +135,23 @@ export class CanvasManager {
         const empty = TextureMap.get("life_empty")!.getDefault().image;
 
         gameEntities.getActivePlayers().forEach((p, index) => {
-            this.uiCtx.fillText(`${p.username}`, 100 + index * 250, 20);
+            const centeringOffset = 100;
+            const offset = 250;
+            const margin_top = 20;
+            const health_size = 65;
+            const text_height = 30;
+
+            this.uiCtx.fillText(`${p.username}`, centeringOffset + index * offset, margin_top);
             for (let i = 0; i < Player.BASE_HEALTH; i++) {
                 const img = i < p.health ? full : empty;
-                const x = 250 * (index + 1) - (Player.BASE_HEALTH - i) * 65;
-                this.uiCtx.drawImage(img, x, 30);
+                const x = offset * (index + 1) - (Player.BASE_HEALTH - i) * health_size;
+                this.uiCtx.drawImage(img, x, margin_top + text_height);
             }
+            p.activeBonus.forEach((bonus: Bonus, index: number) => {
+                const texture = TextureMap.get(bonus.asset)?.getTexture(bonus.texture)?.image!;
+                const x = offset + index * bonus.dimensions.width;
+                this.uiCtx.drawImage(texture, x, margin_top * 2 + text_height + health_size, bonus.dimensions.width, bonus.dimensions.height,);
+            })
         });
     }
 
