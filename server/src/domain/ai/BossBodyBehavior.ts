@@ -25,9 +25,6 @@ export default class BossBodyBehavior extends AIBehavior {
 	update(context: AIContext): void {
 		const owner = context.owner as Enemy;
 		if (!this.phase2) {
-			if(this.hands[0].isDead && !this.hands[1].isDead){
-				this.hands[1]
-			}
 			this.checkPhaseTransition(this.hands);
 			return;
 		}
