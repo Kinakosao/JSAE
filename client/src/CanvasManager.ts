@@ -145,19 +145,19 @@ export class CanvasManager {
     private drawScore(score: number) {
         this.uiCtx.fillStyle = "white";
         this.uiCtx.font = "24px 'starJedi'";
-        this.uiCtx.fillText(`Score : ${score}`, 100, uiDimensions.height - 100);
+        this.uiCtx.fillText(`Score : ${score}`, 100, uiDimensions.height - 120);
     }
 
     private drawTime(timeSec: number) {
         this.uiCtx.fillStyle = "white";
         this.uiCtx.font = "24px 'starJedi'";
-        this.uiCtx.fillText(`Time : ${timeSec}`, 300, uiDimensions.height - 100);
+        this.uiCtx.fillText(`Time : ${timeSec}`, 600, uiDimensions.height - 120);
     }
     
     private drawKill(kills: number) {
         this.uiCtx.fillStyle = "white";
         this.uiCtx.font = "24px 'starJedi'";
-        this.uiCtx.fillText(`Kills : ${kills}`, 100, uiDimensions.height - 50);
+        this.uiCtx.fillText(`kills : ${kills}`, 1000, uiDimensions.height - 120);
     }
 
     private drawCursor(cursor: Cursor) {
