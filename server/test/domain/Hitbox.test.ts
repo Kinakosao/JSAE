@@ -1,5 +1,5 @@
 import {describe, it} from "node:test";
-import Hitbox from "./Hitbox.ts";
+import Hitbox from "../../src/domain/Hitbox.ts";
 import {Coordinates2D} from "../../../common/types.ts";
 import assert from "node:assert/strict";
 
