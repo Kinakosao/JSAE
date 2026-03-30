@@ -17,7 +17,6 @@ class FakeEntity extends Entity {
     }
 
     recoil(other: Entity): void {
-        // No-op for fake entity
     }
 }
 
@@ -66,7 +65,7 @@ describe("Projectile", () => {
     it("should normalize direction and apply speed in applyVector", () => {
         const projectile = new Projectile(
             { x: 0, y: 0 },
-            new Vector(3, 0), // pas normalisé
+            new Vector(3, 0),
             10,
             true,
             10
@@ -74,7 +73,6 @@ describe("Projectile", () => {
 
         projectile.applyVector();
 
-        // direction doit être normalisée * speed => (1,0) * 10
         assert.equal(projectile.direction.x, 10);
         assert.equal(projectile.direction.y, 0);
     });

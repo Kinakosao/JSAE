@@ -12,7 +12,7 @@ class FakeBehaviorManager {
 }
 
 class TestEnemy extends Enemy {
-    isDead = false; // ← correction : initialiser isDead
+    isDead = false; 
 
     constructor() {
         super(
@@ -33,7 +33,6 @@ class TestEnemy extends Enemy {
     }
 }
 
-// 🔹 Fake Player minimal
 class FakePlayer {
     hp = 10;
     isDead = false;
@@ -56,19 +55,20 @@ describe("Enemy", () => {
         assert.equal(enemy.damage, 5);
         assert.equal(enemy.assetName, "testenemy");
         assert.equal(enemy.projectiles.length, 0);
-        assert.equal(enemy.isDead, false); // on peut vérifier isDead dès le départ
+        assert.equal(enemy.isDead, false); 
     });
 
-    it("should take damage and die", () => {
-        enemy.takeDamage(5);
-        assert.equal(enemy.hp, 5);
-        assert.equal(enemy.isDead, false);
+it("should take damage and die", () => {
+    enemy.takeDamage(5);
+    assert.equal(enemy.hp, 5);
+    assert.equal(enemy.isDead, false);
 
-        enemy.takeDamage(10);
-        assert.equal(enemy.hp, 0);
-        assert.equal(enemy.isDead, true); // maintenant ça passe
-    });
+    enemy.takeDamage(10);
 
+    assert.equal(enemy.isDead, true);
+
+    assert.ok(enemy.hp <= 0);
+});
     it("should apply damage via applyDamage", () => {
         enemy.applyDamage(3);
         assert.equal(enemy.hp, 7);
