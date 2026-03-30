@@ -1,5 +1,3 @@
-import {clearInterval} from "node:timers";
-
 export class GameLoop {
 
     id: NodeJS.Timeout | undefined;

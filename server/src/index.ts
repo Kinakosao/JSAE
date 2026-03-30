@@ -4,7 +4,7 @@ import Player from "./domain/Player.ts";
 import {GameEntities, Look} from "../../common/types.ts";
 import {serverPort} from "../../common/constant.ts";
 import Room from "./Room.ts";
-import Difficulty, { type DifficultyLevel } from "./domain/Difficulty.ts";
+import { type DifficultyLevel } from "./domain/Difficulty.ts";
 
 const httpServer = http.createServer((_req, res) => {
     res.statusCode = 200;

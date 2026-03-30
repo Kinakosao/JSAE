@@ -6,7 +6,7 @@ import {SessionStorage} from "./SessionStorage.ts";
 import Router from "./Router.ts";
 import {InputManager} from "./InputManager.ts";
 
-export const DEBUG = true;
+export const DEBUG = false;
 
 let canvasManager: CanvasManager = new CanvasManager();
 
