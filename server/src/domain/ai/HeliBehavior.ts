@@ -4,6 +4,8 @@ import type Enemy from '../Enemy.ts';
 import Projectile from '../Projectile.ts';
 import { AIBehavior } from './AIBehavior.ts';
 import type { AIContext } from './AIContext.ts';
+import { BehaviorManager } from './BehaviorManager.ts';
+import { DefaultBehavior } from './DefaultBehavior.ts';
 
 const HeliState = {
 	ENTERING: 0,
@@ -28,13 +30,14 @@ export default class HeliBehavior extends AIBehavior {
     readonly DASH_SPEED = 20;
     readonly RECOIL_DURATION = 45;
     readonly STOP_DURATION = 30;   
-    readonly SHOT_INTERVAL = 5;   
+    readonly SHOT_INTERVAL = 5;
+    readonly MAX_CYCLE=3;
 
     update(context: AIContext): void {  
         const owner= context.owner as Enemy;
         const players=context.players
         const target = getNearestPlayer(owner, players);
-
+        console.log(owner.behaviorManager)
         switch (this.state) {
             case HeliState.ENTERING:
                 owner.applyVector(new Vector(-5, 0));
@@ -96,6 +99,8 @@ export default class HeliBehavior extends AIBehavior {
                     }
                 }
                 break;
+            case HeliState.DONE:
+                owner.behaviorManager.setBehaviors([new DefaultBehavior()]);
         }
     }
 
