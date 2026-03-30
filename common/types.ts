@@ -5,6 +5,7 @@ import type Enemy from "../server/src/domain/Enemy.ts";
 import type Bonus from "../server/src/domain/bonus/Bonus.ts";
 import {Cursor} from "../server/src/domain/Cursor.ts";
 import type Entity from "../server/src/domain/Entity.ts";
+import type Hitbox from "../server/src/domain/Hitbox.ts";
 
 export interface Coordinates {
     x: number;
@@ -53,12 +54,21 @@ export class Coordinates2D implements Coordinates {
     }
 
     applyVectorVertically(vector: Vector, imageSize: Dimensions): void {
-        // down
-        if (vector.y > 0 && this.y < gameViewDimensions.height - imageSize.height - floorHeight)
-            this.y += vector.y;
-        // up
-        else if (vector.y < 0 && this.y > 0)
-            this.y += vector.y;
+        this.y += vector.y;
+        if (this.y <= 0) {
+            console.log("y < 0")
+            this.y = 1;
+        } else if (this.y > gameViewDimensions.height - imageSize.height - floorHeight) {
+            console.log("y > floorHeight - imageSize.height")
+            this.y = gameViewDimensions.height - imageSize.height - floorHeight
+        }
+    }
+
+    applyVectorExtended(vector: Vector, imageSize: Dimensions, hitbox: Hitbox, isClamped: boolean): void {
+        this.x = hitbox.position.x;
+        this.y = hitbox.position.y;
+        this.applyVectorHorizontally(vector, imageSize, isClamped);
+        this.applyVectorVertically(vector, imageSize);
     }
 
     getDistanceFrom(other: Coordinates2D): number {

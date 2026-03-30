@@ -100,4 +100,10 @@ export default class Hitbox implements HitboxInterface {
         this.position.x = this.position.x + this.offset!.x;
         this.position.y = this.position.y + this.offset!.y;
     }
+
+    getSpritePositionFromHitbox(): Coordinates2D {
+        const x = this.position.x - (this.offset?.x || 0);
+        const y = this.position.y - (this.offset?.y || 0);
+        return new Coordinates2D(x, y);
+    }
 }

@@ -213,8 +213,8 @@ export default class Player extends Entity {
 
 
     private makePlayerMove(vector: Vector, isClamped: boolean): void {
-        this.position.applyVector(vector, this.dimensions, isClamped);
+        this.hitbox.position.applyVector(vector, this.dimensions, isClamped);
+        this.position = this.hitbox.getSpritePositionFromHitbox();
         this.ensurePositionIsNotNull();
-        this.relocateHitbox();
     }
 }
