@@ -33,25 +33,47 @@
 ---
 ## 2. Difficultés techniques et solutions
 ### 2.1 Gestion et refactorisation des fichiers
-Certaines parties du code initial étaient trop volumineuses et difficiles à maintenir. La refactorisation a été longue et complexe, mais elle nous a permis de structurer le projet de manière plus modulable et claire. 
+Certaines parties du code initial étaient trop volumineuses et difficiles à maintenir. Nous avons effectué une refactorisation en séparant les responsabilités, ce qui a permis d’obtenir un code plus modulaire, lisible et maintenable.
 
-### 2.2 Synchronisation multi-joueur
-La mise en place du mode multi-joueur sur plusieurs machines a posé des difficultés, nous avons rélglé notre problème en relisant le cours. 
+### 2.2  Synchronisation multi-joueur   
+La synchronisation entre plusieurs joueurs sur différentes machines a été une difficulté importante.
+Pour résoudre ce problème, nous avons :
+relu le cours,
+analysé le fonctionnement des WebSockets lors des TP,
+corrigé notre implémentation en nous appuyant sur ces bases.
 
 ### 2.3 Gestion des ennemis et de leur IA
-L’implémentation des ennemis et de leur intelligence artificielle a nécessité plusieurs ajustements pour équilibrer la difficulté et faire en sorte que leurs pattern soit bien respecté.
+L’implémentation des ennemis et de leur intelligence artificielle a nécessité de nombreux ajustements.
+Nous avons passé du temps à modifier différents paramètres (vitesse, durée des actions, comportements) afin que les ennemis paraissent cohérents et “réalistes”, tout en conservant un bon équilibrage du jeu et en évitant qu’ils soient trop faciles ou trop difficiles.
 
-### 2.4 Déplacement du joueur
-Permettre un déplacement fluide à été complexe, les hitbox nous on posé des problème, par exemple, nous avons fait en sorte que les entité vise le centre du personnage au lieu des bords.
+### 2.4 Mise en place des Hitbox
+Déplacement du joueur et gestion des hitbox
+
+Le déplacement du joueur a été une source de complexité, notamment à cause :
+
+des hitbox
+de la gestion combinée clavier / souris
+de certains bugs d’animation
+
+Nous avons rencontré des problèmes de collisions et de ciblage, notamment lorsque les entités visaient les bords du joueur.
+Nous avons corrigé cela en faisant en sorte que les calculs se basent sur le centre du joueur, ce qui a rendu les interactions beaucoup plus fiables.
+
+Concernant les contrôles, la gestion simultanée clavier et souris posait quelques incohérences.
+Nous avons choisi une approche plus claire :
+
+la souris sert à viser (curseur) 
+le clavier permet de se déplacer
+le clic gauche permet tout de même de bouger
+
 
 ---
 
 ## 3. Points d’amélioration / d’achèvement
 
 ### Points d’amélioration
-- Ajouter plus d'enemis, boss, etc.
-- Implémenter une IA plus dévelloppé.
-- Ajouter des effets sonores et une bande sonore immersive pour renforcer l’expérience de jeu.  
+ - Ajouter davantage d’ennemis et de boss.
+ - Développer une intelligence artificielle plus avancée.
+ - Ajouter des effets sonores et une bande sonore immersive pour améliorer l’expérience utilisateur.
 
 ### Points d’achèvement
 - Déplacement des avatars contrôlable à la fois par clavier et souris avec choix de la direction de tir.  
