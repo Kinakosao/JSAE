@@ -45,7 +45,7 @@ export class CanvasManager {
         return this.game!.ctx;
     }
 
-    draw(gameEntities: GameEntities, score: number, kills: number) {
+    draw(gameEntities: GameEntities, score: number, kills: number, timeSec: number) {
         if (!this.game || !this.ui) return; // Guard clause
 
         renderBackground(this.gameCtx, this.gameCanvas);
@@ -55,6 +55,7 @@ export class CanvasManager {
         this.drawBullets(gameEntities.getBullets());
         this.drawBonus(gameEntities.getBonus());
         this.drawUI(gameEntities, score, kills);
+        this.drawTime(timeSec);
 
         if (DEBUG) {
             this.drawHitBox(gameEntities);
@@ -145,6 +146,12 @@ export class CanvasManager {
         this.uiCtx.fillStyle = "white";
         this.uiCtx.font = "24px 'starJedi'";
         this.uiCtx.fillText(`Score : ${score}`, 100, uiDimensions.height - 100);
+    }
+
+    private drawTime(timeSec: number) {
+        this.uiCtx.fillStyle = "white";
+        this.uiCtx.font = "24px 'starJedi'";
+        this.uiCtx.fillText(`Time : ${timeSec}`, 300, uiDimensions.height - 100);
     }
     
     private drawKill(kills: number) {

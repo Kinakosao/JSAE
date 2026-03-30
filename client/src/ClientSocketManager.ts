@@ -11,12 +11,14 @@ export class ClientSocketManager {
     playerId: number;
     roomCode: string;
     kills: number;
+    totalTimeSec: number;
 
     constructor() {
         this.canvasManager = undefined;
         this.playerId = -1;
         this.roomCode = "";
         this.kills = 0;
+        this.totalTimeSec = 0;
     }
 
     listen(stopGame: () => void, updateRoomCode: (roomCode: string) => void) {
@@ -36,11 +38,15 @@ export class ClientSocketManager {
             }
         });
 
-        socket.on("game_update", ({gameEntities, score, kills}: { gameEntities: GameEntities, score: number, kills: number }) => {
+        socket.on("game_update", ({gameEntities, score, kills, deltaTime}: { gameEntities: GameEntities, score: number, kills: number, deltaTime: number }) => {
             if (this.canvasManager === undefined) return;
+
             this.kills = kills;
+
+            this.totalTimeSec = Math.floor(deltaTime / 1000);
+
             const entities = new GameEntities(gameEntities);
-            this.canvasManager.draw(entities, score, kills);
+            this.canvasManager.draw(entities, score, kills, this.totalTimeSec);
         });
 
         socket.on("GameOver", () => {
@@ -114,7 +120,7 @@ export class ClientSocketManager {
         socket.emit("get_room_code");
         socket.once("room_code", (roomCode: string) => {
             this.roomCode = roomCode;
-        })
+        });
         return this.roomCode;
     }
 }
