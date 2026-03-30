@@ -198,6 +198,12 @@ export default class Player extends Entity {
     }
 
     addBonus(bonus: Bonus) {
+        this.activeBonus.forEach((b) =>{
+            if(b.constructor.name===b.constructor.name){
+                b=bonus.ApplyBonusDuration(b);
+                return;
+            }
+        });
         this.activeBonus.push(bonus);
         bonus.applyBonus(this);
     }

@@ -37,7 +37,6 @@ export default class HeliBehavior extends AIBehavior {
         const owner= context.owner as Enemy;
         const players=context.players
         const target = getNearestPlayer(owner, players);
-        console.log(owner.behaviorManager)
         switch (this.state) {
             case HeliState.ENTERING:
                 owner.applyVector(new Vector(-5, 0));
