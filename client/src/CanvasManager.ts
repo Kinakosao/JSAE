@@ -98,7 +98,6 @@ export class CanvasManager {
     private drawBonus(bonusList: Bonus[]) {
         bonusList.forEach((bonus: Bonus) => {
             const texture = TextureMap.get(bonus.asset)?.getTexture(bonus.texture)?.image!;
-            console.log(bonus.asset, bonus.texture, texture);
             this.gameCtx.drawImage(texture, bonus.position.x, bonus.position.y, bonus.dimensions.width, bonus.dimensions.height,);
         });
     }
