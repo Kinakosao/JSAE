@@ -61,9 +61,11 @@ export default class Room {
         this.gameStop();
         this.loopManager.resetAll();
         this.score = 0;
+        this.enemiesKilled=0;
         this.boss = new Boss();
 
         this.gameStart();
+
     }
 
     join(player: Player) {
