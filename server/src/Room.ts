@@ -62,6 +62,7 @@ export default class Room {
         this.loopManager.resetAll();
         this.score = 0;
         this.enemiesKilled=0;
+        this.entityHandler.enmiesKilled=0;
         this.boss = new Boss();
 
         this.gameStart();
