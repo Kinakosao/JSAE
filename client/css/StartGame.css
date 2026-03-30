@@ -16,3 +16,18 @@
     border-radius: 5px;
     margin-top: 20px;
 }
+
+#start-game button:hover {
+    background-color: var(--accent);
+}
+
+select {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 1px solid var(--primary-bg);
+    background-color: var(--secondary-bg);
+    color: var(--text);
+    margin-top: 10px;
+    font-family: 'starJedi', serif;
+}

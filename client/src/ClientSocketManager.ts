@@ -123,4 +123,8 @@ export class ClientSocketManager {
         });
         return this.roomCode;
     }
+
+    sendDifficulty(difficulty: string) {
+    socket.emit("set_difficulty", difficulty);
+}
 }

@@ -21,6 +21,7 @@ export default class Room {
     gameEntities: GameEntities;
     sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void;
     jsonManager: JsonManager;
+    difficultySet: boolean;
 
     constructor(player: Player, sendUpdate: (gameEntity: GameEntities, roomName: string, isGameOver: boolean, deltaTime: number) => void) {
         this.code = Room.generateCode();
@@ -30,6 +31,8 @@ export default class Room {
         this.boss = new Boss();
         this.entityHandler = new EntityHandler(this.gameEntities, this.difficulty);
         this.enemiesKilled = 0;
+        this.difficultySet = false;
+
 
         const callbacks = new Map<string, () => void>([
             ["gameUpdate", this.gameUpdate.bind(this)],
@@ -96,9 +99,11 @@ export default class Room {
     }
 
     setDifficulty(level: DifficultyLevel) {
+        if (this.difficultySet) return;
         this.difficulty = new Difficulty(level);
         this.loopManager.setDifficulty(this.difficulty);
         this.entityHandler.difficulty = this.difficulty;
+        this.difficultySet = true;
     }
     // endregion
 
@@ -125,6 +130,7 @@ export default class Room {
         console.log(`${this.gameEntities.getActivePlayers().length} players still active (${this.gameEntities.getActivePlayers().map(p => p.id).join(', ')})`)
         console.log('-------------------------------------------');
         this.loopManager.disable();
+        this.difficultySet = false;
     }
 
     gameStart() {

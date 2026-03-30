@@ -4,6 +4,7 @@ import Player from "./domain/Player.ts";
 import {GameEntities, Look} from "../../common/types.ts";
 import {serverPort} from "../../common/constant.ts";
 import Room from "./Room.ts";
+import Difficulty, { type DifficultyLevel } from "./domain/Difficulty.ts";
 
 const httpServer = http.createServer((_req, res) => {
     res.statusCode = 200;
@@ -134,7 +135,17 @@ io.on('connection', socket => {
         if (!player) return;
         player.username = username ?? "Player" + player.id;
     })
-    // endregion
+
+const validDifficulties = ["EASY", "NORMAL", "HARD", "HARDCORE"];
+
+socket.on("set_difficulty", (difficulty: string) => {
+    if (!validDifficulties.includes(difficulty)) return;
+
+    const playerId = clientToPlayer.get(socket.id)!;
+    const room = rooms.get(playerId);
+
+    room?.setDifficulty(difficulty as DifficultyLevel);
+}); 
 });
 // endregion
 

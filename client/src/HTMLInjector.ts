@@ -88,11 +88,23 @@ export class HTMLInjector {
         this.injectIntoMain(html);
 
         const startBtn = document.querySelector("#startButton") as HTMLButtonElement;
-        if (startBtn) {
-            startBtn.addEventListener("click", () => {
-                router.restartGame();
-            });
-        }
+        
+const difficultyMap: Record<string, string> = {
+    facile: "EASY",
+    normal: "NORMAL",
+    difficile: "HARD",
+    hardcore: "HARDCORE"
+};
+
+startBtn.addEventListener("click", () => {
+    const difficultySelect = document.querySelector("#difficulty") as HTMLSelectElement;
+    const value = difficultySelect.value;
+
+    const mappedDifficulty = difficultyMap[value];
+
+    this.socketManager.sendDifficulty(mappedDifficulty);
+    router.restartGame();
+});
     }
 
     injectPopup = (router: Router) => {
