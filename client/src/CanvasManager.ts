@@ -28,14 +28,22 @@ export class CanvasManager {
     private createView(selector: string): CanvasView | undefined {
         const el = document.querySelector(selector) as HTMLCanvasElement;
         const ctx = el?.getContext("2d");
-        return (el && ctx) ? { el, ctx } : undefined;
+        return (el && ctx) ? {el, ctx} : undefined;
     }
 
-    private get gameCtx() { return this.game!.ctx; }
-    private get uiCtx() { return this.ui!.ctx; }
-    private get uiCanvas() { return this.ui!.el; }
+    private get gameCtx() {
+        return this.game!.ctx;
+    }
 
-    public get gameCanvas(): HTMLCanvasElement{
+    private get uiCtx() {
+        return this.ui!.ctx;
+    }
+
+    private get uiCanvas() {
+        return this.ui!.el;
+    }
+
+    public get gameCanvas(): HTMLCanvasElement {
         if (!this.game)
             throw new Error("Game canvas is not initialized");
         return this.game.el;
@@ -88,11 +96,10 @@ export class CanvasManager {
     }
 
     private drawBonus(bonusList: Bonus[]) {
-        this.gameCtx.fillStyle = "rgba(255, 255, 0, 0.5)";
         bonusList.forEach((bonus: Bonus) => {
             const texture = TextureMap.get(bonus.asset)?.getTexture(bonus.texture)?.image!;
-            this.uiCtx.drawImage(texture, bonus.position.x, bonus.position.y, bonus.dimensions.width, bonus.dimensions.height,);
-
+            console.log(bonus.asset, bonus.texture, texture);
+            this.gameCtx.drawImage(texture, bonus.position.x, bonus.position.y, bonus.dimensions.width, bonus.dimensions.height,);
         });
     }
 
@@ -137,22 +144,35 @@ export class CanvasManager {
         gameEntities.getActivePlayers().forEach((p, index) => {
             const centeringOffset = 100;
             const offset = 250;
-            const margin_top = 20;
+            const margin = 20;
             const health_size = 65;
             const text_height = 30;
 
-            this.uiCtx.fillText(`${p.username}`, centeringOffset + index * offset, margin_top);
-            for (let i = 0; i < Player.BASE_HEALTH; i++) {
-                const img = i < p.health ? full : empty;
-                const x = offset * (index + 1) - (Player.BASE_HEALTH - i) * health_size;
-                this.uiCtx.drawImage(img, x, margin_top + text_height);
-            }
-            p.activeBonus.forEach((bonus: Bonus, index: number) => {
-                const texture = TextureMap.get(bonus.asset)?.getTexture(bonus.texture)?.image!;
-                const x = offset + index * bonus.dimensions.width;
-                this.uiCtx.drawImage(texture, x, margin_top * 2 + text_height + health_size, bonus.dimensions.width, bonus.dimensions.height,);
-            })
+            this.drawNamesUI(p, centeringOffset, offset, margin, index);
+            this.drawHealthUI(p, full, empty, health_size, text_height, offset, index, margin);
+            this.drawBonusUI(p, offset, margin, health_size, text_height, index);
         });
+    }
+
+    private drawHealthUI(p: Player, full: HTMLImageElement, empty: HTMLImageElement, health_size: number, text_height: number, offset: number, index: number, margin_top: number) {
+        for (let i = 0; i < Player.BASE_HEALTH; i++) {
+            const img = i < p.health ? full : empty;
+            const x = offset * (index + 1) - (Player.BASE_HEALTH - i) * health_size;
+            this.uiCtx.drawImage(img, x, margin_top + text_height);
+        }
+    }
+
+    private drawNamesUI(player: Player, centeringOffset: number, offset: number, margin_top: number, index: number) {
+        this.uiCtx.fillText(`${player.username}`, centeringOffset + index * offset, margin_top);
+    }
+
+    private drawBonusUI(p: Player, offset: number, margin: number, health_size: number, text_height: number, playerIndex: number) {
+        p.activeBonus.forEach((bonus: Bonus, index: number) => {
+            const texture = TextureMap.get(bonus.asset)?.getTexture(bonus.texture)?.image!;
+            const x = index * bonus.dimensions.width + margin + offset * playerIndex;
+            const y = margin + text_height + health_size;
+            this.uiCtx.drawImage(texture, x, y, bonus.dimensions.width, bonus.dimensions.height,);
+        })
     }
 
     private drawScore(score: number) {
@@ -166,7 +186,7 @@ export class CanvasManager {
         this.uiCtx.font = "24px 'starJedi'";
         this.uiCtx.fillText(`Time : ${timeSec}`, 600, uiDimensions.height - 120);
     }
-    
+
     private drawKill(kills: number) {
         this.uiCtx.fillStyle = "white";
         this.uiCtx.font = "24px 'starJedi'";
