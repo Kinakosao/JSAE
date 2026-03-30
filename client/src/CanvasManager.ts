@@ -145,7 +145,7 @@ export class CanvasManager {
     private drawScore(score: number) {
         this.uiCtx.fillStyle = "white";
         this.uiCtx.font = "24px 'starJedi'";
-        this.uiCtx.fillText(`Score : ${score}`, 100, uiDimensions.height - 120);
+        this.uiCtx.fillText(`Score : ${Math.floor(score)}`, 100, uiDimensions.height - 120);
     }
 
     private drawTime(timeSec: number) {
